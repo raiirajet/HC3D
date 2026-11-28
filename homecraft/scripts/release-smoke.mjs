@@ -16,10 +16,11 @@ await page.waitForFunction(()=>{const c=document.querySelector('#vScene canvas')
 await context.setOffline(true);
 await page.locator('#vDashboard').click();await page.locator('#vCharacter').click();
 await page.locator('[data-profile-field="style"]').selectOption('rowan');
-await page.waitForFunction(()=>document.querySelector('#vProfilePreview canvas')?.dataset.characterOrigin?.startsWith('rowan-v11-lod'),{},{timeout:60000});
+await page.waitForFunction(()=>document.querySelector('#vProfilePreview canvas')?.dataset.characterOrigin?.startsWith('rowan-v12-lod'),{},{timeout:60000});
+await page.getByLabel('Gesichtsausdruck').selectOption('blink');await page.waitForFunction(()=>JSON.parse(document.querySelector('#vProfilePreview canvas')?.dataset.faceChannels||'{}').Blink_L===1);await page.getByLabel('Gesichtsausdruck').selectOption('neutral');
 await page.locator('#vCharacterDone').click();
-await page.waitForFunction(()=>document.querySelector('#vScene canvas')?.dataset.characterOrigin?.startsWith('rowan-v11-lod'),{},{timeout:60000});
-await page.setViewportSize({width:897,height:411});await page.screenshot({path:'homecraft-rowan-v11-live.png'});await page.setViewportSize({width:411,height:897});await context.setOffline(false);
+await page.waitForFunction(()=>document.querySelector('#vScene canvas')?.dataset.characterOrigin?.startsWith('rowan-v12-lod'),{},{timeout:60000});
+await page.setViewportSize({width:897,height:411});await page.screenshot({path:'homecraft-rowan-v12-live.png'});await page.setViewportSize({width:411,height:897});await context.setOffline(false);
 await page.locator('#vDashboard').click();await page.locator('#vCharacter').click();
 await page.locator('[data-profile-field="style"]').selectOption('realistic');await page.locator('#vCharacterDone').click();
 await page.waitForFunction(()=>document.querySelector('#vScene canvas')?.dataset.characterOrigin==='packaged',{},{timeout:60000});

@@ -30,3 +30,7 @@ android/.gradle/
 homecraft/character-lab/rowan-v11-lod*.glb
 homecraft/character-lab/model-v11-lod*.json
 homecraft/character-lab/manifest-v11.json
+
+homecraft/character-lab/rowan-v12-lod*.glb
+homecraft/character-lab/model-v12-lod*.json
+homecraft/character-lab/manifest-v12.json

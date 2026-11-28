@@ -1,6 +1,7 @@
 // Original, editable Rowan V11 implicit surface source. Metres, Y up, +Z forward.
 // The connected skin replaces isolated neck, skull, palms and finger shells.
 // This is an engineering mesh, not a manually retopologized DCC/sculpt asset.
+import {faceReliefV12} from './face-v12.mjs';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const mix=(a,b,t)=>a+(b-a)*t;
 const gaussian=(v,s)=>Math.exp(-((v/s)**2));
@@ -9,7 +10,7 @@ const blend=(a,b,t)=>{t=clamp(t);t=t*t*(3-2*t);return [[a,1-t],[b,t]]};
 const rigid=a=>()=>[[a,1]];
 const corners=[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[1,0,1],[0,1,1],[1,1,1]];
 const edges=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
-export function continuousBody({warp,bones,sides,root,hips,spine,chest,neck,head,lod=0}){
+export function continuousBody({warp,bones,sides,root,hips,spine,chest,neck,head,lod=0,faceVersion=11}){
  const shapes=[];
  // Build an editable loft field using the same landmark transformation as the V6 rig and garments.
  function ring(rows,region,side,weights,k=.012,relief=null){
@@ -31,6 +32,7 @@ export function continuousBody({warp,bones,sides,root,hips,spine,chest,neck,head
  // The sculpted V6 facial landmarks are retained within the fused head/neck field.
  ring([[1.505,.020,.025,0,.019],[1.526,.044,.050,0,.016],[1.556,.071,.073,0,.006],[1.603,.091,.091,0,-.004],[1.651,.104,.099,0,-.008],[1.70,.104,.099,0,-.012],[1.748,.093,.088,0,-.015],[1.791,.061,.060,0,-.014],[1.811,.003,.004,0,-.013]],'face',1,y=>blend(neck,head,(y-1.55)/.055),.011,(x,y,z,rx,rz)=>{
    const X=x/.89,Y=1.505+(y-1.555)*(.306/.255),F=clamp(z/rz)**5;
+   if(faceVersion===12)return .94*F*faceReliefV12(X,Y);
    return .94*F*(.037*gaussian(X,.021)*gaussian(Y-1.626,.037)+.013*gaussian(X,.017)*gaussian(Y-1.664,.047)-.006*gaussian(Math.abs(X)-.047,.026)*gaussian(Y-1.671,.018)+.009*gaussian(Math.abs(X)-.046,.035)*gaussian(Y-1.695,.016)+.012*gaussian(Math.abs(X)-.059,.029)*gaussian(Y-1.645,.023)+.008*gaussian(X,.043)*gaussian(Y-1.574,.021)-.003*gaussian(X,.013)*gaussian(Y-1.591,.009));
  });
  for(const {s,a,e,h,t,n,f,digits} of sides){

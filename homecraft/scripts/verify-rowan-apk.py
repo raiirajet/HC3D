@@ -1,13 +1,14 @@
-"""Ensure the Android package contains the exact six offline Rowan models."""
+"""Ensure the Android package contains the exact nine offline Rowan models."""
 from pathlib import Path
 import re
 import zipfile
 
 expected = {
+    **{f'rowan-v12-lod{lod}.glb': rf'rowan-v12-lod{lod}-[A-Za-z0-9_-]+\.glb' for lod in range(3)},
     **{f'rowan-v11-lod{lod}.glb': rf'rowan-v11-lod{lod}-[A-Za-z0-9_-]+\.glb' for lod in range(3)},
     "rowan-v6.glb": r"rowan-v6-[A-Za-z0-9_-]+\.glb",
     "rowan-v5.glb": r"rowan-v5-[A-Za-z0-9_-]+\.glb",
-    "rowan.glb": r"rowan-(?!v(?:[56]-|11-lod))[A-Za-z0-9_-]+\.glb",
+    "rowan.glb": r"rowan-(?!v(?:[56]-|1[12]-lod))[A-Za-z0-9_-]+\.glb",
 }
 with zipfile.ZipFile("HomeCraft-3D-debug.apk") as apk:
     prefix = "assets/public/assets/"
