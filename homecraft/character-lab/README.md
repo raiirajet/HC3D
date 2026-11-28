@@ -1,0 +1,16 @@
+# HC3D Character Lab 01 — Rowan
+An isolated original stylized full-body character. Fortnite is an art-direction benchmark, not a claim of production parity or a copied asset.
+
+- rowan.glb: self-contained skinned glTF 2.0, metres, +Y up.
+- build-rowan.mjs: deterministic geometry and animation generator; no external assets.
+- model.json: generated geometry/rig statistics.
+- index.html: separate interactive local preview, using the repository's Three.js dependency.
+
+## Preview
+From homecraft: npm ci, then npm run dev (or npx vite --host 0.0.0.0). Open /character-lab/ in the Vite server. Orbit, zoom, inspect face/hands and select an animation. Not integrated into the live game, PWA or APK. The GLB can also be opened independently in a glTF viewer or Blender.
+
+## Rebuild
+From homecraft: node character-lab/build-rowan.mjs
+
+## Quality status
+37 joints including articulated fingers; five authored animation clips. Geometric sculpting, material colors and roughness, no painted PBR texture maps, facial morphs, motion capture, or seamless production retopology. Separate overlapping surfaces may show seams during poses. Jump is an in-place pose loop, not a physical root-motion jump. Structural checks ran; visual/WebGL and Android quality acceptance remain outstanding. No edits outside character-lab.

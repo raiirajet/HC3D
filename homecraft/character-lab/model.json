@@ -1,0 +1,14 @@
+{
+  "vertices": 24756,
+  "triangles": 49192,
+  "bones": 37,
+  "materials": 16,
+  "clips": [
+    "Idle",
+    "Walk",
+    "Run",
+    "Wave",
+    "Jump"
+  ],
+  "bytes": 1619072
+}
