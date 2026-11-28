@@ -1,6 +1,7 @@
 // Original, editable Rowan V11 implicit surface source. Metres, Y up, +Z forward.
 // The connected skin replaces isolated neck, skull, palms and finger shells.
 // This is an engineering mesh, not a manually retopologized DCC/sculpt asset.
+import {fingerV13} from './detail-v13.mjs';
 import {faceReliefV12} from './face-v12.mjs';
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const mix=(a,b,t)=>a+(b-a)*t;
@@ -10,7 +11,7 @@ const blend=(a,b,t)=>{t=clamp(t);t=t*t*(3-2*t);return [[a,1-t],[b,t]]};
 const rigid=a=>()=>[[a,1]];
 const corners=[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[1,0,1],[0,1,1],[1,1,1]];
 const edges=[[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
-export function continuousBody({warp,bones,sides,root,hips,spine,chest,neck,head,lod=0,faceVersion=11}){
+export function continuousBody({warp,bones,sides,root,hips,spine,chest,neck,head,lod=0,faceVersion=11,handVersion=11}){
  const shapes=[];
  // Build an editable loft field using the same landmark transformation as the V6 rig and garments.
  function ring(rows,region,side,weights,k=.012,relief=null){
@@ -37,25 +38,29 @@ export function continuousBody({warp,bones,sides,root,hips,spine,chest,neck,head
  });
  for(const {s,a,e,h,t,n,f,digits} of sides){
    ring([[.90,.024,.018,s*.343,.014],[.94,.027,.022,s*.341,.014],[1.04,.040,.034,s*.322,.012],[1.16,.046,.041,s*.30,.008],[1.23,.051,.045,s*.284,.004],[1.32,.060,.051,s*.259,0],[1.40,.058,.053,s*.237,0],[1.46,.050,.047,s*.224,0],[1.49,.034,.033,s*.207,0]],'arm',s,y=>y>1.30?blend(chest,a,(1.46-y)/.16):y>1.01?blend(a,e,(1.23-y)/.18):blend(e,h,(1.00-y)/.125),.012);
-   ring([[.835,.028,.015,s*.345,.013],[.850,.039,.019,s*.344,.014],[.878,.039,.021,s*.344,.014],[.904,.032,.019,s*.343,.014],[.94,.024,.017,s*.342,.014]],'arm',s,y=>blend(h,e,(y-.85)/.055),.006);
+   if(handVersion===13){
+   ring([[.835,.037,.016,s*.344,.014],[.850,.043,.021,s*.344,.014],[.866,.044,.023,s*.343,.014],[.881,.041,.022,s*.343,.014],[.904,.031,.019,s*.342,.014],[.94,.024,.017,s*.342,.014]],'arm',s,y=>blend(h,e,(y-.85)/.055),.004);
+   ring([[.855,.014,.011,s*.312,.021],[.875,.020,.017,s*.317,.024],[.894,.017,.016,s*.317,.025],[.91,.010,.010,s*.326,.021]],'arm',s,y=>blend(h,e,(y-.89)/.045),.004);
+ }else ring([[.835,.028,.015,s*.345,.013],[.850,.039,.019,s*.344,.014],[.878,.039,.021,s*.344,.014],[.904,.032,.019,s*.343,.014],[.94,.024,.017,s*.342,.014]],'arm',s,y=>blend(h,e,(y-.85)/.055),.006);
    for(let i=0;i<5;i++){
-     const thumb=i===4,x=s*(thumb?.308:.319+i*.017),y=thumb?.895:.847,z=thumb?.031:.014,l=[.065,.076,.069,.055,.05][i],dx=thumb?-s*.023:s*(i-1.5)*.003,r=thumb?.009:.0076,b=digits[i*2],m=digits[i*2+1],by=bones[b].p[1],my=bones[m].p[1];
-     ring([[y-l,.0015,.0015,x+dx,z+.014],[y-l*.90,r*.72,r*.70,x+dx*.9,z+.013],[y-l*.56,r*.9,r*.84,x+dx*.55,z+.006],[y-l*.25,r,r*.86,x+dx*.25,z],[y+.013,r*.90,r*.82,x,z]],'arm',s,Y=>Y>by-.025?blend(h,b,(by+.009-Y)/.034):blend(b,m,(by-.023-Y)/Math.max(.015,by-my)),.0028);
+     const thumb=i===4,old={x:s*(thumb?.308:.319+i*.017),y:thumb?.895:.847,z:thumb?.031:.014,l:[.065,.076,.069,.055,.05][i],dx:thumb?-s*.023:s*(i-1.5)*.003,r:thumb?.009:.0076},{x,y,z,l,dx,r}=handVersion===13?fingerV13(s,i):old,b=digits[i*2],m=digits[i*2+1],by=bones[b].p[1],my=bones[m].p[1];
+     ring([[y-l,.0015,.0015,x+dx,z+.014],[y-l*.90,r*.72,r*.70,x+dx*.9,z+.013],[y-l*.56,r*(handVersion===13?1.04:.9),r*.84,x+dx*.55,z+.006],[y-l*.25,r,r*.86,x+dx*.25,z],[y+.013,r*.90,r*.82,x,z]],'arm',s,Y=>Y>by-.025?blend(h,b,(by+.009-Y)/.034):blend(b,m,(by-.023-Y)/Math.max(.015,by-my)),handVersion===13?.0018:.0028);
    }
    ring([[.112,.045,.044,s*.117,.014],[.17,.052,.051,s*.116,.013],[.28,.066,.066,s*.115,.001],[.39,.067,.064,s*.113,.004],[.52,.066,.062,s*.113,.013],[.62,.075,.071,s*.109,.006],[.76,.083,.077,s*.105,0],[.88,.082,.078,s*.103,0],[.98,.068,.069,s*.101,0]],'leg',s,y=>y>.82?blend(hips,t,(.98-y)/.17):y>.37?blend(t,n,(.63-y)/.19):blend(n,f,(.20-y)/.09),.016);
    ring([[.025,.043,.102,s*.117,.061],[.044,.057,.112,s*.117,.065],[.071,.056,.105,s*.117,.060],[.097,.051,.080,s*.117,.043],[.13,.045,.050,s*.117,.021],[.18,.046,.045,s*.116,.014]],'leg',s,y=>blend(f,n,(y-.11)/.10),.010);
  }
  const field=(x,y,z)=>{let d=.15;for(const s of shapes)d=smooth(d,s.distance(x,y,z),s.k);return d};
  function skinWeights(x,y,z){
-   const distances=shapes.map(s=>s.distance(x,y,z)),best=Math.min(...distances),sigma=y<.90&&Math.abs(x)>.25?.004:.012,weights=new Map();
+   const distances=shapes.map(s=>s.distance(x,y,z)),best=Math.min(...distances),sigma=y<.90&&Math.abs(x)>.25?(handVersion===13?.0025:.004):.012,weights=new Map();
    for(let i=0;i<shapes.length;i++){if(distances[i]-best>sigma*4)continue;const w=Math.exp(-(distances[i]-best)/sigma);for(const [joint,value] of shapes[i].weights(y))weights.set(joint,(weights.get(joint)||0)+value*w)}
    const top=[...weights].sort((a,b)=>b[1]-a[1]).slice(0,4),sum=top.reduce((n,a)=>n+a[1],0);while(top.length<4)top.push([root,0]);return top.map(([j,w])=>[j,w/sum]);
  }
  // Indexed marching tetrahedra resolves ambiguous voxel faces consistently.
- const step=[.0095,.014,.020][lod],origin=[-.42,-.02,-.18],upper=[.42,1.85,.23],N=upper.map((v,i)=>Math.ceil((v-origin[i])/step)+1),[nx,ny,nz]=N;
+ const step=[.0095,.014,.020][lod],origin=[-.42,-.02,-.18],upper=[.42,1.85,.23];
+ const fine=[.005,.006,.007][lod],axes=origin.map((a,k)=>{if(handVersion!==13)return Array.from({length:Math.ceil((upper[k]-a)/step)+1},(_,i)=>a+i*step);const values=[a];while(values.at(-1)<upper[k]){const v=values.at(-1),refine=handVersion===13&&(k===0?Math.abs(v)>.25:k===1?v>.67&&v<.94:v>-.035&&v<.075);values.push(v+(refine?fine:step))}return values}),[nx,ny,nz]=axes.map(a=>a.length);
  const idx=(x,y,z)=>x+nx*(y+ny*z),samples=new Float32Array(nx*ny*nz);
- const xyz=id=>{const x=id%nx,y=Math.floor(id/nx)%ny,z=Math.floor(id/(nx*ny));return [origin[0]+x*step,origin[1]+y*step,origin[2]+z*step]};
- for(let z=0;z<nz;z++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const d=field(origin[0]+x*step,origin[1]+y*step,origin[2]+z*step);samples[idx(x,y,z)]=Math.abs(d)<1e-7?(d<0?-1e-7:1e-7):d}
+ const xyz=id=>{const x=id%nx,y=Math.floor(id/nx)%ny,z=Math.floor(id/(nx*ny));return [axes[0][x],axes[1][y],axes[2][z]]};
+ for(let z=0;z<nz;z++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const d=field(axes[0][x],axes[1][y],axes[2][z]);samples[idx(x,y,z)]=Math.abs(d)<1e-7?(d<0?-1e-7:1e-7):d}
  const p=[],n=[],uv=[],j=[],w=[],i=[],cache=new Map();
  const tetra=[[0,1,3,7],[0,3,2,7],[0,2,6,7],[0,6,4,7],[0,4,5,7],[0,5,1,7]];
  function vertex(a,b){
