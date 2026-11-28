@@ -25,3 +25,8 @@ android/.gradle/
 .idea/
 .vscode/
 .env*
+
+# Reproducible Rowan V11 build outputs
+homecraft/character-lab/rowan-v11-lod*.glb
+homecraft/character-lab/model-v11-lod*.json
+homecraft/character-lab/manifest-v11.json

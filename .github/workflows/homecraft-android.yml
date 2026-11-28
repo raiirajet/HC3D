@@ -54,6 +54,7 @@ jobs:
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           node scripts/browser-smoke.mjs
           node scripts/release-smoke.mjs
+          node scripts/v11-turntable.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: HomeCraft-smoke-screenshot
@@ -61,11 +62,20 @@ jobs:
             homecraft/homecraft-smoke.png
             homecraft/homecraft-park-dialogue.png
             homecraft/homecraft-character-live.png
-            homecraft/homecraft-rowan-v6-live.png
+            homecraft/homecraft-rowan-v11-live.png
+            homecraft/rowan-v11-*.png
       - uses: actions/upload-artifact@v4
         with:
           name: HomeCraft-PWA
           path: homecraft/dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rowan-V11-GLBs-and-report
+          path: |
+            homecraft/character-lab/rowan-v11-lod*.glb
+            homecraft/character-lab/model-v11-lod*.json
+            homecraft/character-lab/manifest-v11.json
+          if-no-files-found: error
       - run: npx cap add android
       - run: npx cap sync android
       - run: python3 scripts/icons.py android
