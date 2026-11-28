@@ -13,11 +13,36 @@ export function lakeReflection(scene,water){
  reflector.onBeforeRender=function(...args){if(!active||clock-last<.12)return;last=clock;const was=water.visible;water.visible=false;try{original.apply(this,args)}finally{water.visible=was}};
  return {update(quality,camera,dt){clock+=Math.max(0,dt);const next=reflectionEligible(quality,camera.position.x,camera.position.z);if(next!==active){active=next;reflector.visible=active;water.material.transparent=active;water.material.opacity=active?.65:1;water.material.depthWrite=!active;water.material.needsUpdate=true;last=-Infinity}if(active){const size=quality==='ultra'?768:384;const rt=reflector.getRenderTarget();if(rt.width!==size){rt.setSize(size,size);last=-Infinity}}},destroy(){reflector.removeFromParent();reflector.dispose();g.dispose()}};
 }
+// Irregular alpine relief with a continuous rock-to-snow vertex palette.
+export function alpineGeometry(width,height,phase=0){
+ const segments=48,rings=14,positions=[],colors=[],indices=[];
+ const rock=new T.Color(0x58676b),dark=new T.Color(0x364c4c),snow=new T.Color(0xd8e1e4),col=new T.Color();
+ for(let j=0;j<rings;j++){
+  const t=j/rings;
+  for(let i=0;i<segments;i++){
+   const a=i/segments*Math.PI*2,rough=Math.sin(a*3+phase)*.14+Math.cos(a*7-phase*2)*.09+Math.sin(a*13+phase)*.035;
+   const r=width*Math.pow(1-t,.82)*(1+rough*(.6+.4*t));
+   const y=height*(t+Math.sin(a*5+phase)*.09*Math.sin(Math.PI*t)+Math.cos(a*9-phase)*.035*Math.sin(Math.PI*t));
+   positions.push(Math.cos(a)*r+width*.14*t*Math.sin(phase),y,Math.sin(a)*r*.74+width*.09*t*Math.cos(phase));
+   const ridge=.5+.5*Math.sin(a*7+phase+t*4);
+   col.copy(dark).lerp(rock,.25+ridge*.65);
+   const snowline=.62+.10*Math.sin(a*5+phase)+.045*Math.cos(a*11-phase);
+   if(height>92)col.lerp(snow,T.MathUtils.smoothstep(t,snowline,snowline+.20));
+   colors.push(col.r,col.g,col.b);
+  }
+ }
+ const top=positions.length/3;positions.push(width*.14*Math.sin(phase),height,width*.09*Math.cos(phase));col.copy(height>92?snow:rock);colors.push(col.r,col.g,col.b);
+ for(let j=0;j<rings;j++)for(let i=0;i<segments;i++){
+  const a=j*segments+i,b=j*segments+(i+1)%segments;
+  if(j===rings-1)indices.push(a,top,b);else{const c=a+segments,d=b+segments;indices.push(a,c,b,b,c,d)}
+ }
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(positions,3));g.setAttribute('color',new T.Float32BufferAttribute(colors,3));g.setIndex(indices);g.computeVertexNormals();g.computeBoundingSphere();return g;
+}
 export function terrainScenery(scene,seed){
  const root=new T.Group(),far=new T.Group(),town=new T.Group(),nature=new T.Group();root.add(far,town,nature);scene.add(root);let n=seed>>>0;const rand=()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296);
  // Background mountain ridges stay outside playable world bounds.
- const stone=material(0x657b80),snow=material(0xd1dce0),ridge=material(0x536e6b);
- for(let i=0;i<28;i++){const angle=i*Math.PI*2/28,r=830+rand()*90,x=512+Math.cos(angle)*r,z=512+Math.sin(angle)*r,h=55+rand()*95,w=95+rand()*70;const g=new T.ConeGeometry(w,h,7);g.rotateY(rand()*6.28);const m=mesh(far,g,i%2?stone:ridge,x,h*.35-10,z);m.castShadow=false;if(h>100){const cap=mesh(far,new T.ConeGeometry(w*.31,h*.31,7),snow,x,h*.69-10,z);cap.rotation.y=m.rotation.y;cap.castShadow=false}}
+ const alpine=material(0xffffff,{vertexColors:true,roughness:1});
+ for(let i=0;i<36;i++){const angle=i*Math.PI*2/36,r=770+rand()*125,x=512+Math.cos(angle)*r,z=512+Math.sin(angle)*r,h=95+rand()*165,w=115+rand()*85;const m=mesh(far,alpineGeometry(w,h,rand()*6.28),alpine,x,-16,z);m.rotation.y=-angle+Math.PI/2;m.castShadow=false;m.receiveShadow=false}
  // Low-profile pavement curbs, drains and crossing markings; not collision objects.
  const paint=material(0xe2e0d4),iron=material(0x555d5f),graph=roads(),nodes=Object.fromEntries(graph.nodes.map(p=>[p.id,p]));
  for(const edge of graph.edges){const a=nodes[edge.a],b=nodes[edge.b],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz),ux=dx/len,uz=dz/len,angle=Math.atan2(dx,dz);

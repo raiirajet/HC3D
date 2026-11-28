@@ -7,7 +7,7 @@ export function surfaceMaps(kind='grass',size=128){
  const height=new Float32Array(size*size),rgba=new Uint8Array(size*size*4),normal=new Uint8Array(rgba.length),rough=new Uint8Array(rgba.length),at=(x,y)=>((y+size)%size)*size+(x+size)%size;
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){let u=x/size,v=y/size,a=tileNoise(u,v,4,13),b=tileNoise(u,v,16,29),c=tileNoise(u,v,64,51),grain=hash(x,y,41)-.5;
  let h=.46+.18*a+.15*b+.10*c+grain*.09;
- if(kind==='grass'){const blade=Math.sin(u*size*1.2+Math.sin(v*size*.4)*1.3)*.06;h=.34+.22*a+.18*b+.12*c+blade+grain*.09}
+ if(kind==='grass'){const tuft=tileNoise(u,v,128,97),moss=tileNoise(u,v,32,131);h=.32+.24*a+.17*b+.10*c+.10*tuft+.08*moss+grain*.045}
  if(kind==='asphalt')h=.45+.08*a+.14*c+grain*.30;
  if(kind==='plaster')h=.48+.06*b+.07*c+grain*.11;
  if(kind==='bark')h=.44+.22*Math.sin(u*Math.PI*2*14+Math.sin(v*Math.PI*4)*.8)+.10*c+grain*.08;
@@ -21,12 +21,12 @@ export function surfaceMaps(kind='grass',size=128){
  let pixel;
  if(kind==='birch')pixel=[birchTone,Math.round(birchTone*.97),Math.round(birchTone*.92),255];
  else if(kind==='paving'){const pR=Math.min(255,Math.round(pavingTone*1.04+6)),pG=Math.min(255,Math.round(pavingTone*.99+3)),pB=Math.round(pavingTone*.91);pixel=[pR,pG,pB,255]}
- else if(kind==='grass'){const gt=clamp((h-.26)/.48,0,1);const gr=gt<.5?mix(48,92,gt*2):mix(92,168,(gt-.5)*2),gg=gt<.5?mix(114,178,gt*2):mix(178,228,(gt-.5)*2),gb=gt<.5?mix(52,68,gt*2):mix(68,88,(gt-.5)*2);pixel=[Math.round(gr),Math.round(gg),Math.round(gb),255]}
+ else if(kind==='grass'){const gt=clamp((h-.26)/.48,0,1),dry=tileNoise(x/size,y/size,13,181);const gr=mix(58,143,gt)+dry*13,gg=mix(91,170,gt)-dry*8,gb=mix(39,83,gt)+dry*4;pixel=[Math.round(gr),Math.round(gg),Math.round(gb),255]}
  else if(kind==='asphalt'){const at=clamp(h*.72+.14,0,1);pixel=[Math.round(50+at*40),Math.round(54+at*42),Math.round(60+at*46),255]}
  else if(kind==='stone')pixel=[g,Math.round(g*.96),Math.round(g*.88),255];
  else pixel=[g,g,g,255];
  rgba.set(pixel,k);normal.set([Math.round(127.5+127.5*dx/n),Math.round(127.5+127.5*dy/n),Math.round(127.5+127.5/n),255],k);
- let r=kind==='grass'?Math.round(clamp(.68-(h-.5)*.26,0,1)*255):kind==='asphalt'?Math.round(clamp(.74+(h-.5)*.28,0,1)*255):kind==='roof'?Math.round(clamp(.72+(h-.5)*.28,0,1)*255):kind==='stone'?Math.round(clamp(.83+(h-.5)*.28,0,1)*255):Math.round(clamp(.91+(h-.5)*.28,0,1)*255);
+ let r=kind==='grass'?Math.round(clamp(.87-(h-.5)*.18,0,1)*255):kind==='asphalt'?Math.round(clamp(.74+(h-.5)*.28,0,1)*255):kind==='roof'?Math.round(clamp(.72+(h-.5)*.28,0,1)*255):kind==='stone'?Math.round(clamp(.83+(h-.5)*.28,0,1)*255):Math.round(clamp(.91+(h-.5)*.28,0,1)*255);
  rough.set([r,r,r,255],k)}
  function tex(data,color=false){let t=new T.DataTexture(data,size,size,T.RGBAFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.magFilter=T.LinearFilter;t.generateMipmaps=true;t.colorSpace=color?T.SRGBColorSpace:T.NoColorSpace;t.needsUpdate=true;return t}
  return {map:tex(rgba,true),normalMap:tex(normal),roughnessMap:tex(rough)}
