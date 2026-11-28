@@ -91,3 +91,282 @@
 @media (orientation:landscape){.valley #vConversation{max-height:42dvh;max-width:min(76vw,680px)}.valley #vConversationLines{max-height:12dvh}}
 
 .valley-playing #vModelState{font-size:10px;white-space:nowrap;opacity:.84;font-weight:500}@media(max-width:380px){.valley-playing #vModelState{font-size:9px}}
+
+/* Moodlets & Wishes */
+.valley .vMoodletsBar { display: flex; gap: 5px; flex-wrap: wrap; max-width: min(370px, 100%); margin-bottom: 4px; pointer-events: none; }
+.valley-playing #vMoodletsBar { position: absolute; top: 146px; left: 8px; max-width: min(340px, calc(100% - 130px)); z-index: 2; display: flex; gap: 5px; flex-wrap: wrap; pointer-events: none; }
+.valley .vMoodletPill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; pointer-events: auto; cursor: help; user-select: none; }
+.valley .vMoodletPill.positive { background: #245b47dd; color: #c9f5d9; border: 1px solid #7bd49b; }
+.valley .vMoodletPill.negative { background: #6e2720dd; color: #fed2cf; border: 1px solid #f28b82; }
+.valley .vWishesCard { background: #fff; border: 1px solid #dce6d9; border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+.valley .vWishesCard h4 { margin: 0 0 8px; font-size: 14px; color: #173c37; display: flex; align-items: center; gap: 6px; }
+.valley .vWishList { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 8px; }
+.valley .vWishItem { display: flex; align-items: center; justify-content: space-between; padding: 8px 12px; background: #f7faf5; border: 1px solid #c9d8c5; border-radius: 10px; font-size: 13px; }
+.valley .vWishItem strong { display: flex; align-items: center; gap: 6px; font-weight: 600; }
+.valley .vWishReward { font-weight: 700; color: #245b47; font-size: 12px; }
+
+/* UX & Ergonomics Enhancement: Valley HUD & Store */
+.valley-playing .vLifeTop {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  width: auto;
+  padding: 6px 12px;
+  gap: 12px;
+  align-items: center;
+  font-size: 13px;
+  border-radius: 14px;
+  background: #142e2be8;
+  backdrop-filter: blur(10px);
+  border: 1px solid #ffffff20;
+  box-shadow: 0 4px 20px #00000030;
+  z-index: 3;
+}
+.valley-playing #vClimateHud {
+  position: absolute;
+  top: 54px;
+  left: 8px;
+  max-width: calc(100% - 135px);
+  font-size: 11px;
+  padding: 5px 10px;
+  border-radius: 10px;
+  background: #142e2bcc;
+  backdrop-filter: blur(6px);
+  border: 1px solid #ffffff15;
+  z-index: 2;
+}
+.valley-playing #vLifeHud #vNeeds {
+  position: absolute;
+  top: 86px;
+  left: 8px;
+  width: 220px;
+  max-width: calc(100% - 135px);
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 8px;
+  padding: 7px 10px;
+  border-radius: 12px;
+  background: #142e2bcc;
+  backdrop-filter: blur(8px);
+  border: 1px solid #ffffff15;
+  box-shadow: 0 4px 20px #00000025;
+  z-index: 2;
+}
+.valley-playing #vMiniWrap {
+  position: absolute;
+  right: 8px;
+  top: 54px;
+  width: 118px;
+  border-radius: 12px;
+  border: 1px solid #ffffff25;
+  overflow: hidden;
+  z-index: 2;
+  box-shadow: 0 4px 18px #00000035;
+}
+.valley-playing .vLifeControls {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  margin: 0;
+  pointer-events: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  z-index: 3;
+}
+.valley-playing #vJoystick {
+  pointer-events: auto;
+  width: 96px;
+  height: 96px;
+  border: 2px solid #ffffff35;
+  background: radial-gradient(circle, #173c3770 0%, #0d2421a0 100%);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 20px #00000045;
+}
+.valley-playing #vStick {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ffffff 0%, #bddbd1 100%);
+  border: 2px solid #fff;
+  box-shadow: 0 2px 10px #00000050;
+}
+.valley-playing #vInteract {
+  pointer-events: auto;
+  min-height: 50px;
+  min-width: 130px;
+  max-width: 50%;
+  font-size: 14px;
+  font-weight: 750;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #245b47, #173c37);
+  color: #fff;
+  border: 1px solid #7bd49b80;
+  box-shadow: 0 4px 18px #173c3780;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.valley-playing #vInteract:not(:disabled):active {
+  transform: scale(0.96);
+}
+.valley-playing .vContextActions {
+  position: absolute;
+  right: 14px;
+  bottom: 72px;
+  max-width: calc(100% - 125px) !important;
+  justify-content: flex-end;
+  background: transparent;
+  padding: 0;
+  gap: 6px;
+  z-index: 3;
+}
+.valley-playing .vContextActions button {
+  background: #142e2be8;
+  color: #fff;
+  border: 1px solid #5d8f7880;
+  backdrop-filter: blur(8px);
+  border-radius: 12px;
+  min-height: 42px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 650;
+  box-shadow: 0 4px 14px #00000030;
+  transition: background 0.12s, transform 0.1s;
+}
+.valley-playing .vContextActions button:active {
+  transform: scale(0.95);
+  background: #245b47;
+}
+.valley .vDesktopControlsHint {
+  position: absolute;
+  bottom: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #142e2bcc;
+  backdrop-filter: blur(8px);
+  border: 1px solid #ffffff25;
+  border-radius: 20px;
+  padding: 5px 14px;
+  font-size: 11px;
+  color: #d4ede3;
+  pointer-events: none;
+  z-index: 2;
+  white-space: nowrap;
+  box-shadow: 0 2px 12px #0004;
+}
+@media (pointer: coarse), (max-width: 600px) {
+  .valley .vDesktopControlsHint {
+    display: none;
+  }
+}
+
+/* Categorized Dashboard */
+.valley .vDashCategory {
+  margin-bottom: 16px;
+}
+.valley .vDashCategory h3 {
+  font-size: 13px;
+  font-weight: 750;
+  color: #173c37;
+  margin: 0 0 8px 4px;
+  letter-spacing: 0.3px;
+}
+
+/* Live Furnish Store Grid & Controls */
+.valley .vFurnishSection {
+  margin-bottom: 16px;
+}
+.valley .vFurnishSection h4 {
+  margin: 0 0 10px 2px;
+  font-size: 14px;
+  color: #173c37;
+}
+.valley .vFurnishCategoryTabs {
+  display: flex;
+  gap: 5px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 10px;
+  scrollbar-width: none;
+}
+.valley .vFurnishCategoryTabs::-webkit-scrollbar {
+  display: none;
+}
+.valley .vFurnishCatBtn {
+  min-height: 36px !important;
+  padding: 5px 12px !important;
+  font-size: 12px !important;
+  font-weight: 650 !important;
+  border-radius: 20px !important;
+  border: 1px solid #c4d0c4 !important;
+  background: #fff !important;
+  color: #23483f !important;
+  white-space: nowrap !important;
+  flex-shrink: 0;
+  transition: all 0.12s ease;
+}
+.valley .vFurnishCatBtn.active {
+  background: #245b47 !important;
+  color: #fff !important;
+  border-color: #245b47 !important;
+}
+.valley .vFurnishGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+  gap: 8px;
+}
+.valley .vFurnishCard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 5px;
+  padding: 10px 8px;
+  background: #fff;
+  border: 1px solid #dce5dc;
+  border-radius: 12px;
+  box-shadow: 0 2px 6px #00000008;
+}
+.valley .vFurnishCard strong {
+  font-size: 12px;
+  line-height: 1.2;
+  color: #173c37;
+}
+.valley .vFurnishPrice {
+  font-size: 11px;
+  font-weight: 750;
+  color: #245b47;
+}
+.valley .vFurnishCard button {
+  width: 100%;
+  min-height: 34px !important;
+  padding: 4px 8px !important;
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  border-radius: 8px !important;
+  margin-top: 4px;
+}
+.valley .vFurnishExistingList {
+  display: grid;
+  gap: 6px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.valley .vFurnishRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  gap: 8px;
+}
+.valley .vFurnishRowActions {
+  display: flex;
+  gap: 5px;
+}
+.valley .vFurnishRowActions button {
+  min-height: 34px !important;
+  padding: 4px 8px !important;
+  font-size: 11px !important;
+  border-radius: 8px !important;
+}

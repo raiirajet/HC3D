@@ -15,10 +15,15 @@ export function faceRelief(x,y){
  return bridge+tip+wings+cheek-socket+brow+lips-philtrum+chin;
 }
 export function faceTint(x,y,front){
- const cheek=front*g(Math.abs(x)-.064,.029)*g(y+.039,.022);
- const nose=front*g(x,.021)*g(y+.041,.021);
- const shade=front*g(y+.106,.024)*.045;
- return [1-shade*.35,1-cheek*.075-nose*.035-shade,1-cheek*.11-nose*.045-shade];
+ const ax=Math.abs(x);
+ const cheek=front*g(ax-.060,.028)*g(y+.032,.020);
+ const nose=front*g(x,.016)*g(y+.042,.016);
+ const shade=front*g(y+.106,.024)*.042;
+ return [
+  Math.max(0.01,Math.min(1,1-shade*.30+cheek*.025)),
+  Math.max(0.01,Math.min(1,1-cheek*.13-nose*.04-shade)),
+  Math.max(0.01,Math.min(1,1-cheek*.18-nose*.055-shade))
+ ];
 }
 // Match normals across the duplicated UV seam, without welding UVs.
 export function smoothRingSeam(geometry,rows,segments){

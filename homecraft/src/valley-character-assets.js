@@ -29,7 +29,25 @@ export function faceGeometry(form='soft',detail=true){
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setAttribute('color',new T.Float32BufferAttribute(color,3));g.setIndex(idx);g.computeVertexNormals();return smoothRingSeam(g,rows+1,cols);
 }
 export function irisGeometry(radius=.013,detail=true){const n=detail?40:24,g=new T.CircleGeometry(radius,n);return g}
-export function irisTexture(color,size=64){const bytes=new Uint8Array(size*size*4),c=new T.Color(color);for(let y=0;y<size;y++)for(let x=0;x<size;x++){const u=(x+.5-size/2)/(size/2),v=(y+.5-size/2)/(size/2),r=Math.hypot(u,v),a=Math.atan2(v,u),fiber=.12*Math.sin(a*31+r*16)+.08*Math.sin(a*53-r*12),edge=Math.min(1,Math.max(0,(1-r)*9)),light=(.72+fiber+.20*Math.sin(r*9))*edge+.10;const i=(y*size+x)*4;bytes.set([Math.min(255,Math.round(c.r*255*light)),Math.min(255,Math.round(c.g*255*light)),Math.min(255,Math.round(c.b*255*light)),255],i)}const t=new T.DataTexture(bytes,size,size,T.RGBAFormat);t.magFilter=T.LinearFilter;t.minFilter=T.LinearFilter;t.needsUpdate=true;return t}
+export function irisTexture(color,size=64){
+ const bytes=new Uint8Array(size*size*4),c=new T.Color(color);
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const u=(x+.5-size/2)/(size/2),v=(y+.5-size/2)/(size/2),r=Math.hypot(u,v),a=Math.atan2(v,u);
+  const fiber=.13*Math.sin(a*24+r*14)+.08*Math.cos(a*42-r*10);
+  const topShadow=Math.max(.45,Math.min(1.0,.62+.45*(v+.25)));
+  const crescent=Math.max(0,v)*Math.max(0,1-Math.abs(r-.62)*3.6)*.52;
+  const limbal=Math.min(1,Math.max(0,(1-r)*12))*(r>.76?.68:1.0);
+  const light=(.65+fiber+crescent)*limbal*topShadow;
+  const i=(y*size+x)*4;
+  bytes.set([
+   Math.min(255,Math.round(c.r*255*(light+crescent*.32))),
+   Math.min(255,Math.round(c.g*255*(light+crescent*.25))),
+   Math.min(255,Math.round(c.b*255*(light+crescent*.15))),
+   255
+  ],i);
+ }
+ const t=new T.DataTexture(bytes,size,size,T.RGBAFormat);t.magFilter=T.LinearFilter;t.minFilter=T.LinearFilter;t.needsUpdate=true;return t;
+}
 
 // Assets built in local coordinates, attached to existing articulated bones.
 export function shoeAsset(parent,style,color,sole,skin,detail=true){
@@ -60,7 +78,7 @@ export function shoeAsset(parent,style,color,sole,skin,detail=true){
 // Fine deterministic skin grain; no external or photographic assets.
 export function applySkinDetail(mat,detail=true){
  if(!detail)return;const size=128,data=new Uint8Array(size*size*4),rough=new Uint8Array(data.length);let seed=41719;
- for(let i=0;i<data.length;i+=4){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const a=(seed>>>24)/255;seed=(Math.imul(seed,1664525)+1013904223)>>>0;const b=(seed>>>24)/255;data.set([Math.round(128+(a-.5)*18),Math.round(128+(b-.5)*18),255,255],i);const r=Math.round(151+a*15);rough.set([r,r,r,255],i)}
+ for(let i=0;i<data.length;i+=4){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const a=(seed>>>24)/255;seed=(Math.imul(seed,1664525)+1013904223)>>>0;const b=(seed>>>24)/255;data.set([Math.round(128+(a-.5)*8),Math.round(128+(b-.5)*8),255,255],i);const r=Math.round(136+a*10);rough.set([r,r,r,255],i)}
  function tex(d){const t=new T.DataTexture(d,size,size,T.RGBAFormat);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(8,8);t.minFilter=T.LinearMipmapLinearFilter;t.generateMipmaps=true;t.needsUpdate=true;return t}
- mat.normalMap=tex(data);mat.roughnessMap=tex(rough);mat.normalScale.set(.16,.16);mat.needsUpdate=true;
+ mat.normalMap=tex(data);mat.roughnessMap=tex(rough);mat.normalScale.set(.08,.08);mat.needsUpdate=true;
 }

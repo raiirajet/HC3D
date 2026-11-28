@@ -9,4 +9,5 @@ export function canUsePrivate(save,actorId,kind,asset){
  return false
 }
 export function onPrivateLand(save,x,z){const r=save?.rect;return !!r&&Number.isFinite(x)&&Number.isFinite(z)&&x>=r.x&&x<=r.x+r.w&&z>=r.z&&z<=r.z+r.d}
-export function guestPositionAllowed(save,actorId,x,z){return !onPrivateLand(save,x,z)||isOwner(save,actorId)}
+export function isHousehold(save,actorId){return isOwner(save,actorId)||(typeof actorId==='string'&&actorId.startsWith('household:'))}
+export function guestPositionAllowed(save,actorId,x,z){return !onPrivateLand(save,x,z)||isHousehold(save,actorId)}

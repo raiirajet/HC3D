@@ -1,21 +1,27 @@
-.dart_tool/
-.packages
-.pub-cache/
-.pub/
+# Node & Build artifacts
+node_modules/
+dist/
+package-lock.json
+
+# HomeCraft generated assets
+homecraft/public/assets/
+homecraft/public/icon-192.png
+homecraft/public/icon-512.png
+
+# Android build outputs
+homecraft/android/
+.gradle/
 build/
-coverage/
-*.log
-.idea/
-.vscode/
-.DS_Store
 android/local.properties
 android/key.properties
 android/.gradle/
-ios/Pods/
-ios/.symlinks/
-ios/Flutter/ephemeral/
-**/GoogleService-Info.plist
-**/google-services.json
+**/build/
 *.jks
 *.keystore
+
+# Editor & System
+.DS_Store
+*.log
+.idea/
+.vscode/
 .env*

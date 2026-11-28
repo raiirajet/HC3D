@@ -4,6 +4,7 @@ import {MODELS,vehicleRule} from './valley-vehicle.js';
 import {JOBS,jobRule} from './valley-jobs.js';
 import {FAMILY_COSTS} from './valley-family.js';
 import {STARTER_RULES} from './valley-starter.js';
+import {WISH_POOL} from './valley-moods.js';
 const entries={
  work:{label:'Werkstattschicht',amount:350,site:'work',energy:-15,hunger:-10,minute:60,cooldown:true},
  garden:{label:'Gartenpflege',amount:240,site:'work',energy:-10,hunger:-8,minute:40,cooldown:true},
@@ -20,6 +21,9 @@ for(const [id,j] of Object.entries(JOBS))for(let l=0;l<3;l++)for(let p=0;p<2;p++
 entries.jobDaily={label:'Tagesziel · 3 Aufträge',amount:250,contract:true};
 for(const [key,amount] of Object.entries(FAMILY_COSTS))entries[key]={label:({familyPartner:'Einzug',familyChild:'Familienzuwachs',familyCat:'Katze adoptieren',familyDog:'Hund adoptieren',familyMeal:'Familienmahlzeit',familyFeed:'Tierfutter',familyCare:'Pflege',familyPlay:'Freizeit'})[key],amount,family:true};
 for(const [key,rule] of Object.entries(STARTER_RULES))entries[key]={...rule,starter:true};
+export const FURNITURE_PRICES=Object.freeze({sofa:320,armchair:160,chair:60,table:180,coffee:90,bed:450,single:240,wardrobe:260,cabinet:140,kitchen:220,fridge:360,sink:180,toilet:150,bath:350,shower:320,desk:190,plant:45,lamp:70,rug:80,tv:280,shelf:140,washer:250,oven:240,hob:160,mirror:65,bench:120});
+for(const [kind,price] of Object.entries(FURNITURE_PRICES)){entries['furnBuy_'+kind]={label:'Möbel kaufen: '+kind,amount:-price,furniture:true};entries['furnSell_'+kind]={label:'Möbel verkaufen: '+kind,amount:Math.round(price*.7),furniture:true};}
+for(const w of WISH_POOL)entries['wish_'+w.id]={label:'Wunsch: '+w.label,amount:w.reward,wish:true};
 export const ECONOMY=Object.freeze(Object.fromEntries(Object.entries(entries).map(([k,v])=>[k,Object.freeze(v)])));
 export const ITEMS=Object.freeze({snack:'Proviant',coffee:'Kaffee'});
 export const CAPACITY=12;
