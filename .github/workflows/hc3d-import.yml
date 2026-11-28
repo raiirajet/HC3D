@@ -1,9 +1,8 @@
-name: One-time HomeCraft repository import
+name: One-time HomeCraft snapshot import
 on:
   push:
     branches: [main]
     paths: ['.github/workflows/hc3d-import.yml']
-  workflow_dispatch:
 permissions:
   contents: write
 jobs:
@@ -11,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Copy three verified source branches
+      - name: Copy verified snapshots without CI workflows
         env:
           GH_TOKEN: ${{ github.token }}
         shell: bash
@@ -23,14 +22,24 @@ jobs:
           git remote add destination "https://github.com/${GITHUB_REPOSITORY}.git"
           gh auth setup-git
           git fetch --no-tags source homecraft-3d homecraft-park-assets-v1 homecraft-procedural-rc80
-          test "$(git rev-parse source/homecraft-3d)" = 8acbe64e14947d383157dc0ebab6d215cdeb8e5d
-          test "$(git rev-parse source/homecraft-park-assets-v1)" = fec734b3674fed276c64aedb19c72ac013e8249e
-          test "$(git rev-parse source/homecraft-procedural-rc80)" = 239b506d478af79316954a0f7492708140c18073
           git fetch --no-tags destination main
           test "$(git rev-parse destination/main)" = "$GITHUB_SHA"
           git config user.name "HC3D repository import"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          rc80=$(git rev-parse source/homecraft-procedural-rc80)
-          main=$(git commit-tree "$rc80^{tree}" -p destination/main -p "$rc80" -m "Import HomeCraft RC80 as main")
-          git push --atomic destination source/homecraft-3d:refs/heads/homecraft-3d source/homecraft-park-assets-v1:refs/heads/homecraft-park-assets-v1 source/homecraft-procedural-rc80:refs/heads/homecraft-procedural-rc80 "$main:refs/heads/main"
+          for item in homecraft-3d:8acbe64e14947d383157dc0ebab6d215cdeb8e5d homecraft-park-assets-v1:fec734b3674fed276c64aedb19c72ac013e8249e homecraft-procedural-rc80:239b506d478af79316954a0f7492708140c18073; do
+            branch=${item%%:*}
+            original=${item#*:}
+            test "$(git rev-parse source/$branch)" = "$original"
+            git read-tree "$original"
+            git ls-files -z .github/workflows | xargs -0 -r git update-index --force-remove --
+            tree=$(git write-tree)
+            git update-ref "refs/heads/$branch" "$(git commit-tree "$tree" -m "Import snapshot of $branch ($original)")"
+          done
+          git read-tree homecraft-procedural-rc80
+          git show destination/main:.github/workflows/hc3d-import.yml > /tmp/hc3d-import.yml
+          blob=$(git hash-object -w /tmp/hc3d-import.yml)
+          git update-index --add --cacheinfo "100644,$blob,.github/workflows/hc3d-import.yml"
+          tree=$(git write-tree)
+          main=$(git commit-tree "$tree" -p destination/main -p homecraft-procedural-rc80 -m "Import RC80 snapshot as main")
+          git push --atomic destination refs/heads/homecraft-3d:refs/heads/homecraft-3d refs/heads/homecraft-park-assets-v1:refs/heads/homecraft-park-assets-v1 refs/heads/homecraft-procedural-rc80:refs/heads/homecraft-procedural-rc80 "$main:refs/heads/main"
           git ls-remote destination refs/heads/main refs/heads/homecraft-3d refs/heads/homecraft-park-assets-v1 refs/heads/homecraft-procedural-rc80
