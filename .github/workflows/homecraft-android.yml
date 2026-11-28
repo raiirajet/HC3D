@@ -1,7 +1,7 @@
 name: HomeCraft 3D Android and PWA
 on:
   push:
-    branches: [homecraft-3d, main, homecraft-rc14-stabilization, homecraft-procedural-rc80, character-lab-v1, character-lab-v12, character-lab-v13, character-lab-v14]
+    branches: [homecraft-3d, main, homecraft-rc14-stabilization, homecraft-procedural-rc80, character-lab-v1, character-lab-v12, character-lab-v13, character-lab-v14, character-lab-v15]
     paths: ['homecraft/**', '.github/workflows/homecraft-android.yml']
   pull_request:
     branches: [homecraft-3d, homecraft-rc14-stabilization]
@@ -54,7 +54,7 @@ jobs:
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           node scripts/browser-smoke.mjs
           node scripts/release-smoke.mjs
-          node scripts/v14-turntable.mjs
+          node scripts/v15-turntable.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: HomeCraft-smoke-screenshot
@@ -62,8 +62,8 @@ jobs:
             homecraft/homecraft-smoke.png
             homecraft/homecraft-park-dialogue.png
             homecraft/homecraft-character-live.png
-            homecraft/homecraft-rowan-v14-live.png
-            homecraft/rowan-v14-*.png
+            homecraft/homecraft-rowan-v15-live.png
+            homecraft/rowan-v15-*.png
       - uses: actions/upload-artifact@v4
         with:
           name: HomeCraft-PWA
@@ -99,6 +99,13 @@ jobs:
             homecraft/character-lab/rowan-v14-lod*.glb
             homecraft/character-lab/model-v14-lod*.json
             homecraft/character-lab/manifest-v14.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rowan-V15-GLBs-and-report
+          path: |
+            homecraft/character-lab/rowan-v15-lod*.glb
+            homecraft/character-lab/model-v15-lod*.json
           if-no-files-found: error
       - run: npx cap add android
       - run: npx cap sync android

@@ -22,9 +22,9 @@ export function createRowanHands(model){
   for(let i=0;i<5;i++)for(const mid of [false,true]){const b=model.getObjectByName(side+'Finger'+i+(mid?'Mid':''));if(b)digits.push({b,i,mid,side,base:b.quaternion.clone()})}
   const anchor=new T.Group();anchor.name=side+'GripAnchor';anchor.position.set(side==='L'?.012:-.012,-.065,.032);hand.add(anchor);anchors[side]=anchor;
  }
- let amount=0;
+ const targets=new Map(digits.map(d=>[d.b,d.base.clone()]));
  return {anchors,restore(){for(const d of digits)d.b.quaternion.copy(d.base)},apply(dt,{pose='relaxed',rightOnly=false}={}){
-  amount+=(1-amount)*(1-Math.exp(-Math.max(0,dt)*18));
-  for(const d of digits){d.base.copy(d.b.quaternion);const use=rightOnly&&d.side==='L'?'relaxed':pose;const [x,y,z]=handPoseAngles(use,d.i,d.mid);const q=new T.Quaternion().setFromEuler(new T.Euler(x,y*d.side.length,z*(d.side==='L'?-1:1)));d.b.quaternion.slerp(q,amount)}
+  const alpha=1-Math.exp(-Math.max(0,dt)*18);
+  for(const d of digits){d.base.copy(d.b.quaternion);const use=rightOnly&&d.side==='L'?'relaxed':pose;const [x,y,z]=handPoseAngles(use,d.i,d.mid);const q=new T.Quaternion().setFromEuler(new T.Euler(x,y*d.side.length,z*(d.side==='L'?-1:1)));const target=targets.get(d.b);target.slerp(q,alpha);d.b.quaternion.copy(target)}
  }};
 }

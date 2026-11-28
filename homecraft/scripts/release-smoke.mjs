@@ -16,14 +16,15 @@ await page.waitForFunction(()=>{const c=document.querySelector('#vScene canvas')
 await context.setOffline(true);
 await page.locator('#vDashboard').click();await page.locator('#vCharacter').click();
 await page.locator('[data-profile-field="style"]').selectOption('rowan');
-await page.waitForFunction(()=>document.querySelector('#vProfilePreview canvas')?.dataset.characterOrigin?.startsWith('rowan-v14-lod'),{},{timeout:60000});
+await page.waitForFunction(()=>document.querySelector('#vProfilePreview canvas')?.dataset.characterOrigin?.startsWith('rowan-v15-lod'),{},{timeout:60000});
 await page.getByLabel('Gesichtsausdruck').selectOption('blink');await page.waitForFunction(()=>JSON.parse(document.querySelector('#vProfilePreview canvas')?.dataset.faceChannels||'{}').Blink_L===1);await page.getByLabel('Gesichtsausdruck').selectOption('neutral');
 await page.locator('[data-profile-field="hairStyle"]').selectOption('wavy');await page.waitForFunction(()=>document.querySelector('#vProfilePreview canvas')?.dataset.hairStyle==='wavy');await page.getByLabel('Handpose').selectOption('grip');await page.waitForFunction(()=>document.querySelector('#vProfilePreview canvas')?.dataset.handPose==='grip');await page.getByLabel('Handpose').selectOption('relaxed');
 await page.locator('[data-profile-field="rowanOutfit"]').selectOption('work');await page.waitForFunction(()=>document.querySelector('#vProfilePreview canvas')?.dataset.rowanOutfit==='work');await page.locator('[data-profile-field="rowanShoes"]').selectOption('trail');await page.waitForFunction(()=>document.querySelector('#vProfilePreview canvas')?.dataset.rowanShoes==='trail');await page.locator('[data-profile-field="rowanGear"]').selectOption('backpack');await page.waitForFunction(()=>document.querySelector('#vProfilePreview canvas')?.dataset.rowanGear==='backpack');
 await page.locator('#vCharacterDone').click();
-await page.waitForFunction(()=>document.querySelector('#vScene canvas')?.dataset.characterOrigin?.startsWith('rowan-v14-lod'),{},{timeout:60000});
+await page.waitForFunction(()=>document.querySelector('#vScene canvas')?.dataset.characterOrigin?.startsWith('rowan-v15-lod'),{},{timeout:60000});
 await page.waitForFunction(()=>{const c=document.querySelector('#vScene canvas');return c?.dataset.rowanOutfit==='work'&&c.dataset.rowanShoes==='trail'&&c.dataset.rowanGear==='backpack'});
-await page.setViewportSize({width:897,height:411});await page.screenshot({path:'homecraft-rowan-v14-live.png'});await page.setViewportSize({width:411,height:897});await context.setOffline(false);
+await page.locator('#vJump').click();await page.waitForFunction(()=>['Jump','Land'].includes(document.querySelector('#vScene canvas')?.dataset.motionState),{},{timeout:8000});await page.waitForFunction(()=>document.querySelector('#vScene canvas')?.dataset.motionState==='Idle',{},{timeout:8000});
+await page.setViewportSize({width:897,height:411});await page.screenshot({path:'homecraft-rowan-v15-live.png'});await page.setViewportSize({width:411,height:897});await context.setOffline(false);
 await page.locator('#vDashboard').click();await page.locator('#vCharacter').click();
 assert.equal(await page.locator('[data-profile-field="rowanOutfit"]').inputValue(),'work');assert.equal(await page.locator('[data-profile-field="rowanShoes"]').inputValue(),'trail');assert.equal(await page.locator('[data-profile-field="rowanGear"]').inputValue(),'backpack');await page.locator('[data-profile-field="style"]').selectOption('realistic');await page.locator('#vCharacterDone').click();
 await page.waitForFunction(()=>document.querySelector('#vScene canvas')?.dataset.characterOrigin==='packaged',{},{timeout:60000});
