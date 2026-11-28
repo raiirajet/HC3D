@@ -13,12 +13,13 @@ await page.locator('#vStartLife').click();
 await page.waitForFunction(()=>{const c=document.querySelector('#vScene canvas');return c?.dataset.characterRig==='procedural-skinned'&&c.dataset.characterOrigin==='packaged'&&c.dataset.continuousWardrobe==='true'},{},{timeout:60000});await page.setViewportSize({width:897,height:411});await page.screenshot({path:'homecraft-character-live.png'});await page.setViewportSize({width:411,height:897});
 
 // Exercise the actual new Rowan model in preview and live world, then restore the standard avatar.
+await context.setOffline(true);
 await page.locator('#vDashboard').click();await page.locator('#vCharacter').click();
 await page.locator('[data-profile-field="style"]').selectOption('rowan');
 await page.waitForFunction(()=>document.querySelector('#vProfilePreview canvas')?.dataset.characterOrigin==='rowan-v6',{},{timeout:60000});
 await page.locator('#vCharacterDone').click();
 await page.waitForFunction(()=>document.querySelector('#vScene canvas')?.dataset.characterOrigin==='rowan-v6',{},{timeout:60000});
-await page.setViewportSize({width:897,height:411});await page.screenshot({path:'homecraft-rowan-v6-live.png'});await page.setViewportSize({width:411,height:897});
+await page.setViewportSize({width:897,height:411});await page.screenshot({path:'homecraft-rowan-v6-live.png'});await page.setViewportSize({width:411,height:897});await context.setOffline(false);
 await page.locator('#vDashboard').click();await page.locator('#vCharacter').click();
 await page.locator('[data-profile-field="style"]').selectOption('realistic');await page.locator('#vCharacterDone').click();
 await page.waitForFunction(()=>document.querySelector('#vScene canvas')?.dataset.characterOrigin==='packaged',{},{timeout:60000});
