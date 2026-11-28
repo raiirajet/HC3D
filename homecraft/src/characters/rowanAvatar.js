@@ -6,16 +6,16 @@ const MODEL_URL=new URL('../../character-lab/rowan.glb',import.meta.url).href;
 export function rowanClip({moving=false,run=false,jump=0,greeting=false,pose='idle'}={}){return greeting?'Wave':jump>0?'Jump':pose==='sit'?'Sit':pose==='sleep'?'Sleep':pose==='use'?'Interact':moving?(run?'Run':'Walk'):'Idle'}
 export function rowanAvatar(makeFallback,{load=url=>new GLTFLoader().loadAsync(url)}={}){
  const root=new T.Group();root.userData.style='rowan';root.userData.rig='loading-rowan';
- const fallback=makeFallback();root.add(fallback.root);let model=null,mixer=null,active=null,actions=new Map(),lastState=null;
+ const fallback=makeFallback();root.add(fallback.root);let model=null,mixer=null,active=null,actions=new Map(),lastState=null,clock=0;const expressions=[];
  const ready=Promise.resolve().then(()=>load(MODEL_URL)).then(g=>{
   if(root.userData.disposed){disposeHouse(g.scene);return false}
   const required=['Idle','Walk','Run','Wave','Jump','Sit','Interact','Sleep'];
   const clips=new Map(g.animations.map(c=>[c.name,c]));let skin=false;
-  g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}if(o.isSkinnedMesh)skin=true});
+  g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}if(o.isSkinnedMesh)skin=true;if(o.morphTargetDictionary&&o.morphTargetInfluences)expressions.push(o)});
   if(!skin||required.some(n=>!clips.has(n))){disposeHouse(g.scene);throw Error('Rowan GLB: missing rig or clips')}
   model=g.scene;root.add(model);fallback.root.visible=false;disposeHouse(fallback.root);
   mixer=new T.AnimationMixer(model);for(const [name,clip] of clips)actions.set(name,mixer.clipAction(clip));
-  Object.assign(root.userData,{rig:'glb-skinned',characterOrigin:'rowan-v3',characterTriangles:71008,continuousWardrobe:false,animationClips:[...clips.keys()]});
+  Object.assign(root.userData,{rig:'glb-skinned',characterOrigin:'rowan-v4',characterTriangles:79456,continuousWardrobe:false,animationClips:[...clips.keys()]});
   if(lastState)update(...lastState);else activate('Idle');
   return true;
  }).catch(e=>{if(!root.userData.disposed){root.userData.rig=fallback.root.userData.rig||'fallback';root.userData.characterOrigin='rowan-fallback';root.userData.characterError=String(e.message||e);console.warn('Rowan load failed',e)}return false});
@@ -24,7 +24,7 @@ export function rowanAvatar(makeFallback,{load=url=>new GLTFLoader().loadAsync(u
   if(root.userData.disposed)return;lastState=[state,dx,dz,moving,dt,action,motion];dt=Math.max(0,Math.min(.1,Number(dt)||0));root.position.set(state.x,state.height+.008,state.z);
   if(moving&&Math.hypot(dx,dz)>.001){const target=Math.atan2(dx,dz),delta=Math.atan2(Math.sin(target-root.rotation.y),Math.cos(target-root.rotation.y));root.rotation.y+=delta*(1-Math.exp(-dt*14))}
   if(!model){fallback.update({x:0,z:0,height:0},0,0,moving,dt,action,motion);fallback.root.rotation.y=0;return}
-  const pose=poseFor(action),jump=Math.max(0,Number(motion.jump)||0);activate(rowanClip({moving,run:motion.run,jump,greeting:motion.greeting,pose}));mixer.update(dt);
+  const pose=poseFor(action),jump=Math.max(0,Number(motion.jump)||0);activate(rowanClip({moving,run:motion.run,jump,greeting:motion.greeting,pose}));mixer.update(dt);clock+=dt;const blink=Math.max(0,1-Math.abs((clock%4.3)-2.8)/.115),speaking=!!motion.speaking,smile=motion.greeting?.45: .10, jaw=speaking?.15+.65*Math.abs(Math.sin(clock*12)):0;for(const mesh of expressions){for(const [name,value] of Object.entries({Blink:blink,Smile:smile,JawOpen:jaw})){const idx=mesh.morphTargetDictionary[name];if(idx!==undefined)mesh.morphTargetInfluences[idx]=value}}
   model.rotation.x=pose==='sleep'?-Math.PI/2:0;model.position.y=pose==='sleep'?.22:pose==='sit'?-.32:jump;
   const head=model.getObjectByName('Head');if(head&&motion.gaze)head.rotation.y+=T.MathUtils.clamp(Number(motion.gaze)||0,-.3,.3);
  }

@@ -20,3 +20,6 @@ See [anatomy report](ANATOMY-V2.md) and model.json for measured rest-pose propor
 
 ## V3 — selectable in-game Explorer
 Select **Rowan – Urban Explorer (festes Outfit)** in the existing character profile and save. Same bundled GLB is loaded in the live scene and preview. Original avatars/NPCs remain unchanged unless this style is explicitly selected. Fixed outfit, no profile recolors yet. Camo, denim, striped shirt, knit cap, hood, backpack, headphones and pins are procedural approximations with vertex colors, not photorealistic textures. The Jump, Sit and Sleep clips are basic poses and need visual acceptance.
+
+## V4 — surface detail and expression
+Adds tapered temple/nape locks, sculpted palms, fingernails, denim patches and seams, UV coordinates with duplicated and smoothed seams, embedded procedural canvas/denim/knit/skin normal and roughness maps (8 PNGs), and sparse Blink/Smile/JawOpen morph targets. All skins use 8-bit normalized weights with exact integer sum 255. Preview exposes expression controls. Live avatar blinks and can smile or drive jaw movement from motion flags; this is not phoneme lip synchronization. No painted albedo or photo textures; visible cloth colors remain procedural. Node tests stub image decoding, browser review still required.

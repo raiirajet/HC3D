@@ -1,9 +1,9 @@
 {
-  "version": 3,
-  "vertices": 35866,
-  "triangles": 71008,
+  "version": 4,
+  "vertices": 42081,
+  "triangles": 79456,
   "bones": 38,
-  "materials": 21,
+  "materials": 23,
   "clips": [
     "Idle",
     "Walk",
@@ -14,7 +14,7 @@
     "Interact",
     "Sleep"
   ],
-  "bytes": 2431248,
+  "bytes": 2678968,
   "dimensions": {
     "statureWithoutHair": 1.81,
     "headHeight": 0.255,
@@ -32,5 +32,11 @@
     "fingertipHeight": 0.6981558441558441,
     "hairTop": 1.8425000000000002,
     "hatTop": 1.8833333333333333
-  }
+  },
+  "morphs": [
+    "Blink",
+    "Smile",
+    "JawOpen"
+  ],
+  "textures": 8
 }
