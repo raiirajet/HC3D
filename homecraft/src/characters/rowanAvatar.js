@@ -2,20 +2,22 @@ import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {poseFor} from '../valley-world-life.js';
 import {disposeHouse} from '../valley-house-render.js';
-const MODEL_URL=new URL('../../character-lab/rowan.glb',import.meta.url).href;
+const MODEL_URL=new URL('../../character-lab/rowan-v5.glb',import.meta.url).href;
+const V4_URL=new URL('../../character-lab/rowan.glb',import.meta.url).href;
 export function rowanClip({moving=false,run=false,jump=0,greeting=false,pose='idle'}={}){return greeting?'Wave':jump>0?'Jump':pose==='sit'?'Sit':pose==='sleep'?'Sleep':pose==='use'?'Interact':moving?(run?'Run':'Walk'):'Idle'}
 export function rowanAvatar(makeFallback,{load=url=>new GLTFLoader().loadAsync(url)}={}){
  const root=new T.Group();root.userData.style='rowan';root.userData.rig='loading-rowan';
  const fallback=makeFallback();root.add(fallback.root);let model=null,mixer=null,active=null,actions=new Map(),lastState=null,clock=0;const expressions=[];
- const ready=Promise.resolve().then(()=>load(MODEL_URL)).then(g=>{
+ const required=['Idle','Walk','Run','Wave','Jump','Sit','Interact','Sleep'];
+ async function validated(url,version){const g=await load(url);let skin=false;g.scene.traverse(o=>{if(o.isSkinnedMesh)skin=true});if(!skin||required.some(n=>!g.animations.some(c=>c.name===n))){disposeHouse(g.scene);throw Error('Rowan GLB: missing rig or clips')}return {g,version}}
+ const ready=Promise.resolve().then(()=>validated(MODEL_URL,'rowan-v5')).catch(e=>{if(root.userData.disposed)throw e;return validated(V4_URL,'rowan-v4')}).then(({g,version})=>{
   if(root.userData.disposed){disposeHouse(g.scene);return false}
-  const required=['Idle','Walk','Run','Wave','Jump','Sit','Interact','Sleep'];
   const clips=new Map(g.animations.map(c=>[c.name,c]));let skin=false;
   g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}if(o.isSkinnedMesh)skin=true;if(o.morphTargetDictionary&&o.morphTargetInfluences)expressions.push(o)});
   if(!skin||required.some(n=>!clips.has(n))){disposeHouse(g.scene);throw Error('Rowan GLB: missing rig or clips')}
   model=g.scene;root.add(model);fallback.root.visible=false;disposeHouse(fallback.root);
   mixer=new T.AnimationMixer(model);for(const [name,clip] of clips)actions.set(name,mixer.clipAction(clip));
-  Object.assign(root.userData,{rig:'glb-skinned',characterOrigin:'rowan-v4',characterTriangles:79456,continuousWardrobe:false,animationClips:[...clips.keys()]});
+  Object.assign(root.userData,{rig:'glb-skinned',characterOrigin:version,characterTriangles:79456,continuousWardrobe:false,animationClips:[...clips.keys()]});
   if(lastState)update(...lastState);else activate('Idle');
   return true;
  }).catch(e=>{if(!root.userData.disposed){root.userData.rig=fallback.root.userData.rig||'fallback';root.userData.characterOrigin='rowan-fallback';root.userData.characterError=String(e.message||e);console.warn('Rowan load failed',e)}return false});
