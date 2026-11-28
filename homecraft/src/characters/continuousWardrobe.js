@@ -1,5 +1,6 @@
 import * as T from 'three';
 import {applyTextile,applySkinDetail} from '../valley-character-assets.js';
+import {stylizeCharacterMaterial} from './stylizedShading.js';
 // One indexed, weighted surface for skin and garment regions, not independent rigid cylinders.
 const longSleeves=new Set(['jacket','cardigan','hoodie','coat','blouse','pajamas']);
 const smooth=(a,b,v)=>T.MathUtils.smoothstep(v,a,b);
@@ -37,4 +38,4 @@ export function garmentGeometry(source,profile,boneNames){
  g.setIndex(groups.slice(0,3).flat());let offset=0;for(let i=0;i<3;i++){g.addGroup(offset,groups[i].length,i);offset+=groups[i].length}
  g.morphAttributes.position=source.morphAttributes.position.map(a=>a.clone());g.morphTargetsRelative=source.morphTargetsRelative;g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();return g
 }
-export function wardrobeMaterials(profile,detail){const skin=new T.MeshStandardMaterial({color:profile.skin,roughness:.73,vertexColors:true}),shirt=new T.MeshStandardMaterial({color:profile.shirt,roughness:.94,vertexColors:true}),pants=new T.MeshStandardMaterial({color:profile.pants,roughness:.92,vertexColors:true});applySkinDetail(skin,detail);applyTextile(shirt,profile.outfit==='cardigan'?'knit':profile.outfit==='jacket'?'denim':'cotton',detail);applyTextile(pants,profile.bottom==='jeans'?'denim':'cotton',detail);return [skin,shirt,pants]}
+export function wardrobeMaterials(profile,detail){const skin=new T.MeshStandardMaterial({color:profile.skin,roughness:.73,vertexColors:true}),shirt=new T.MeshStandardMaterial({color:profile.shirt,roughness:.94,vertexColors:true}),pants=new T.MeshStandardMaterial({color:profile.pants,roughness:.92,vertexColors:true});applySkinDetail(skin,detail);applyTextile(shirt,profile.outfit==='cardigan'?'knit':profile.outfit==='jacket'?'denim':'cotton',detail);applyTextile(pants,profile.bottom==='jeans'?'denim':'cotton',detail);stylizeCharacterMaterial(skin,{rim:.34,rimColor:0xffe3d0,saturation:1.08,warmShadow:.14});stylizeCharacterMaterial(shirt,{rim:.22});stylizeCharacterMaterial(pants,{rim:.18});return [skin,shirt,pants]}
