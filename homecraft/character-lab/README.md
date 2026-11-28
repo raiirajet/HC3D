@@ -12,5 +12,8 @@ From homecraft: npm ci, then npm run dev (or npx vite --host 0.0.0.0). Open /cha
 ## Rebuild
 From homecraft: node character-lab/build-rowan.mjs
 
+## Phase 04 — anatomy V2
+See [anatomy report](ANATOMY-V2.md) and model.json for measured rest-pose proportions. The original V1 remains available in commit 7fec098.
+
 ## Quality status
-37 joints including articulated fingers; five authored animation clips. Geometric sculpting, material colors and roughness, no painted PBR texture maps, facial morphs, motion capture, or seamless production retopology. Separate overlapping surfaces may show seams during poses. Jump is an in-place pose loop, not a physical root-motion jump. Structural checks ran; visual/WebGL and Android quality acceptance remain outstanding. No edits outside character-lab.
+38 joints including articulated fingers; five authored animation clips. Geometric sculpting, material colors and roughness, no painted PBR texture maps, facial morphs, motion capture, or seamless production retopology. Separate overlapping surfaces may show seams during poses. Jump is an in-place pose loop, not a physical root-motion jump. Structural checks ran; visual/WebGL and Android quality acceptance remain outstanding. No edits outside character-lab.
