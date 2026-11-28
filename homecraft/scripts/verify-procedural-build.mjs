@@ -11,7 +11,9 @@ assert.ok(sw.includes('./assets/' + worker), 'Worker missing from offline cache'
 // Compare the packaged bytes with the checked-in source, not just the names.
 const glbs = files.filter(x => /\.glb$/i.test(x));
 const expected = [
-  ...[0,1,2].map(lod=>['rowan-v11-lod'+lod+'.glb',new RegExp('^rowan-v11-lod'+lod+'-[A-Za-z0-9_-]+\\.glb
+  ['rowan-v11-lod0.glb', /^rowan-v11-lod0-[A-Za-z0-9_-]+\.glb$/],
+  ['rowan-v11-lod1.glb', /^rowan-v11-lod1-[A-Za-z0-9_-]+\.glb$/],
+  ['rowan-v11-lod2.glb', /^rowan-v11-lod2-[A-Za-z0-9_-]+\.glb$/],
   ['rowan-v6.glb', /^rowan-v6-[A-Za-z0-9_-]+\.glb$/],
   ['rowan-v5.glb', /^rowan-v5-[A-Za-z0-9_-]+\.glb$/],
   ['rowan.glb', /^rowan-(?!v(?:[56]-|11-lod))[A-Za-z0-9_-]+\.glb$/]
