@@ -17,3 +17,6 @@ See [anatomy report](ANATOMY-V2.md) and model.json for measured rest-pose propor
 
 ## Quality status
 38 joints including articulated fingers; five authored animation clips. Geometric sculpting, material colors and roughness, no painted PBR texture maps, facial morphs, motion capture, or seamless production retopology. Separate overlapping surfaces may show seams during poses. Jump is an in-place pose loop, not a physical root-motion jump. Structural checks ran; visual/WebGL and Android quality acceptance remain outstanding. No edits outside character-lab.
+
+## V3 — selectable in-game Explorer
+Select **Rowan – Urban Explorer (festes Outfit)** in the existing character profile and save. Same bundled GLB is loaded in the live scene and preview. Original avatars/NPCs remain unchanged unless this style is explicitly selected. Fixed outfit, no profile recolors yet. Camo, denim, striped shirt, knit cap, hood, backpack, headphones and pins are procedural approximations with vertex colors, not photorealistic textures. The Jump, Sit and Sleep clips are basic poses and need visual acceptance.

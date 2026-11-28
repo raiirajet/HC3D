@@ -1,17 +1,20 @@
 {
-  "version": 2,
-  "vertices": 30614,
-  "triangles": 60588,
+  "version": 3,
+  "vertices": 35866,
+  "triangles": 71008,
   "bones": 38,
-  "materials": 16,
+  "materials": 21,
   "clips": [
     "Idle",
     "Walk",
     "Run",
     "Wave",
-    "Jump"
+    "Jump",
+    "Sit",
+    "Interact",
+    "Sleep"
   ],
-  "bytes": 1972504,
+  "bytes": 2431248,
   "dimensions": {
     "statureWithoutHair": 1.81,
     "headHeight": 0.255,
@@ -27,6 +30,7 @@
     "shin": 0.4230192999165065,
     "wristHeight": 0.875,
     "fingertipHeight": 0.6981558441558441,
-    "hairTop": 1.8425000000000002
+    "hairTop": 1.8425000000000002,
+    "hatTop": 1.8833333333333333
   }
 }
