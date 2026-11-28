@@ -1,15 +1,16 @@
 {
   "name": "homecraft-3d",
-  "version": "1.0.0-rc.82",
+  "version": "1.0.0-rc.83",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node scripts/build-humanoid-cache.mjs && vite --host 0.0.0.0",
-    "build": "node scripts/build-humanoid-cache.mjs && python3 scripts/icons.py public && vite build && node scripts/cache-assets.mjs",
-    "test": "node --test",
+    "dev": "npm run character:build && node scripts/build-humanoid-cache.mjs && vite --host 0.0.0.0",
+    "build": "npm run character:build && node scripts/build-humanoid-cache.mjs && python3 scripts/icons.py public && vite build && node scripts/cache-assets.mjs",
+    "test": "npm run character:build && node --test",
     "preview": "vite preview --host 0.0.0.0",
     "assets:export": "node scripts/build-valley-glb.mjs",
-    "verify:procedural": "node scripts/verify-procedural-build.mjs"
+    "verify:procedural": "node scripts/verify-procedural-build.mjs",
+    "character:build": "node character-lab/build-rowan-v6.mjs"
   },
   "dependencies": {
     "three": "0.170.0",

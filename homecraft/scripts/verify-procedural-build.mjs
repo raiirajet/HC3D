@@ -7,12 +7,13 @@ assert.ok(worker, 'Bundled procedural skin worker missing');
 const sw = await readFile('dist/sw.js', 'utf8');
 assert.ok(sw.includes('./assets/' + worker), 'Worker missing from offline cache');
 
-// Only the explicitly bundled Rowan V5 and V4 fallback GLBs are allowed.
+// Only the generated Rowan V6 and the original V5/V4 fallback GLBs are allowed.
 // Compare the packaged bytes with the checked-in source, not just the names.
 const glbs = files.filter(x => /\.glb$/i.test(x));
 const expected = [
+  ['rowan-v6.glb', /^rowan-v6-[A-Za-z0-9_-]+\.glb$/],
   ['rowan-v5.glb', /^rowan-v5-[A-Za-z0-9_-]+\.glb$/],
-  ['rowan.glb', /^rowan-(?!v5-)[A-Za-z0-9_-]+\.glb$/]
+  ['rowan.glb', /^rowan-(?!v[56]-)[A-Za-z0-9_-]+\.glb$/]
 ];
 assert.equal(glbs.length, expected.length, 'Unexpected or missing root GLB dependency');
 for (const [source, pattern] of expected) {

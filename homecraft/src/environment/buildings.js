@@ -12,7 +12,7 @@ export function houseRoofGeometry(w,d,h){const p=[],uv=[];function face(a,b,c,e)
 function gable(root,wall,w,h,z,side){const g=new T.BufferGeometry(),a=[-w/2,3.5,z],b=[w/2,3.5,z],c=[0,3.5+h,z];g.setAttribute('position',new T.Float32BufferAttribute((side>0?[a,b,c]:[b,a,c]).flat(),3));g.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,.5,1],2));g.computeVertexNormals();const m=new T.Mesh(g,wall);m.castShadow=true;m.receiveShadow=true;root.add(m)}
 function facade(group,length,openings,m){for(const p of facadePanels(length,3.5,openings))box(group,m.wall,p.x,p.y,-.13,p.w,p.h,.26);
  for(const o of openings){const {x,y,w,h}=o,cy=y+h/2;box(group,m.recess,x,cy,-.235,w,h,.035);if(o.type==='door'){const door=createHingedDoor(w-.08,h-.04);door.position.set(x-w/2+.04,y+.02,-.16);group.add(door);for(const s of [-1,1])box(group,m.frame,x+s*(w/2-.035),cy,.008,.075,h,.13);box(group,m.frame,x,y+h-.035,.008,w,.07,.13);box(group,m.stone,x,.045,.08,w+.14,.09,.24);continue}
-  box(group,m.glass,x,cy,-.135,w-.15,h-.15,.035);for(const s of [-1,1]){box(group,m.frame,x+s*(w/2-.045),cy,-.045,.09,h,.14);box(group,m.frame,x,cy+s*(h/2-.045),-.045,w,.09,.14)}box(group,m.frame,x,cy,-.085,.065,h-.14,.065);box(group,m.frame,x,cy,-.082,w-.14,.055,.065);box(group,m.stone,x,y-.035,.055,w+.20,.07,.28);
+  box(group,m.glass,x,cy,-.135,w-.15,h-.15,.035);for(const s of [-1,1]){box(group,m.frame,x+s*(w/2-.045),cy,-.045,.09,h,.14);box(group,m.frame,x,cy+s*(h/2-.045),-.045,w,.09,.14)}box(group,m.frame,x,cy,-.085,.065,h-.14,.065);box(group,m.frame,x,cy,-.082,w-.14,.055,.065);box(group,m.stone,x,y-.035,.055,w+.20,.07,.28);box(group,m.stone,x,y+h+.035,.012,w+.20,.085,.13);
   for(const s of [-1,1]){box(group,m.shutter,x+s*(w/2+.16),cy,.035,.24,h-.12,.065);for(let i=0;i<8;i++)box(group,m.shutterEdge,x+s*(w/2+.16),y+.15+i*(h-.30)/7,.077,.20,.023,.035)}
  }}
 export function createVillageHouse(h,{wall,roof}){
@@ -22,6 +22,6 @@ export function createVillageHouse(h,{wall,roof}){
  // Ridge caps, fascia, gutter pipes and downspouts; baked to a few material batches.
  const trim=new T.Group();root.add(trim);for(let i=0;i<Math.ceil((h.d+.48)/.30);i++){const z=-(h.d+.48)/2+.15+i*.30,o=new T.Mesh(new T.CylinderGeometry(.115,.115,.29,8,1,false,0,Math.PI),m.roofEdge);o.rotation.x=Math.PI/2;o.rotation.z=Math.PI/2;o.position.set(0,5.55,z);trim.add(o)}
  for(const s of [-1,1]){box(trim,m.roofEdge,s*(h.w/2+.20),3.48,0,.16,.18,h.d+.48);const gutter=new T.Mesh(new T.CylinderGeometry(.10,.10,h.d+.48,10),m.metal);gutter.rotation.x=Math.PI/2;gutter.position.set(s*(h.w/2+.28),3.47,0);trim.add(gutter);for(const z of [-h.d/2+.19,h.d/2-.19]){const pipe=new T.Mesh(new T.CylinderGeometry(.042,.042,3.27,8),m.metal);pipe.position.set(s*(h.w/2+.07),1.72,z);trim.add(pipe);for(const y of [.65,1.75,2.75])box(trim,m.metal,s*(h.w/2+.067),y,z,.10,.035,.10)}}
- box(trim,m.stone,-h.w*.27,4.68,-h.d*.23,.60,1.75,.67);box(trim,m.roofEdge,-h.w*.27,5.56,-h.d*.23,.72,.13,.79);bake(trim);
+ for(const s of [-1,1]){box(trim,m.stone,0,.105,s*(h.d/2+.017),h.w,.21,.075);for(const x of [-h.w/2+.16,h.w/2-.16])box(trim,m.stone,x,1.75,s*(h.d/2+.026),.19,3.26,.08)}box(trim,m.stone,-h.w*.27,4.68,-h.d*.23,.60,1.75,.67);box(trim,m.roofEdge,-h.w*.27,5.56,-h.d*.23,.72,.13,.79);bake(trim);
  return {root,roof:roofMesh,update(day){m.glass.emissiveIntensity=(1-day)**2*.85}}
 }
