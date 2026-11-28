@@ -49,31 +49,50 @@ export function continuousBody({warp,bones,sides,root,hips,spine,chest,neck,head
    for(let i=0;i<shapes.length;i++){if(distances[i]-best>sigma*4)continue;const w=Math.exp(-(distances[i]-best)/sigma);for(const [joint,value] of shapes[i].weights(y))weights.set(joint,(weights.get(joint)||0)+value*w)}
    const top=[...weights].sort((a,b)=>b[1]-a[1]).slice(0,4),sum=top.reduce((n,a)=>n+a[1],0);while(top.length<4)top.push([root,0]);return top.map(([j,w])=>[j,w/sum]);
  }
- // Surface nets: one shared vertex per intersected cell; faces share indexed edges.
- const step=[.0075,.012,.018][lod],origin=[-.42,-.02,-.18],upper=[.42,1.85,.23],N=upper.map((v,i)=>Math.ceil((v-origin[i])/step)+1),[nx,ny,nz]=N;
- const idx=(x,y,z)=>x+nx*(y+ny*z),samples=new Float32Array(nx*ny*nz),ids=new Int32Array(samples.length).fill(-1);
- for(let z=0;z<nz;z++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++)samples[idx(x,y,z)]=field(origin[0]+x*step,origin[1]+y*step,origin[2]+z*step);
- const p=[],n=[],uv=[],j=[],w=[],i=[];
+ // Indexed marching tetrahedra resolves ambiguous voxel faces consistently.
+ const step=[.0095,.014,.020][lod],origin=[-.42,-.02,-.18],upper=[.42,1.85,.23],N=upper.map((v,i)=>Math.ceil((v-origin[i])/step)+1),[nx,ny,nz]=N;
+ const idx=(x,y,z)=>x+nx*(y+ny*z),samples=new Float32Array(nx*ny*nz);
+ const xyz=id=>{const x=id%nx,y=Math.floor(id/nx)%ny,z=Math.floor(id/(nx*ny));return [origin[0]+x*step,origin[1]+y*step,origin[2]+z*step]};
+ for(let z=0;z<nz;z++)for(let y=0;y<ny;y++)for(let x=0;x<nx;x++){const d=field(origin[0]+x*step,origin[1]+y*step,origin[2]+z*step);samples[idx(x,y,z)]=Math.abs(d)<1e-7?(d<0?-1e-7:1e-7):d}
+ const p=[],n=[],uv=[],j=[],w=[],i=[],cache=new Map();
+ const tetra=[[0,1,3,7],[0,3,2,7],[0,2,6,7],[0,6,4,7],[0,4,5,7],[0,5,1,7]];
+ function vertex(a,b){
+   const key=Math.min(a,b)*samples.length+Math.max(a,b);let id=cache.get(key);if(id!==undefined)return id;
+   const va=xyz(a),vb=xyz(b),t=samples[a]/(samples[a]-samples[b]),v=va.map((q,k)=>mix(q,vb[k],t));
+   id=p.length/3;cache.set(key,id);p.push(...v);
+   const eps=step*.33,grad=[0,1,2].map(k=>{const u=v.slice(),q=v.slice();u[k]+=eps;q[k]-=eps;return field(...u)-field(...q)}),len=Math.hypot(...grad)||1;n.push(...grad.map(q=>q/len));
+   uv.push(Math.atan2(v[0],v[2])/(2*Math.PI)+.5,v[1]*4);for(const [joint,weight] of skinWeights(...v)){j.push(joint);w.push(weight)}
+   return id;
+ }
+ function tri(a,b,c,out){
+   const ax=p[3*b]-p[3*a],ay=p[3*b+1]-p[3*a+1],az=p[3*b+2]-p[3*a+2],bx=p[3*c]-p[3*a],by=p[3*c+1]-p[3*a+1],bz=p[3*c+2]-p[3*a+2];
+   if((ay*bz-az*by)*out[0]+(az*bx-ax*bz)*out[1]+(ax*by-ay*bx)*out[2]>=0)i.push(a,b,c);else i.push(a,c,b);
+ }
  for(let z=0;z<nz-1;z++)for(let y=0;y<ny-1;y++)for(let x=0;x<nx-1;x++){
-   const vals=corners.map(([a,b,c])=>samples[idx(x+a,y+b,z+c)]),inside=vals.filter(v=>v<0).length;if(inside===0||inside===8)continue;
-   const sum=[0,0,0];let count=0;
-   for(const [a,b] of edges){if((vals[a]<0)===(vals[b]<0))continue;const t=vals[a]/(vals[a]-vals[b]);for(let k=0;k<3;k++)sum[k]+=mix(corners[a][k],corners[b][k],t);count++}
-   const v=sum.map((a,k)=>origin[k]+([x,y,z][k]+a/count)*step);ids[idx(x,y,z)]=p.length/3;p.push(...v);
-   const eps=step*.33,grad=[0,1,2].map(k=>{const a=v.slice(),b=v.slice();a[k]+=eps;b[k]-=eps;return field(...a)-field(...b)}),len=Math.hypot(...grad)||1;n.push(...grad.map(x=>x/len));
-   // Continuous cylindrical UV projection, sufficient for the inherited tiling microtexture.
-   uv.push(Math.atan2(v[0],v[2])/(2*Math.PI)+.5,v[1]*4);
-   for(const [joint,weight] of skinWeights(...v)){j.push(joint);w.push(weight)}
+   const ids=corners.map(([a,b,c])=>idx(x+a,y+b,z+c)),inside=ids.filter(k=>samples[k]<0).length;if(inside===0||inside===8)continue;
+   for(const tet of tetra){
+     const a=tet.map(k=>ids[k]).filter(k=>samples[k]<0),b=tet.map(k=>ids[k]).filter(k=>samples[k]>=0);if(!a.length||!b.length)continue;
+     const u=xyz(a[0]),v=xyz(b[0]),out=v.map((q,k)=>q-u[k]);
+     if(a.length===1)tri(vertex(a[0],b[0]),vertex(a[0],b[1]),vertex(a[0],b[2]),out);
+     else if(a.length===3)tri(vertex(a[0],b[0]),vertex(a[1],b[0]),vertex(a[2],b[0]),out);
+     else{const A=vertex(a[0],b[0]),B=vertex(a[0],b[1]),C=vertex(a[1],b[1]),D=vertex(a[1],b[0]);tri(A,B,C,out);tri(A,C,D,out)}
+   }
  }
- function quad(c,forward){const [a,b,d,e]=c.map(q=>ids[idx(...q)]);if(Math.min(a,b,d,e)<0)throw Error('open body grid boundary');if(forward)i.push(a,b,d,a,d,e);else i.push(a,d,b,a,e,d)}
- for(let z=1;z<nz-1;z++)for(let y=1;y<ny-1;y++)for(let x=1;x<nx-1;x++){
-   const inside=samples[idx(x,y,z)]<0;
-   if(inside!==(samples[idx(x+1,y,z)]<0))quad([[x,y-1,z-1],[x,y,z-1],[x,y,z],[x,y-1,z]],inside);
-   if(inside!==(samples[idx(x,y+1,z)]<0))quad([[x-1,y,z-1],[x-1,y,z],[x,y,z],[x,y,z-1]],inside);
-   if(inside!==(samples[idx(x,y,z+1)]<0))quad([[x-1,y-1,z],[x,y-1,z],[x,y,z],[x-1,y,z]],inside);
- }
- if(!p.length||p.length/3>=65536)throw Error('continuous body vertex count');
- return {p,n,uv,j,w,i};
+ if(!p.length)throw Error('empty continuous body');
+ // Reject substantial disconnected anatomy; record and remove only tiny discretization islands.
+ const total=p.length/3,parent=Array.from({length:total},(_,i)=>i);
+ function find(k){while(parent[k]!==k){parent[k]=parent[parent[k]];k=parent[k]}return k}
+ for(let k=0;k<i.length;k+=3){parent[find(i[k])]=find(i[k+1]);parent[find(i[k+1])]=find(i[k+2])}
+ const sizes=new Map();for(let k=0;k<total;k++){const q=find(k);sizes.set(q,(sizes.get(q)||0)+1)}
+ const sorted=[...sizes].sort((a,b)=>b[1]-a[1]),main=sorted[0][0],removed=sorted.slice(1).map(x=>x[1]);
+ if(removed.some(x=>x>Math.max(25,total*.002)))throw Error('disconnected anatomy '+JSON.stringify(removed));
+ if(!removed.length)return {p,n,uv,j,w,i,removedIslands:[]};
+ const out={p:[],n:[],uv:[],j:[],w:[],i:[],removedIslands:removed},remap=new Int32Array(total).fill(-1);
+ for(let k=0;k<total;k++)if(find(k)===main){remap[k]=out.p.length/3;for(const [name,count] of [['p',3],['n',3],['uv',2],['j',4],['w',4]])out[name].push(...({p,n,uv,j,w})[name].slice(k*count,(k+1)*count))}
+ for(let k=0;k<i.length;k+=3)if(remap[i[k]]>=0)out.i.push(remap[i[k]],remap[i[k+1]],remap[i[k+2]]);
+ return out;
 }
+
 export function bodyTopology(part){
  const count=part.p.length/3,parents=Array.from({length:count},(_,i)=>i),edges=new Map();
  function find(i){while(parents[i]!==i){parents[i]=parents[parents[i]];i=parents[i]}return i}
