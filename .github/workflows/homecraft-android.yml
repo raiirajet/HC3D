@@ -1,7 +1,7 @@
 name: HomeCraft 3D Android and PWA
 on:
   push:
-    branches: [homecraft-3d, main, homecraft-rc14-stabilization, homecraft-procedural-rc80]
+    branches: [homecraft-3d, main, homecraft-rc14-stabilization, homecraft-procedural-rc80, character-lab-v1]
     paths: ['homecraft/**', '.github/workflows/homecraft-android.yml']
   pull_request:
     branches: [homecraft-3d, homecraft-rc14-stabilization]
