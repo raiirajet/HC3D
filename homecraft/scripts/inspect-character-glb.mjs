@@ -58,7 +58,26 @@ export function inspectCharacterGLB(b){
      }
      assert(indices.a.count%3===0,'incomplete triangle');
      for(let i=0;i<indices.a.count;i+=3){const a=indices.get(i),c=indices.get(i+1),d=indices.get(i+2);assert(a<count&&c<count&&d<count,'vertex index out of range');if(a===c||a===d||c===d)degenerate++}
-     for(const t of p.targets??[]){for(const [semantic,idx] of Object.entries(t)){const m=accessor(idx,'VEC3',[5126]);assert(m.a.count===count,'morph count mismatch: '+semantic);for(let i=0;i<count;i++)for(let k=0;k<3;k++)assert(Number.isFinite(m.get(i,k)),'nonfinite morph')}}
+     for(const t of p.targets??[]){for(const [semantic,idx] of Object.entries(t)){
+       const a=acc[idx];assert(a?.type==='VEC3'&&a.componentType===5126&&a.count===count,'morph count mismatch: '+semantic);
+       // glTF sparse morphs may omit the base buffer entirely (implicit zero).
+       if(a.bufferView!==undefined){
+         const v=views[a.bufferView],o=a.byteOffset??0,stride=v?.byteStride??12;
+         assert(v&&Number.isSafeInteger(o)&&o>=0&&o%4===0&&Number.isSafeInteger(stride)&&stride>=12&&stride%4===0&&o+(count-1)*stride+12<=v.byteLength,'morph base out of range');
+         for(let i=0;i<count;i++)for(let k=0;k<3;k++)assert(Number.isFinite(b.readFloatLE(start+(v.byteOffset??0)+o+i*stride+k*4)),'nonfinite morph');
+       }
+       if(a.sparse){
+         const sp=a.sparse,iv=views[sp.indices?.bufferView],vv=views[sp.values?.bufferView],ct=sp.indices?.componentType,unit=bytes[ct],io=sp.indices?.byteOffset??0,vo=sp.values?.byteOffset??0;
+         assert(iv&&vv&&[5121,5123,5125].includes(ct)&&Number.isSafeInteger(sp.count)&&sp.count>0&&sp.count<=count,'invalid sparse morph');
+         assert(Number.isSafeInteger(io)&&io>=0&&io%unit===0&&io+sp.count*unit<=iv.byteLength&&Number.isSafeInteger(vo)&&vo>=0&&vo%4===0&&vo+sp.count*12<=vv.byteLength,'sparse morph out of range');
+         let prev=-1;
+         for(let i=0;i<sp.count;i++){
+           const k=b[methods[ct]](start+(iv.byteOffset??0)+io+i*unit);
+           assert(k>prev&&k<count,'sparse morph index out of range or unordered');prev=k;
+           for(let c=0;c<3;c++)assert(Number.isFinite(b.readFloatLE(start+(vv.byteOffset??0)+vo+i*12+c*4)),'nonfinite sparse morph');
+         }
+       }
+     }}
      vertices+=count;triangles+=indices.a.count/3;primitiveCount++;
    }
  }
