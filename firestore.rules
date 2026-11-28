@@ -1,0 +1,37 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow write: if false; // Cloud Functions only.
+    }
+    match /rankedBest/{uid} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+    match /rankedWeekly/{doc} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+    match /rankedBestV2/{uid} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+    match /rankedWeeklyV2/{doc} {
+      allow read: if signedIn();
+      allow write: if false;
+    }
+    match /challenges/{doc} {
+      allow read: if signedIn() && request.auth.uid in resource.data.members;
+      allow write: if false;
+    }
+    match /friendships/{doc} {
+      allow read: if signedIn() && request.auth.uid in resource.data.members;
+      allow write: if false;
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
