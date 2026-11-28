@@ -1,0 +1,41 @@
+name: battle_tap
+description: Battle Tap - competitive tap and reaction game
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.5.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flame: ^1.23.0
+  firebase_core: ^3.10.0
+  firebase_auth: ^5.4.0
+  cloud_firestore: ^5.6.0
+  cloud_functions: ^5.3.0
+  shared_preferences: ^2.3.3
+  audioplayers: ^6.8.1
+  permission_handler: ^13.0.2
+  country_picker: ^2.0.26
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  flutter_launcher_icons: ^0.14.3
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/audio/
+    - assets/branding/
+
+flutter_launcher_icons:
+  android: "ic_launcher"
+  ios: true
+  image_path: "assets/branding/app_icon.png"
+  adaptive_icon_background: "#090D16"
+  adaptive_icon_foreground: "assets/branding/app_icon.png"
+  adaptive_icon_foreground_inset: 20
+  remove_alpha_ios: true
