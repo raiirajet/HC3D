@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {roadDetails} from './environment/architectureV18.js';
 import {rockGeometry} from './environment/natureGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {roads} from './valley-core.js';
@@ -45,11 +46,10 @@ export function terrainScenery(scene,seed){
  const alpine=material(0xffffff,{vertexColors:true,roughness:1});
  for(let i=0;i<36;i++){const angle=i*Math.PI*2/36,r=770+rand()*125,x=512+Math.cos(angle)*r,z=512+Math.sin(angle)*r,h=95+rand()*165,w=115+rand()*85;const m=mesh(far,alpineGeometry(w,h,rand()*6.28),alpine,x,-16,z);m.rotation.y=-angle+Math.PI/2;m.castShadow=false;m.receiveShadow=false}
  // Low-profile pavement curbs, drains and crossing markings; not collision objects.
- const paint=material(0xe2e0d4),edgePaint=material(0xc3bfae),iron=material(0x555d5f),graph=roads(),nodes=Object.fromEntries(graph.nodes.map(p=>[p.id,p]));
- for(const edge of graph.edges){const a=nodes[edge.a],b=nodes[edge.b],dx=b.x-a.x,dz=b.z-a.z,len=Math.hypot(dx,dz),ux=dx/len,uz=dz/len,angle=Math.atan2(dx,dz);
- for(const side of [-1,1]){const x=(a.x+b.x)/2+uz*side*3.12,z=(a.z+b.z)/2-ux*side*3.12;for(let k=12;k<len-8;k+=25){box(town,iron,a.x+ux*k+uz*side*2.7,.101,a.z+uz*k-ux*side*2.7,.38,.015,.62).rotation.y=angle}}
- if(len>25){for(let k=-2;k<=2;k++)box(town,paint,a.x+ux*7+uz*k*.84,.112,a.z+uz*7-ux*k*.84,.45,.014,2.1).rotation.y=angle;for(let k=15;k<len-10;k+=8)box(town,paint,a.x+ux*k,.101,a.z+uz*k,.10,.008,2.8).rotation.y=angle;for(const side of [-1,1])box(town,edgePaint,(a.x+b.x)/2+uz*side*2.72,.099,(a.z+b.z)/2-ux*side*2.72,.07,.006,len-18).rotation.y=angle}
- }
+ const paint=material(0xe2e0d4),edgePaint=material(0xc3bfae),iron=material(0x50585a,{metalness:.55,roughness:.6}),recess=material(0x303638),graph=roads();
+ for(const p of roadDetails(graph)){const {x,z,w,d,angle,role}=p;if(role==='manhole'){const cover=mesh(town,new T.CylinderGeometry(w/2,w/2,.008,20),iron,x,.098,z);for(let i=0;i<4;i++){const line=box(town,recess,x,.104,z+(i-1.5)*.085,w*.63,.003,.016);line.rotation.y=angle}continue}
+ if(role==='drain'){const grate=box(town,iron,x,.100,z,w,.012,d);grate.rotation.y=angle;for(let i=0;i<5;i++){const t=(i-2)*d*.16,slat=box(town,recess,x+Math.sin(angle)*t,.108,z+Math.cos(angle)*t,w*.82,.004,.022);slat.rotation.y=angle}continue}
+ const m=box(town,role==='edge'?edgePaint:paint,x,.103,z,w,.005,d);m.rotation.y=angle;}
  // Shore and forest scatter are low-profile decorative stones; never block a route.
  const rocks=material(0x9da398,{vertexColors:true}),rockGeo=rockGeometry(1,1),dummy=new T.Object3D(),inst=new T.InstancedMesh(rockGeo,rocks,180);
  for(let i=0;i<180;i++){const theta=rand()*Math.PI*2,dist=1.12+rand()*.14,x=760+Math.cos(theta)*70*dist,z=390+Math.sin(theta)*48*dist,y=worldGround(x,z,seed);dummy.position.set(x,y-.06,z);dummy.rotation.set(rand(),rand()*6.28,rand());const size=.18+rand()*.48;dummy.scale.set(size,size*.48,size*.7);dummy.updateMatrix();inst.setMatrixAt(i,dummy.matrix)}inst.receiveShadow=true;nature.add(inst);

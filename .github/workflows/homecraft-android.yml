@@ -1,7 +1,7 @@
 name: HomeCraft 3D Android and PWA
 on:
   push:
-    branches: [homecraft-3d, main, homecraft-rc14-stabilization, homecraft-procedural-rc80, character-lab-v1, character-lab-v12, character-lab-v13, character-lab-v14, character-lab-v15, character-lab-v16, character-lab-v17]
+    branches: [homecraft-3d, main, homecraft-rc14-stabilization, homecraft-procedural-rc80, character-lab-v1, character-lab-v12, character-lab-v13, character-lab-v14, character-lab-v15, character-lab-v16, character-lab-v17, character-lab-v18]
     paths: ['homecraft/**', '.github/workflows/homecraft-android.yml']
   pull_request:
     branches: [homecraft-3d, homecraft-rc14-stabilization]
@@ -52,6 +52,13 @@ jobs:
           name: HC3D-V17-Nature-GLBs
           path: homecraft/nature-v17-export
           if-no-files-found: error
+      - name: V18 architecture GLB export and validation
+        run: npm run architecture:export
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HC3D-V18-Architecture-GLBs
+          path: homecraft/architecture-v18-export
+          if-no-files-found: error
       - name: HomeCraft production web bundle
         run: npm run build && npm run verify:procedural
       - name: Browser 2D and WebGL smoke test
@@ -74,6 +81,7 @@ jobs:
             homecraft/rowan-v15-*.png
             homecraft/v16-material-*.png
             homecraft/v17-*.png
+            homecraft/v18-*.png
       - uses: actions/upload-artifact@v4
         with:
           name: HomeCraft-PWA

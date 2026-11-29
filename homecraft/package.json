@@ -11,7 +11,8 @@
     "assets:export": "node scripts/build-valley-glb.mjs",
     "verify:procedural": "node scripts/verify-procedural-build.mjs",
     "character:build": "node character-lab/build-rowan-v6.mjs && node character-lab/build-rowan-v11.mjs 0 && node character-lab/build-rowan-v11.mjs 1 && node character-lab/build-rowan-v11.mjs 2 && node character-lab/write-v11-manifest.mjs && node character-lab/build-rowan-v12.mjs 0 && node character-lab/build-rowan-v12.mjs 1 && node character-lab/build-rowan-v12.mjs 2 && node character-lab/write-v12-manifest.mjs && node character-lab/build-rowan-v13.mjs 0 && node character-lab/build-rowan-v13.mjs 1 && node character-lab/build-rowan-v13.mjs 2 && node character-lab/write-v13-manifest.mjs && node character-lab/build-rowan-v14.mjs 0 && node character-lab/build-rowan-v14.mjs 1 && node character-lab/build-rowan-v14.mjs 2 && node character-lab/write-v14-manifest.mjs && node character-lab/build-rowan-v15.mjs 0 && node character-lab/build-rowan-v15.mjs 1 && node character-lab/build-rowan-v15.mjs 2",
-    "nature:export": "node scripts/build-nature-v17.mjs"
+    "nature:export": "node scripts/build-nature-v17.mjs",
+    "architecture:export": "node scripts/build-architecture-v18.mjs"
   },
   "dependencies": {
     "three": "0.170.0",

@@ -17,7 +17,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {plots,roads,chunks,height,buildingZone} from './valley-core.js';
 import {copy} from './core.js';
-import {makeHouseMesh,moveHouse,ghostHouse,disposeHouse,showHouseLevel,updateHouseDoor} from './valley-house-render.js';
+import {makeHouseMesh,moveHouse,ghostHouse,disposeHouse,showHouseLevel,updateHouseLights,updateHouseDoor} from './valley-house-render.js';
 import {createWalker,moveWalker,nearAction,interact,tickWalker,checkpoint} from './valley-life.js';
 import {playerDetail} from './valley-character-quality.js';
 import {characterContactShadow} from './valley-character-light.js';
@@ -125,6 +125,7 @@ export function valleyScene(host,seed,onSelect){
  function updateHouseView(){
    if(!walker?.b)return;
    const levelId=walker.inside?walker.state.level:null;
+   updateHouseLights(building,walker.state,levelId,qualityConfig.house);canvas.dataset.architectureVersion='18';canvas.dataset.interiorLights=String(building?.userData.interiorLights||0);
    if(levelId===cutKey)return;
    showHouseLevel(building,levelId);
    cutKey=levelId;
