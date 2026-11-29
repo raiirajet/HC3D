@@ -57,8 +57,8 @@ export function townActors(scene,seed){
    if(!guestPositionAllowed(save,'npc:'+id,p.x,p.z))return null;
    const state={...p,height:worldGround(p.x,p.z,seed)};
    const {avatar}=entry;avatar.forceNear();entry.contact.update(state,{visible:true,day:minute>=420&&minute<=1140?1:.2});
-   const motion=createConversationMotion();return {state,speak:motion.speak,update(player,dt){
-    const gaze=faceTarget(avatar.root,player,dt);avatar.update(state,0,0,false,dt,null,{...motion.update(dt),gaze});
+   const motion=createConversationMotion();let greeting=.65;return {state,speak:motion.speak,update(player,dt){greeting=Math.max(0,greeting-dt);
+    const gaze=faceTarget(avatar.root,player,dt);avatar.update(state,0,0,false,dt,null,{...motion.update(dt),gaze,greeting:greeting>0});
    }};
   },
   update(minute,dt,excluded=null,privateSave=null,observer=null,quality='medium'){

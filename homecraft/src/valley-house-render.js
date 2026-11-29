@@ -29,7 +29,7 @@ export function makeHouseMesh(d,{source=d.source,quality='medium',playable=false
      o.userData.levelId,
      {group:o,ceilings:o.children.filter(child=>child.userData.roomCeiling)}
    ]));
-   houseParts.set(pivot,{levels,doors,lights,pool,roof:g.children.filter(o=>o.userData.houseRoof)});
+   houseParts.set(pivot,{levels,doors,lights,pool,doorMotions:new Map(),roof:g.children.filter(o=>o.userData.houseRoof)});
  }
  return pivot;
 }
@@ -46,9 +46,10 @@ export function showHouseLevel(root,activeId){
 
 export function updateHouseLights(root,position,levelId,quality='medium'){const parts=houseParts.get(root);if(!parts)return 0;const cap=quality==='low'?0:quality==='medium'?2:3,key=JSON.stringify([levelId,cap,Math.round((position?.x||0)*2),Math.round((position?.z||0)*2),Math.round((position?.height||0)*2),root.position.x,root.position.z,root.rotation.y]);if(parts.lightKey===key)return root.userData.interiorLights||0;parts.lightKey=key;root.updateWorldMatrix(true,false);const coords=parts.lights.map(l=>{const p=root.localToWorld(new T.Vector3(l.x,l.y,l.z));return {...l,x:p.x,y:p.y,z:p.z}}),active=nearestInteriorLights(coords,position,levelId,cap);for(let i=0;i<parts.pool.length;i++){const lamp=parts.pool[i],l=parts.lights.find(x=>x.id===active[i]);lamp.visible=!!l;lamp.intensity=l?.intensity||0;if(l){lamp.position.set(l.x,l.y,l.z);lamp.distance=l.distance}}root.userData.interiorLights=active.length;root.userData.interiorLightCandidates=parts.lights.length;return active.length}
 
-export function updateHouseDoor(root,{levelId,wallId,opening}){
- const leaves=houseParts.get(root)?.doors.get(doorKey(levelId,wallId,opening.id))||[];
- for(const leaf of leaves)poseDoorLeaf(leaf,opening);
+export function updateHouseDoor(root,{levelId,wallId,opening},{animate=false}={}){
+ const parts=houseParts.get(root),leaves=parts?.doors.get(doorKey(levelId,wallId,opening.id))||[];
+ for(const leaf of leaves){const from=leaf.position.clone(),yaw=leaf.rotation.y;poseDoorLeaf(leaf,opening);if(!animate){parts.doorMotions.delete(leaf);continue}const to=leaf.position.clone(),endYaw=leaf.rotation.y;leaf.position.copy(from);leaf.rotation.y=yaw;parts.doorMotions.set(leaf,{from,to,yaw,endYaw,elapsed:0})}
 }
+export function tickHouseDoors(root,dt){const parts=houseParts.get(root);if(!parts)return 0;for(const [leaf,m] of parts.doorMotions){m.elapsed=Math.min(.30,m.elapsed+Math.max(0,Math.min(.1,dt)));const x=m.elapsed/.30,t=x*x*(3-2*x);leaf.position.lerpVectors(m.from,m.to,t);leaf.rotation.y=m.yaw+(m.endYaw-m.yaw)*t;if(x>=1)parts.doorMotions.delete(leaf)}return parts.doorMotions.size}
 export function moveHouse(root,t){root.position.set(t.x,.015,t.z);root.rotation.y=-t.rotation*Math.PI/180;root.updateMatrixWorld(true);const b=new T.Box3().setFromObject(root);return {minX:b.min.x,maxX:b.max.x,minZ:b.min.z,maxZ:b.max.z}}
 export function ghostHouse(root,valid){root.traverse(o=>{if(!o.isMesh)return;for(const m of [].concat(o.material||[])){m.transparent=true;m.opacity=.55;m.depthWrite=false;if(!m.userData.valleyOriginal)m.userData.valleyOriginal=m.color?.clone();if(m.color&&m.userData.valleyOriginal){m.color.copy(m.userData.valleyOriginal);m.color.lerp(new T.Color(valid?0x4eb780:0xf66b66),.28)}}})}
