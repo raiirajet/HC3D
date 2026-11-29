@@ -5,6 +5,7 @@ import {applyRowanAppearance,createRowanHands} from './rowanDetail.js';
 import {applyRowanWardrobe,hasWardrobeModules} from './rowanWardrobe.js';
 import {createMotionState,MOTIONS,ONE_SHOT} from './rowanMotionSpec.js';
 import {createFootPlacement} from './rowanFootPlacement.js';
+import {applyRowanPBR} from '../environment/pbr-library.js';
 import {poseFor} from '../valley-world-life.js';
 import {disposeHouse} from '../valley-house-render.js';
 const V15_URLS=[new URL('../../character-lab/rowan-v15-lod0.glb',import.meta.url).href,new URL('../../character-lab/rowan-v15-lod1.glb',import.meta.url).href,new URL('../../character-lab/rowan-v15-lod2.glb',import.meta.url).href];
@@ -27,7 +28,7 @@ export function rowanAvatar(makeFallback,{load=url=>new GLTFLoader().loadAsync(u
   const clips=new Map(g.animations.map(c=>[c.name,c]));let skin=false;
   g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}if(o.isSkinnedMesh)skin=true;if(o.morphTargetDictionary&&o.morphTargetInfluences)expressions.push(o)});
   if(!skin||required.some(n=>!clips.has(n))){disposeHouse(g.scene);throw Error('Rowan GLB: missing rig or clips')}
-  model=g.scene;head=model.getObjectByName('Head');headBase=head?.quaternion.clone();root.add(model);if(/^rowan-v1[345]/.test(version)){root.userData.hairStyle=applyRowanAppearance(model,appearance);hands=createRowanHands(model);root.userData.handAnchors=Object.keys(hands.anchors)}if(/^rowan-v1[45]/.test(version))root.userData.wardrobe=applyRowanWardrobe(model,appearance);advanced=version.startsWith('rowan-v15');if(advanced)footPlacement=createFootPlacement(model);fallback.root.visible=false;disposeHouse(fallback.root);
+  model=g.scene;head=model.getObjectByName('Head');headBase=head?.quaternion.clone();root.add(model);if(/^rowan-v1[345]/.test(version)){root.userData.hairStyle=applyRowanAppearance(model,appearance);hands=createRowanHands(model);root.userData.handAnchors=Object.keys(hands.anchors)}if(/^rowan-v1[45]/.test(version))root.userData.wardrobe=applyRowanWardrobe(model,appearance);advanced=version.startsWith('rowan-v15');if(advanced){footPlacement=createFootPlacement(model);root.userData.pbrVersion=16;root.userData.pbrMaterials=applyRowanPBR(model,level===2?'low':level===1?'medium':'high')}fallback.root.visible=false;disposeHouse(fallback.root);
   mixer=new T.AnimationMixer(model);for(const [name,clip] of clips)actions.set(name,mixer.clipAction(clip));
   Object.assign(root.userData,{rig:'glb-skinned',characterOrigin:version,characterTriangles:(()=>{let n=0;model.traverse(o=>{if(o.isMesh&&o.visible)n+=(o.geometry.index?.count||o.geometry.attributes.position.count)/3});return Math.round(n)})(),continuousWardrobe:/^rowan-v1[45]/.test(version),animationClips:[...clips.keys()]});
   if(lastState)update(...lastState);else activate('Idle');

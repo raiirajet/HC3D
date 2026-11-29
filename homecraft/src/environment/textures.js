@@ -1,9 +1,11 @@
 import * as T from 'three';
+import {pbrMaps,MATERIALS} from './pbr-library.js';
 const smooth=t=>t*t*(3-2*t),mix=(a,b,t)=>a+(b-a)*t,clamp=T.MathUtils.clamp;
 function hash(x,y,seed){let h=Math.imul(x+seed,374761393)+Math.imul(y,668265263);h=Math.imul(h^(h>>>13),1274126177);return ((h^(h>>>16))>>>0)/4294967295}
 export function tileNoise(u,v,period,seed=7){let x=u*period,y=v*period,i=Math.floor(x),j=Math.floor(y),a=smooth(x-i),b=smooth(y-j),wrap=n=>((n%period)+period)%period;let h=(p,q)=>hash(wrap(p),wrap(q),seed);return mix(mix(h(i,j),h(i+1,j),a),mix(h(i,j+1),h(i+1,j+1),a),b)}
 export function surfaceMaps(kind='grass',size=128){
  if(!Number.isInteger(size)||size<16||size>1024)throw RangeError('Texture size');
+ if(Object.hasOwn(MATERIALS,kind)&&[64,128,256,512].includes(size))return pbrMaps(kind,{size,quality:size<=64?'low':size<=128?'medium':'high'});
  const height=new Float32Array(size*size),rgba=new Uint8Array(size*size*4),normal=new Uint8Array(rgba.length),rough=new Uint8Array(rgba.length),at=(x,y)=>((y+size)%size)*size+(x+size)%size;
  for(let y=0;y<size;y++)for(let x=0;x<size;x++){let u=x/size,v=y/size,a=tileNoise(u,v,4,13),b=tileNoise(u,v,16,29),c=tileNoise(u,v,64,51),grain=hash(x,y,41)-.5;
  let h=.46+.18*a+.15*b+.10*c+grain*.09;
