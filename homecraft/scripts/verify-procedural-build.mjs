@@ -55,3 +55,5 @@ console.log('Procedural worker in production offline cache:', worker);
 
 for(const p of ['./material-lab/index.html','./material-v16-manifest.json']){assert.ok(sw.includes(p),'Missing V16 offline material asset '+p);await readFile('dist/'+p)}
 const materialManifest=JSON.parse(await readFile('dist/material-v16-manifest.json','utf8'));assert.equal(materialManifest.version,16);assert.equal(materialManifest.materialIds.length,15);
+
+assert.ok(sw.includes('./nature-v17-manifest.json'),'V17 offline manifest missing');assert.equal(JSON.parse(await readFile('dist/nature-v17-manifest.json','utf8')).version,17);

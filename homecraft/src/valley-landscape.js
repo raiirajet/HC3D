@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {rockGeometry} from './environment/natureGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {roads} from './valley-core.js';
 import {worldGround} from './valley-world-life.js';
@@ -50,7 +51,7 @@ export function terrainScenery(scene,seed){
  if(len>25){for(let k=-2;k<=2;k++)box(town,paint,a.x+ux*7+uz*k*.84,.112,a.z+uz*7-ux*k*.84,.45,.014,2.1).rotation.y=angle;for(let k=15;k<len-10;k+=8)box(town,paint,a.x+ux*k,.101,a.z+uz*k,.10,.008,2.8).rotation.y=angle;for(const side of [-1,1])box(town,edgePaint,(a.x+b.x)/2+uz*side*2.72,.099,(a.z+b.z)/2-ux*side*2.72,.07,.006,len-18).rotation.y=angle}
  }
  // Shore and forest scatter are low-profile decorative stones; never block a route.
- const rocks=material(0x8b9287),rockGeo=new T.DodecahedronGeometry(1,0),dummy=new T.Object3D(),inst=new T.InstancedMesh(rockGeo,rocks,180);
+ const rocks=material(0x9da398,{vertexColors:true}),rockGeo=rockGeometry(1,1),dummy=new T.Object3D(),inst=new T.InstancedMesh(rockGeo,rocks,180);
  for(let i=0;i<180;i++){const theta=rand()*Math.PI*2,dist=1.12+rand()*.14,x=760+Math.cos(theta)*70*dist,z=390+Math.sin(theta)*48*dist,y=worldGround(x,z,seed);dummy.position.set(x,y-.06,z);dummy.rotation.set(rand(),rand()*6.28,rand());const size=.18+rand()*.48;dummy.scale.set(size,size*.48,size*.7);dummy.updateMatrix();inst.setMatrixAt(i,dummy.matrix)}inst.receiveShadow=true;nature.add(inst);
  bake(far);for(const o of far.children)o.castShadow=false;bake(town);return {setQuality(q){far.visible=q.detail>=1;town.visible=q.detail>=1;nature.visible=q.detail>=2},destroy(){root.removeFromParent();const gs=new Set(),ms=new Set();root.traverse(o=>{if(o.geometry)gs.add(o.geometry);if(o.material)ms.add(o.material);if(o.isInstancedMesh)o.dispose()});gs.forEach(g=>g.dispose());ms.forEach(m=>m.dispose())}};
 }

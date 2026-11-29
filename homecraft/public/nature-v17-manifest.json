@@ -1,0 +1,38 @@
+{
+  "version": 17,
+  "source": "src/environment/{natureSpec,natureGeometry,meadowChunks,foliage,parkGround}.js",
+  "license": "Original procedural HC3D",
+  "lods": 3,
+  "assetFamilies": [
+    "spruce",
+    "birch",
+    "broadleaf",
+    "bush",
+    "grass-short",
+    "grass-long",
+    "flower",
+    "ground-cover",
+    "reed",
+    "rock"
+  ],
+  "chunkSize": 16,
+  "budgets": [
+    {
+      "chunks": 0,
+      "grass": 0
+    },
+    {
+      "chunks": 12,
+      "grass": 2100
+    },
+    {
+      "chunks": 20,
+      "grass": 4800
+    },
+    {
+      "chunks": 32,
+      "grass": 8000
+    }
+  ],
+  "notes": "GLB exports CI artifact; game uses same procedural sources. Terrain heights and collision code unchanged."
+}
