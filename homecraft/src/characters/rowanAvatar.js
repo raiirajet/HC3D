@@ -1,5 +1,6 @@
 import * as T from 'three';
-import {loadRowan} from './rowanLoadCache.js';
+import {pruneEmptyRowanMorphs} from './rowanMorphPrune.js';
+import {loadRowan,invalidateRowanBytes} from './rowanLoadCache.js';
 import {createRowanFaceMotion,applyRowanFace,FACE_CHANNELS} from './rowanFaceMotion.js';
 import {applyRowanAppearance,createRowanHands} from './rowanDetail.js';
 import {applyRowanWardrobe,hasWardrobeModules} from './rowanWardrobe.js';
@@ -21,13 +22,13 @@ export function rowanAvatar(makeFallback,{load=loadRowan,lod=0,legacy=false,vers
  const root=new T.Group();root.userData.style='rowan';root.userData.rig='loading-rowan';
  const fallback=makeFallback();root.add(fallback.root);let model=null,mixer=null,active=null,actions=new Map(),lastState=null,clock=0,head=null,headBase=null,gaze=0,hands=null,footPlacement=null,advanced=false,turnError=0;const motionState=createMotionState(),expressions=[],faceMotion=createRowanFaceMotion();
  const required=['Idle','Walk','Run','Wave','Jump','Sit','Interact','Sleep'];
- async function validated(url,version){const g=await load(url);let skin=false;const morphs=new Set();g.scene.traverse(o=>{if(o.isSkinnedMesh)skin=true;for(const k of Object.keys(o.morphTargetDictionary||{}))morphs.add(k)});if(!skin||(/^rowan-v(15|20)-/.test(version)&&Object.keys(MOTIONS).some(n=>!g.animations.some(c=>c.name===n)))||(/^rowan-v(14|15|20)-/.test(version)&&!hasWardrobeModules(g.scene))||(/^rowan-v(12|13|14|15|20)-/.test(version)&&FACE_CHANNELS.some(k=>!morphs.has(k)))||required.some(n=>!g.animations.some(c=>c.name===n))){disposeHouse(g.scene);throw Error('Rowan GLB: missing rig or clips')}return {g,version}}
+ async function validated(url,version){const g=await load(url);let skin=false;const morphs=new Set();g.scene.traverse(o=>{if(o.isSkinnedMesh)skin=true;for(const k of Object.keys(o.morphTargetDictionary||{}))morphs.add(k)});if(!skin||(/^rowan-v(15|20)-/.test(version)&&Object.keys(MOTIONS).some(n=>!g.animations.some(c=>c.name===n)))||(/^rowan-v(14|15|20)-/.test(version)&&!hasWardrobeModules(g.scene))||(/^rowan-v(12|13|14|15|20)-/.test(version)&&FACE_CHANNELS.some(k=>!morphs.has(k)))||required.some(n=>!g.animations.some(c=>c.name===n))){disposeHouse(g.scene);invalidateRowanBytes(url);throw Error('Rowan GLB: missing rig or clips')}return {g,version}}
  const level=[0,1,2].includes(lod)?lod:0,archived=production?[[V15_FALLBACK,'rowan-v15-lod2']]:Array.from({length:Math.min(version,15)-10},(_,i)=>Math.min(version,15)-i).map(v=>[historic(v,level),'rowan-v'+v+'-lod'+level]);
  const candidates=[...(legacy?[]:[...(version===20?[[V20_URLS[level],'rowan-v20-lod'+level]]:[]),...archived]),[MODEL_URL,'rowan-v6'],[V5_URL,'rowan-v5'],[V4_URL,'rowan-v4']];const loadStarted=performance.now();
 
  const ready=candidates.reduce((chain,[url,version])=>chain.catch(e=>{if(root.userData.disposed)throw e;return validated(url,version)}),Promise.reject(Error('load Rowan'))).then(({g,version})=>{
   if(root.userData.disposed){disposeHouse(g.scene);return false}
-  const clips=new Map(g.animations.map(c=>[c.name,c]));let skin=false;
+  root.userData.morphPrune=pruneEmptyRowanMorphs(g.scene);const clips=new Map(g.animations.map(c=>[c.name,c]));let skin=false;
   g.scene.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}if(o.isSkinnedMesh)skin=true;if(o.morphTargetDictionary&&o.morphTargetInfluences)expressions.push(o)});
   if(!skin||required.some(n=>!clips.has(n))){disposeHouse(g.scene);throw Error('Rowan GLB: missing rig or clips')}
   model=g.scene;head=model.getObjectByName('Head');headBase=head?.quaternion.clone();root.add(model);if(/^rowan-v(13|14|15|20)-/.test(version)){root.userData.hairStyle=applyRowanAppearance(model,appearance);hands=createRowanHands(model);root.userData.handAnchors=Object.keys(hands.anchors)}if(/^rowan-v(14|15|20)-/.test(version))root.userData.wardrobe=applyRowanWardrobe(model,appearance);advanced=/^rowan-v(15|20)-/.test(version);if(advanced){footPlacement=createFootPlacement(model);root.userData.pbrVersion=16;root.userData.pbrMaterials=applyRowanPBR(model,level===2?'low':level===1?'medium':'high')}fallback.root.visible=false;disposeHouse(fallback.root);
