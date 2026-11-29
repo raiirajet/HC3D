@@ -11,24 +11,11 @@ assert.ok(sw.includes('./assets/' + worker), 'Worker missing from offline cache'
 // Compare the packaged bytes with the checked-in source, not just the names.
 const glbs = files.filter(x => /\.glb$/i.test(x));
 const expected = [
-  ['rowan-v15-lod0.glb', /^rowan-v15-lod0-[A-Za-z0-9_-]+\.glb$/],
-  ['rowan-v15-lod1.glb', /^rowan-v15-lod1-[A-Za-z0-9_-]+\.glb$/],
+  ...[0,1,2].map(lod=>['rowan-v20-lod'+lod+'.glb',new RegExp('^rowan-v20-lod'+lod+'-[A-Za-z0-9_-]+\\.glb$')]),
   ['rowan-v15-lod2.glb', /^rowan-v15-lod2-[A-Za-z0-9_-]+\.glb$/],
-  ['rowan-v14-lod0.glb', /^rowan-v14-lod0-[A-Za-z0-9_-]+\.glb$/],
-  ['rowan-v14-lod1.glb', /^rowan-v14-lod1-[A-Za-z0-9_-]+\.glb$/],
-  ['rowan-v14-lod2.glb', /^rowan-v14-lod2-[A-Za-z0-9_-]+\.glb$/],
-  ['rowan-v13-lod0.glb', /^rowan-v13-lod0-[A-Za-z0-9_-]+\.glb$/],
-  ['rowan-v13-lod1.glb', /^rowan-v13-lod1-[A-Za-z0-9_-]+\.glb$/],
-  ['rowan-v13-lod2.glb', /^rowan-v13-lod2-[A-Za-z0-9_-]+\.glb$/],
-  ['rowan-v12-lod0.glb', /^rowan-v12-lod0-[A-Za-z0-9_-]+\.glb$/],
-  ['rowan-v12-lod1.glb', /^rowan-v12-lod1-[A-Za-z0-9_-]+\.glb$/],
-  ['rowan-v12-lod2.glb', /^rowan-v12-lod2-[A-Za-z0-9_-]+\.glb$/],
-  ['rowan-v11-lod0.glb', /^rowan-v11-lod0-[A-Za-z0-9_-]+\.glb$/],
-  ['rowan-v11-lod1.glb', /^rowan-v11-lod1-[A-Za-z0-9_-]+\.glb$/],
-  ['rowan-v11-lod2.glb', /^rowan-v11-lod2-[A-Za-z0-9_-]+\.glb$/],
   ['rowan-v6.glb', /^rowan-v6-[A-Za-z0-9_-]+\.glb$/],
   ['rowan-v5.glb', /^rowan-v5-[A-Za-z0-9_-]+\.glb$/],
-  ['rowan.glb', /^rowan-(?!v(?:[56]-|1[12345]-lod))[A-Za-z0-9_-]+\.glb$/]
+  ['rowan.glb', /^rowan-(?!v(?:[56]-|(?:1[12345]|20)-lod))[A-Za-z0-9_-]+\.glb$/]
 ];
 assert.equal(glbs.length, expected.length, 'Unexpected or missing root GLB dependency');
 for (const [source, pattern] of expected) {
@@ -61,3 +48,5 @@ assert.ok(sw.includes('./nature-v17-manifest.json'),'V17 offline manifest missin
 assert.ok(sw.includes('./architecture-v18-manifest.json'));assert.equal(JSON.parse(await readFile('dist/architecture-v18-manifest.json','utf8')).version,18);
 
 for(const p of ['./lighting-lab/index.html','./render-v19-manifest.json']){assert.ok(sw.includes(p),'Missing V19 offline asset '+p);await readFile('dist/'+p)}
+
+const modelBytes=await Promise.all(glbs.map(f=>readFile('dist/assets/'+f)));console.log('V20 total bundled GLB bytes',modelBytes.reduce((s,b)=>s+b.length,0));

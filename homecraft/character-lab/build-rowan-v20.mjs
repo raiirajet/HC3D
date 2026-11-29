@@ -1,0 +1,43 @@
+// Original V15 geometry, rig, materials and morphs; conservative attribute-aware simplification.
+// meshoptimizer 1.1.1 (MIT) is build-only. No runtime decoder or compression extension.
+import {readFileSync,writeFileSync} from 'node:fs';
+import {MeshoptSimplifier as S} from 'meshoptimizer';
+import {inspectCharacterGLB} from '../scripts/inspect-character-glb.mjs';
+const lod=Number(process.argv[2]??0);if(![0,1,2].includes(lod))throw Error('LOD');
+await S.ready;
+const dir=new URL('./',import.meta.url),original=readFileSync(new URL('rowan-v15-lod'+lod+'.glb',dir)),before=inspectCharacterGLB(original),n=original.readUInt32LE(12),j=JSON.parse(original.subarray(20,20+n)),bin=original.subarray(28+n),oldViews=j.bufferViews,oldAcc=j.accessors;
+const unit={5121:1,5123:2,5125:4,5126:4},width={SCALAR:1,VEC2:2,VEC3:3,VEC4:4,MAT4:16},get=(b,o,t)=>t===5121?b.readUInt8(o):t===5123?b.readUInt16LE(o):t===5125?b.readUInt32LE(o):b.readFloatLE(o);
+const views=[],acc=[],chunks=[],viewMap=new Map(),accMap=new Map();let offset=0;
+function view(b,meta={}){const pad=(4-offset%4)%4;if(pad){chunks.push(Buffer.alloc(pad));offset+=pad}const id=views.length;views.push({...meta,buffer:0,byteOffset:offset,byteLength:b.length});chunks.push(b);offset+=b.length;return id}
+function oldView(id){if(!viewMap.has(id)){const v=oldViews[id],o=v.byteOffset||0;viewMap.set(id,view(bin.subarray(o,o+v.byteLength),v))}return viewMap.get(id)}
+function oldAccessor(id){if(!accMap.has(id)){const a=structuredClone(oldAcc[id]);if(a.bufferView!==undefined)a.bufferView=oldView(a.bufferView);if(a.sparse){a.sparse.indices.bufferView=oldView(a.sparse.indices.bufferView);a.sparse.values.bufferView=oldView(a.sparse.values.bufferView)}accMap.set(id,acc.push(a)-1)}return accMap.get(id)}
+function read(id){const a=oldAcc[id],v=oldViews[a.bufferView],stride=v.byteStride||unit[a.componentType]*width[a.type],base=(v.byteOffset||0)+(a.byteOffset||0);return {a,stride,base,get:(i,k=0)=>get(bin,base+i*stride+k*unit[a.componentType],a.componentType)}}
+function sparseEntries(a){if(!a.sparse)return [];const sp=a.sparse,iv=oldViews[sp.indices.bufferView],vv=oldViews[sp.values.bufferView],ct=sp.indices.componentType,io=(iv.byteOffset||0)+(sp.indices.byteOffset||0),vo=(vv.byteOffset||0)+(sp.values.byteOffset||0);return Array.from({length:sp.count},(_,i)=>[get(bin,io+i*unit[ct],ct),vo+i*12])}
+function closed(indices,count){const edges=new Map();for(let i=0;i<indices.length;i+=3){const a=indices[i],b=indices[i+1],c=indices[i+2];if(a===b||b===c||a===c)return false;for(const [x,y] of [[a,b],[b,c],[c,a]]){const k=Math.min(x,y)*count+Math.max(x,y);edges.set(k,(edges.get(k)||0)+1)}}return [...edges.values()].every(x=>x===2)}
+function writeAttr(id,used){const {a,stride,base,get:at}=read(id),size=unit[a.componentType]*width[a.type],data=Buffer.alloc(used.length*size);for(let i=0;i<used.length;i++)bin.copy(data,i*size,base+used[i]*stride,base+used[i]*stride+size);const out={...a,bufferView:view(data,{target:34962}),byteOffset:0,count:used.length};if(a.min||a.max){const min=Array(width[a.type]).fill(Infinity),max=min.map(()=>-Infinity);for(const i of used)for(let k=0;k<min.length;k++){const v=at(i,k);min[k]=Math.min(min[k],v);max[k]=Math.max(max[k],v)}out.min=min;out.max=max}return acc.push(out)-1}
+function writeMorph(id,remap,count){const a=oldAcc[id];if(a.bufferView!==undefined)throw Error('unexpected dense morph');const retained=sparseEntries(a).filter(([i])=>remap[i]>=0),out={componentType:5126,count,type:'VEC3',min:[0,0,0],max:[0,0,0]};if(retained.length){const ct=count>65535?5125:5123,ix=Buffer.alloc(retained.length*unit[ct]),v=Buffer.alloc(retained.length*12);retained.forEach(([i,off],k)=>{if(ct===5125)ix.writeUInt32LE(remap[i],k*4);else ix.writeUInt16LE(remap[i],k*2);bin.copy(v,k*12,off,off+12);for(let c=0;c<3;c++){const f=bin.readFloatLE(off+c*4);out.min[c]=Math.min(out.min[c],f);out.max[c]=Math.max(out.max[c],f)}});out.sparse={count:retained.length,indices:{bufferView:view(ix),componentType:ct},values:{bufferView:view(v)}}}return acc.push(out)-1}
+const reports=[];
+for(const p of j.meshes[0].primitives){
+ const pos=read(p.attributes.POSITION),nor=read(p.attributes.NORMAL),uv=read(p.attributes.TEXCOORD_0),joint=read(p.attributes.JOINTS_0),weight=read(p.attributes.WEIGHTS_0),idx=read(p.indices),count=pos.a.count,name=j.materials[p.material].name,skin=name==='Rowan V11 continuous skin',positions=new Float32Array(count*3),attrs=new Float32Array(count*13),lock=new Uint8Array(count);
+ for(let i=0;i<count;i++){const x=pos.get(i,0),y=pos.get(i,1),z=pos.get(i,2);positions.set([x,y,z],i*3);attrs.set([nor.get(i,0),nor.get(i,1),nor.get(i,2),uv.get(i,0),uv.get(i,1),...Array.from({length:4},(_,k)=>joint.get(i,k)/38),...Array.from({length:4},(_,k)=>weight.get(i,k)/(weight.a.componentType===5121?255:1))],i*13);if(skin&&Math.abs(x)>.25&&y>.65&&y<1.00)lock[i]=1}
+ for(const t of p.targets||[])for(const [i] of sparseEntries(oldAcc[t.POSITION]))lock[i]=1;
+ const indices=Uint32Array.from({length:idx.a.count},(_,i)=>idx.get(i)),ratio=skin?[.22,.18,.12][lod]:[.48,.35,.25][lod],target=Math.max(12,Math.floor(indices.length*ratio/3)*3);
+ let result=indices,error=0,reason='small primitive';
+ if(indices.length>target&&target>=12){[result,error]=S.simplifyWithAttributes(indices,positions,3,attrs,13,[.12,.12,.12,.025,.025,.14,.14,.14,.14,.20,.20,.20,.20],lock,target,[.0018,.003,.0048][lod],['ErrorAbsolute','Regularize']);reason='attribute-aware';if(!result.length||skin&&!closed(result,count)){result=indices;error=0;reason='topology fallback'}}
+ const selected=new Uint8Array(count);for(const i of result)selected[i]=1;const used=[],remap=new Int32Array(count).fill(-1);for(let i=0;i<count;i++)if(selected[i]){remap[i]=used.length;used.push(i)}
+ for(const [k,id] of Object.entries(p.attributes))p.attributes[k]=writeAttr(id,used);
+ const ct=used.length>65535?5125:5123,b=Buffer.alloc(result.length*unit[ct]);result.forEach((i,k)=>ct===5125?b.writeUInt32LE(remap[i],k*4):b.writeUInt16LE(remap[i],k*2));p.indices=acc.push({bufferView:view(b,{target:34963}),componentType:ct,count:result.length,type:'SCALAR'})-1;
+ for(const t of p.targets||[])t.POSITION=writeMorph(t.POSITION,remap,used.length);
+ reports.push({name,before:indices.length/3,after:result.length/3,vertices:used.length,error,reason,locked:lock.reduce((s,v)=>s+v,0)});
+}
+for(const s of j.skins)s.inverseBindMatrices=oldAccessor(s.inverseBindMatrices);
+for(const a of j.animations)for(const s of a.samplers){s.input=oldAccessor(s.input);s.output=oldAccessor(s.output)}
+for(const im of j.images)im.bufferView=oldView(im.bufferView);
+j.bufferViews=views;j.accessors=acc;j.asset.generator='HC3D Rowan V20 optimized LOD'+lod;
+const padding=(4-offset%4)%4;if(padding){chunks.push(Buffer.alloc(padding));offset+=padding}j.buffers[0].byteLength=offset;let js=Buffer.from(JSON.stringify(j));js=Buffer.concat([js,Buffer.alloc((4-js.length%4)%4,32)]);const h=Buffer.alloc(20),bh=Buffer.alloc(8);[0x46546c67,2,28+js.length+offset,js.length,0x4e4f534a].forEach((x,i)=>h.writeUInt32LE(x,i*4));bh.writeUInt32LE(offset,0);bh.writeUInt32LE(0x004e4942,4);
+const glb=Buffer.concat([h,js,bh,...chunks]),inspection=inspectCharacterGLB(glb);
+if(!(inspection.triangles<before.triangles&&glb.length<original.length))throw Error('V20 no reduction');
+const morphs=j.meshes[0].extras.targetNames;for(let k=0;k<morphs.length;k++)if(!j.meshes[0].primitives.some(p=>acc[p.targets[k].POSITION].sparse?.count))throw Error('missing morph '+morphs[k]);
+const common=reports.filter(p=>!/^V14 |^V13 hair /.test(p.name)).reduce((s,p)=>s+p.after,0),group=name=>reports.filter(p=>p.name.startsWith(name)).reduce((s,p)=>s+p.after,0),activeDefault=common+group('V14 street ')+group('V14 shoe-sneaker ')+group('V13 hair short'),maximum=common+Math.max(...['street','sport','work','outdoor'].map(x=>group('V14 '+x+' ')))+Math.max(...['sneaker','trail','safety'].map(x=>group('V14 shoe-'+x+' ')))+Math.max(...['short','long','bun','wavy'].map(x=>group('V13 hair '+x)))+group('V14 gear-jacket ')+group('V14 gear-backpack ')+group('V14 gear-cap ');
+const stats={version:20,lod,source:'rowan-v15-lod'+lod+'.glb',sourceInspection:before,inspection,activeDefaultTriangles:activeDefault,conservativeMaxVisibleTriangles:maximum,targetVisible:[80000,35000,12000][lod],targetMet:maximum<=[80000,35000,12000][lod],morphs,primitives:reports,license:'Original HC3D assets; meshoptimizer MIT build tool'};
+writeFileSync(new URL('rowan-v20-lod'+lod+'.glb',dir),glb);writeFileSync(new URL('model-v20-lod'+lod+'.json',dir),JSON.stringify(stats,null,2));console.log('V20',JSON.stringify({lod,source:before.triangles,triangles:inspection.triangles,bytes:glb.length,activeDefault,maximum,targetMet:stats.targetMet}));

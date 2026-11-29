@@ -1,7 +1,7 @@
 name: HomeCraft 3D Android and PWA
 on:
   push:
-    branches: [homecraft-3d, main, homecraft-rc14-stabilization, homecraft-procedural-rc80, character-lab-v1, character-lab-v12, character-lab-v13, character-lab-v14, character-lab-v15, character-lab-v16, character-lab-v17, character-lab-v18, character-lab-v19]
+    branches: [homecraft-3d, main, homecraft-rc14-stabilization, homecraft-procedural-rc80, character-lab-v1, character-lab-v12, character-lab-v13, character-lab-v14, character-lab-v15, character-lab-v16, character-lab-v17, character-lab-v18, character-lab-v19, character-lab-v20]
     paths: ['homecraft/**', '.github/workflows/homecraft-android.yml']
   pull_request:
     branches: [homecraft-3d, homecraft-rc14-stabilization]
@@ -60,7 +60,7 @@ jobs:
           path: homecraft/architecture-v18-export
           if-no-files-found: error
       - name: HomeCraft production web bundle
-        run: npm run build && npm run verify:procedural
+        run: npm run build:prepared && npm run verify:procedural
       - name: Browser 2D and WebGL smoke test
         run: |
           npx playwright install --with-deps chromium
@@ -126,6 +126,16 @@ jobs:
           path: |
             homecraft/character-lab/rowan-v15-lod*.glb
             homecraft/character-lab/model-v15-lod*.json
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Rowan-V20-GLBs-and-report
+          path: |
+            homecraft/character-lab/rowan-v20-lod*.glb
+            homecraft/character-lab/model-v20-lod*.json
+            homecraft/character-lab/*.mjs
+            homecraft/character-lab/V20.md
+            homecraft/v20-browser-performance.json
           if-no-files-found: error
       - run: npx cap add android
       - run: npx cap sync android
