@@ -41,7 +41,7 @@ export function showHouseLevel(root,activeId){
  for(const part of roof)part.visible=!active;
 }
 
-export function updateHouseLights(root,position,levelId,quality='medium'){const parts=houseParts.get(root);if(!parts)return 0;const cap=quality==='low'?0:quality==='medium'?2:3,coords=[];root.updateWorldMatrix(true,true);for(const l of parts.lights){const p=l.object.getWorldPosition(new T.Vector3());coords.push({id:l.id,levelId:l.levelId,x:p.x,y:p.y,z:p.z})}const active=new Set(nearestInteriorLights(coords,position,levelId,cap));for(const l of parts.lights){l.object.visible=active.has(l.id);l.object.intensity=Math.min(l.intensity,10);l.object.castShadow=false}root.userData.interiorLights=active.size;return active.size}
+export function updateHouseLights(root,position,levelId,quality='medium'){const parts=houseParts.get(root);if(!parts)return 0;const cap=quality==='low'?0:quality==='medium'?2:3,key=JSON.stringify([levelId,cap,Math.round((position?.x||0)*2),Math.round((position?.z||0)*2),Math.round((position?.height||0)*2),root.position.x,root.position.z,root.rotation.y]);if(parts.lightKey===key)return root.userData.interiorLights||0;parts.lightKey=key;const coords=[];root.updateWorldMatrix(true,true);for(const l of parts.lights){const p=l.object.getWorldPosition(new T.Vector3());coords.push({id:l.id,levelId:l.levelId,x:p.x,y:p.y,z:p.z})}const active=new Set(nearestInteriorLights(coords,position,levelId,cap));for(const l of parts.lights){l.object.visible=active.has(l.id);l.object.intensity=Math.min(l.intensity,10);l.object.castShadow=false}root.userData.interiorLights=active.size;return active.size}
 
 export function updateHouseDoor(root,{levelId,wallId,opening}){
  const leaves=houseParts.get(root)?.doors.get(doorKey(levelId,wallId,opening.id))||[];

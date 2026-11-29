@@ -29,7 +29,11 @@ export function roadDetails(graph){
   // Short edge-line segments avoid crossing and utility covers; continuous curb is already physical.
   for(let k=start+8;k<end-2;k+=12)for(const side of [-2.88,2.88])add('edge',k,side,.055,3.5);
  }
- return items;
+ // Prioritize crossings and utility covers, then markings. Reject intersecting
+ // footprints (orthogonal graph) with 2 cm clearance to avoid coplanar overlap.
+ const priorities={crossing:0,drain:1,manhole:2,dash:3,edge:4},kept=[],bounds=p=>{const horizontal=Math.abs(Math.sin(p.angle))>.5;return {x:p.x,z:p.z,hx:(horizontal?p.d:p.w)/2,hz:(horizontal?p.w:p.d)/2}};
+ for(const p of items.sort((a,b)=>priorities[a.role]-priorities[b.role])){const b=bounds(p);if(kept.some(q=>{const c=bounds(q);return Math.abs(b.x-c.x)<b.hx+c.hx+.02&&Math.abs(b.z-c.z)<b.hz+c.hz+.02}))continue;kept.push(p)}
+ return kept;
 }
 export function nearestInteriorLights(lights,position,levelId,cap=3,radius=6){
  if(!position||!levelId)return [];
