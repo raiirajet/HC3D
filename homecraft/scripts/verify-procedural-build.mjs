@@ -59,3 +59,5 @@ const materialManifest=JSON.parse(await readFile('dist/material-v16-manifest.jso
 assert.ok(sw.includes('./nature-v17-manifest.json'),'V17 offline manifest missing');assert.equal(JSON.parse(await readFile('dist/nature-v17-manifest.json','utf8')).version,17);
 
 assert.ok(sw.includes('./architecture-v18-manifest.json'));assert.equal(JSON.parse(await readFile('dist/architecture-v18-manifest.json','utf8')).version,18);
+
+for(const p of ['./lighting-lab/index.html','./render-v19-manifest.json']){assert.ok(sw.includes(p),'Missing V19 offline asset '+p);await readFile('dist/'+p)}

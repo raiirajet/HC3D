@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {renderProfile} from './environment/renderSpecV19.js';
 import {roadDetails} from './environment/architectureV18.js';
 import {rockGeometry} from './environment/natureGeometry.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
@@ -11,9 +12,9 @@ export function renderDue(now,last,quality){return !Number.isFinite(last)||now-l
 export function reflectionEligible(quality,x,z){return quality==='ultra'||quality==='high'?Math.hypot(x-760,z-390)<190:false}
 export function lakeReflection(scene,water){
  const g=new T.CircleGeometry(1,64),reflector=new Reflector(g,{color:0x8daab0,textureWidth:512,textureHeight:512,clipBias:.003});reflector.rotation.x=-Math.PI/2;reflector.scale.set(70,48,1);reflector.position.set(760,.19,390);reflector.visible=false;scene.add(reflector);
- const original=reflector.onBeforeRender;let last=-Infinity,clock=0,active=false;
- reflector.onBeforeRender=function(...args){if(!active||clock-last<.12)return;last=clock;const was=water.visible;water.visible=false;try{original.apply(this,args)}finally{water.visible=was}};
- return {update(quality,camera,dt){clock+=Math.max(0,dt);const next=reflectionEligible(quality,camera.position.x,camera.position.z);if(next!==active){active=next;reflector.visible=active;water.material.transparent=active;water.material.opacity=active?.65:1;water.material.depthWrite=!active;water.material.needsUpdate=true;last=-Infinity}if(active){const size=quality==='ultra'?768:384;const rt=reflector.getRenderTarget();if(rt.width!==size){rt.setSize(size,size);last=-Infinity}}},destroy(){reflector.removeFromParent();reflector.dispose();g.dispose()}};
+ const original=reflector.onBeforeRender;let last=-Infinity,clock=0,active=false,interval=.20;
+ reflector.onBeforeRender=function(...args){if(!active||clock-last<interval)return;last=clock;const was=water.visible;water.visible=false;try{original.apply(this,args)}finally{water.visible=was}};
+ return {update(quality,camera,dt,climate={}){clock+=Math.max(0,dt);const p=renderProfile(quality);interval=p.reflectionInterval*(climate.type==='rain'||climate.type==='storm'?1.8:1);const next=reflectionEligible(quality,camera.position.x,camera.position.z);if(next!==active){active=next;reflector.visible=active;water.material.transparent=active;water.material.opacity=active?.65:1;water.material.depthWrite=!active;water.material.needsUpdate=true;last=-Infinity}if(active){const size=p.reflectionSize;const rt=reflector.getRenderTarget();if(rt.width!==size){rt.setSize(size,size);last=-Infinity}}},destroy(){reflector.removeFromParent();reflector.dispose();g.dispose()}};
 }
 // Irregular alpine relief with a continuous rock-to-snow vertex palette.
 export function alpineGeometry(width,height,phase=0){

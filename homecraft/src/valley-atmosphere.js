@@ -1,31 +1,29 @@
 import {roofEdgeDetails} from './environment/buildings.js';
 import * as T from 'three';
 import {box,material,mesh,bake,joint} from './valley-realism.js';
-import {seasonalDaylight} from './valley-climate.js';
+import {renderState} from './environment/renderSpecV19.js';
+import {lightPalette} from './environment/lightQuality.js';
 
 export {surfaceMaps} from './environment/textures.js';
 export function setSurface(mat,maps,repeatX,repeatY,detail=true){for(const t of Object.values(maps))t.repeat.set(repeatX,repeatY);mat.map=maps.map;mat.normalMap=detail?maps.normalMap:null;mat.roughnessMap=detail?maps.roughnessMap:null;mat.normalScale.set(.65,.65);mat.needsUpdate=true}
-export function lightState(minute,climate={}){
- const a=seasonalDaylight(minute,climate.season||0),cloud=T.MathUtils.clamp(climate.cloud||0,0,1),twilight=Math.max(0,1-Math.min(Math.abs(a.angle),Math.abs(a.angle-Math.PI))*3.2);
- return {day:a.day,night:1-a.day,angle:a.angle,cloud,twilight,wet:climate.type==='rain'||climate.type==='storm',sunColor:new T.Color(0xfff3dc).lerp(new T.Color(0xffaa68),twilight),sky:new T.Color(0x14243d).lerp(new T.Color(cloud>.65?0x9caebd:0xbcd9eb),a.brightness)};
-}
+export function lightState(minute,climate={}){const s=renderState(minute,climate),p=lightPalette(s);return {...s,night:1-s.day,sunColor:p.sunColor,sky:p.horizon,top:p.top}}
 // World-space sky gradient, sun disc and stars; no network assets.
 export function atmosphere(scene){
- const uniforms={top:{value:new T.Color(0x72a8d8)},horizon:{value:new T.Color(0xe0eced)},sunDir:{value:new T.Vector3(.3,.7,-.4).normalize()},day:{value:1},cloud:{value:.18},time:{value:0},twilight:{value:0},detail:{value:1}};
+ const uniforms={top:{value:new T.Color(0x72a8d8)},horizon:{value:new T.Color(0xe0eced)},sunDir:{value:new T.Vector3(.3,.7,-.4).normalize()},day:{value:1},cloud:{value:.18},time:{value:0},twilight:{value:0},detail:{value:1},halo:{value:.18}};
  const m=new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,toneMapped:false,uniforms,vertexShader:'varying vec3 vDir; void main(){vDir=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:`
- varying vec3 vDir;uniform vec3 top,horizon,sunDir;uniform float day,cloud,time,twilight,detail;
+ varying vec3 vDir;uniform vec3 top,horizon,sunDir;uniform float day,cloud,time,twilight,detail,halo;
  float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
  float noise2(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hash(i),hash(i+vec2(1.,0.)),f.x),mix(hash(i+vec2(0.,1.)),hash(i+vec2(1.,1.)),f.x),f.y);}
  float fbm(vec2 p){float n=.52*noise2(p);p=p*2.07+12.;n+=.25*noise2(p);p=p*2.03-8.;n+=.13*noise2(p);if(detail>1.5)n+=.07*noise2(p*2.);return n;}
  void main(){vec3 d=normalize(vDir);float y=max(0.,d.y);vec3 c=mix(horizon,top,pow(y,.58));
- float s=max(0.,dot(d,sunDir));float sunset=pow(s,9.)*twilight;c+=vec3(.62,.20,.09)*sunset*(1.-y)*.6; c+=vec3(1.,.65,.3)*(pow(s,55.)*.25+smoothstep(.9993,.9998,s)*1.2)*max(day,twilight*.65)*(1.-cloud*.85);
- if(d.y>.005){vec2 p=d.xz/(d.y+.30)*3.8+vec2(time*.016,time*.005);float n=fbm(p);float wisps=fbm(p*1.9+vec2(time*.006,-time*.012));n=mix(n,wisps,.16);float cover=smoothstep(.66-cloud*.40,.81-cloud*.35,n)*smoothstep(.005,.15,d.y);float shade=fbm(p+vec2(.09,-.12));vec3 lit=mix(vec3(.12,.17,.25),vec3(.88,.89,.90),day);lit=mix(lit,vec3(.92,.43,.25),twilight*pow(s,.6)*.85);vec3 shadow=mix(vec3(.07,.10,.17),vec3(.30,.39,.50),day);shadow=mix(shadow,vec3(.37,.20,.36),twilight*.8);float rim=smoothstep(.38,.70,n-shade+.50)*pow(s,3.0);vec3 cloudColor=mix(shadow,lit,smoothstep(.34,.75,shade));cloudColor+=vec3(.22,.16,.09)*rim*day;float cirrus=smoothstep(.66,.84,fbm(vec2(p.x*.7,p.y*2.8)+vec2(9.,time*.004)))*smoothstep(.16,.48,y)*(1.-cloud)*.28;c=mix(c,lit,cirrus);c=mix(c,cloudColor,cover*.91);}
+ float s=max(0.,dot(d,sunDir));float sunset=pow(s,9.)*twilight;c+=vec3(.62,.20,.09)*sunset*(1.-y)*.6; c+=vec3(1.,.65,.3)*(pow(s,55.)*halo+smoothstep(.9993,.9998,s)*.85)*max(day,twilight*.65)*(1.-cloud*.85);
+ if(d.y>.005&&detail>.5){vec2 p=d.xz/(d.y+.30)*3.8+vec2(time*.016,time*.005);float n=fbm(p);float wisps=fbm(p*1.9+vec2(time*.006,-time*.012));n=mix(n,wisps,.16);float cover=smoothstep(.66-cloud*.40,.81-cloud*.35,n)*smoothstep(.005,.15,d.y);float shade=fbm(p+vec2(.09,-.12));vec3 lit=mix(vec3(.12,.17,.25),vec3(.88,.89,.90),day);lit=mix(lit,vec3(.92,.43,.25),twilight*pow(s,.6)*.85);vec3 shadow=mix(vec3(.07,.10,.17),vec3(.30,.39,.50),day);shadow=mix(shadow,vec3(.37,.20,.36),twilight*.8);float rim=smoothstep(.38,.70,n-shade+.50)*pow(s,3.0);vec3 cloudColor=mix(shadow,lit,smoothstep(.34,.75,shade));cloudColor+=vec3(.22,.16,.09)*rim*day;float cirrus=smoothstep(.66,.84,fbm(vec2(p.x*.7,p.y*2.8)+vec2(9.,time*.004)))*smoothstep(.16,.48,y)*(1.-cloud)*.28;c=mix(c,lit,cirrus);c=mix(c,cloudColor,cover*.91);}
  vec3 moonDir=normalize(vec3(-sunDir.x,max(.28,-sunDir.y),-sunDir.z));float md=dot(d,moonDir);float moon=smoothstep(.9990,.99955,md);float crescent=smoothstep(.9990,.99955,dot(d,normalize(moonDir+vec3(.018,.007,0.))));c+=vec3(.70,.78,.94)*max(0.,moon-.62*crescent)*(1.-day)*(1.-cloud);
  vec2 uv=vec2(atan(d.z,d.x),asin(clamp(d.y,-1.,1.)))*180.;float star=step(.997,hash(floor(uv)))*(1.-smoothstep(.05,.20,length(fract(uv)-.5)));c+=star*(1.-day)*(.4+.6*y)*(1.-cloud);
  gl_FragColor=vec4(c,1.); #include <colorspace_fragment>
  }`.replace('; #include',';\n#include')});
  const dome=new T.Mesh(new T.SphereGeometry(950,32,16),m);dome.renderOrder=-1000;dome.frustumCulled=false;scene.add(dome);
- return {setQuality(q){uniforms.detail.value=q.detail},update(minute,c,sunDir,center,dt=0){const a=lightState(minute,c);uniforms.day.value=a.day;uniforms.cloud.value=a.cloud;uniforms.twilight.value=a.twilight;uniforms.top.value.set(0x08152e).lerp(new T.Color(a.cloud>.65?0x718394:0x518ec6),a.day);uniforms.top.value.lerp(new T.Color(0x66628b),a.twilight*.32);uniforms.horizon.value.copy(a.sky).lerp(new T.Color(0xffa365),a.twilight*.72);uniforms.sunDir.value.copy(sunDir).normalize();uniforms.time.value+=dt;dome.position.copy(center);return a},destroy(){dome.removeFromParent();dome.geometry.dispose();m.dispose()}};
+ return {setQuality(q){uniforms.detail.value=q.detail},update(minute,c,sunDir,center,dt=0){const a=lightState(minute,c);uniforms.day.value=a.day;uniforms.cloud.value=a.cloud;uniforms.twilight.value=a.twilight;uniforms.top.value.copy(a.top);uniforms.horizon.value.copy(a.sky);uniforms.halo.value=a.halo;uniforms.sunDir.value.copy(sunDir).normalize();uniforms.time.value+=dt;dome.position.copy(center);return a},destroy(){dome.removeFromParent();dome.geometry.dispose();m.dispose()}};
 }
 // Fine town architecture stays attached to existing buildings (no new collisions).
 export function townArchitecture(scene,homes,sites){
