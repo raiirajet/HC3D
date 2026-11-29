@@ -1,0 +1,7 @@
+// RC87 visual anchors, in metres in vehicle-local coordinates (+Z forward).
+export const VEHICLE_TRANSITION_SECONDS=1.05;
+export function driverLayout(model='city'){const utility=model==='utility',touring=model==='touring',w=utility?.93:.875,top=utility?1.91:1.79;return {w,top,front:.55,rear:-.57,seat:{x:-.34,y:.66,z:-.23},root:{x:-.34,y:.10,z:-.23},wheel:{x:-.34,y:1.08,z:.43,r:.165},door:{x:-w*.95,y:.46,z:.55},handle:{x:-w-.012,y:.86,z:-.35}}}
+export function carLocalToWorld(car,p,ground=0){const c=Math.cos(car.heading),s=Math.sin(car.heading);return {x:car.x+c*p.x+s*p.z,z:car.z-s*p.x+c*p.z,height:ground+.12+p.y}}
+export const smooth=t=>{const q=Math.max(0,Math.min(1,t));return q*q*(3-2*q)};
+export function vehicleTransition(kind,elapsed){const t=Math.max(0,Math.min(1,elapsed/VEHICLE_TRANSITION_SECONDS)),enter=kind==='enter',door=t<.24?smooth(t/.24):t>.77?1-smooth((t-.77)/.23):1,travel=smooth((t-.18)/.60);return {t,door,travel,seat:enter?travel:1-travel,done:t>=1}}
+export function driverPose(car,ground=0,steer=0){const l=driverLayout(car.model),angle=-Math.max(-1,Math.min(1,steer))*.48,c=Math.cos(angle),s=Math.sin(angle),hands={};for(const [side,sign] of [['L',-1],['R',1]]){const x=sign*l.wheel.r*.94,y=l.wheel.r*.22,p=carLocalToWorld(car,{x:l.wheel.x+x*c-y*s,y:l.wheel.y+x*s+y*c,z:l.wheel.z},ground);hands[side]={x:p.x,y:p.height,z:p.z}}return {state:carLocalToWorld(car,l.root,ground),heading:car.heading,hands,layout:l}}
