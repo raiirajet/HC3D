@@ -290,3 +290,14 @@ html.hc-game-active,html.hc-game-active body{overflow:hidden;overscroll-behavior
 .toolDock .tools button.active {
   box-shadow: 0 2px 6px #176b6020;
 }
+
+/* Studio: primary controls remain visible; all other commands are in a native grouped menu. */
+.smartStudioDock #toolTabs,.smartStudioDock #tools,.smartStudioDock #editQuick{display:none!important}
+.smartStudioDock .quickStrip{display:flex;align-items:stretch;gap:5px;padding:6px 8px;border-top:0;overflow-x:auto}
+.smartStudioDock .quickStrip button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;min-width:52px;width:auto;min-height:52px;padding:4px 7px;border:1px solid var(--ui-border);border-radius:12px;background:var(--ui-soft);color:var(--ui-muted);font-size:10px;font-weight:700;white-space:nowrap}
+.smartStudioDock .quickStrip button .uiIcon{width:21px;height:21px}
+.smartStudioDock .quickStrip button.active,.smartStudioDock #smartMagnet[aria-pressed=true]{background:#176b60;color:#fff;border-color:#176b60;box-shadow:0 2px 5px #0002}
+.smartStudioDock #smartMagnet span:first-child{font-size:21px;line-height:21px}
+.smartStudioDock .smartMore{flex:1 0 105px;min-width:105px;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:3px 6px;margin:0;border:1px solid var(--ui-border);border-radius:12px;font-size:10px;font-weight:700;color:var(--ui-muted)}
+.smartStudioDock .smartMore select{width:100%;min-height:44px;margin:0;padding:4px;font-size:12px;border-radius:8px}
+@media(max-width:600px){.smartStudioDock .quickStrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;gap:4px;padding:4px}.smartStudioDock .quickStrip button{min-width:0;min-height:44px;padding:3px}.smartStudioDock .smartMore{min-width:0;gap:0;padding:0 3px}.smartStudioDock .smartMore>span{display:none}.smartStudioDock .smartMore select{min-height:42px;font-size:10px}}
