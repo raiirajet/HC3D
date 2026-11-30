@@ -1,7 +1,7 @@
 name: HomeCraft 3D Android and PWA
 on:
   push:
-    branches: [homecraft-3d, main, homecraft-rc14-stabilization, homecraft-procedural-rc80, character-lab-v1, character-lab-v12, character-lab-v13, character-lab-v14, character-lab-v15, character-lab-v16, character-lab-v17, character-lab-v18, character-lab-v19, character-lab-v20, release-rc85, release-rc86, release-rc87, release-rc88, release-rc89]
+    branches: [homecraft-3d, main, homecraft-rc14-stabilization, homecraft-procedural-rc80, character-lab-v1, character-lab-v12, character-lab-v13, character-lab-v14, character-lab-v15, character-lab-v16, character-lab-v17, character-lab-v18, character-lab-v19, character-lab-v20, release-rc85, release-rc86, release-rc87, release-rc88, release-rc89, release-rc90]
     paths: ['homecraft/**', '.github/workflows/homecraft-android.yml']
   pull_request:
     branches: [homecraft-3d, homecraft-rc14-stabilization]
@@ -85,6 +85,7 @@ jobs:
             homecraft/v18-*.png
             homecraft/v19-light-*.png
             homecraft/rc87-*.png
+            homecraft/rc90-*.png
       - uses: actions/upload-artifact@v4
         with:
           name: HomeCraft-PWA
@@ -159,14 +160,14 @@ jobs:
           grep -F "targetSdkVersion:'36'" /tmp/homecraft-package.txt
           python3 -c "import zipfile; z=zipfile.ZipFile('HomeCraft-3D-debug.apk'); n=z.namelist(); assert 'assets/public/index.html' in n; assert any(x.startswith('assets/public/assets/') and x.endswith('.js') for x in n); print('HomeCraft web engine packaged')"
           python3 scripts/verify-rowan-apk.py
-      - name: RC89 release evidence
-        run: node scripts/rc89-release-report.mjs
+      - name: RC90 release evidence
+        run: node scripts/rc90-release-report.mjs
       - uses: actions/upload-artifact@v4
         with:
-          name: RC89-release-evidence
+          name: RC90-release-evidence
           path: |
-            homecraft/rc89-release-report.json
-            homecraft/character-lab/RC89.md
+            homecraft/rc90-release-report.json
+            homecraft/character-lab/RC90.md
             homecraft/character-lab/device-acceptance-v20.md
           if-no-files-found: error
       - uses: actions/upload-artifact@v4
