@@ -48,6 +48,10 @@ export function rowanMaterialKind(name){
 }
 export function applyRowanPBR(model,quality='medium'){
  const seen=new Set(),previous=new Set(),retained=new Set();let count=0;
- model.traverse(o=>{for(const m of [].concat(o.material||[])){if(!m?.isMeshStandardMaterial||seen.has(m))continue;seen.add(m);const kind=rowanMaterialKind(m.name);if(!kind)continue;for(const k of slots)if(m[k])previous.add(m[k]);applyPBR(m,kind,{quality,preserveMap:true});count++}});
+ model.traverse(o=>{for(const m of [].concat(o.material||[])){if(!m?.isMeshStandardMaterial||seen.has(m))continue;seen.add(m);const kind=rowanMaterialKind(m.name);if(!kind)continue;for(const k of slots)if(m[k])previous.add(m[k]);// Keep the garment-specific denim, cotton, sport and leather maps authored in the GLB.
+  if(profileKey(quality)!=='low'&&m.normalMap&&m.roughnessMap){
+   const q=MATERIAL_PROFILES[profileKey(quality)];for(const t of new Set([m.map,m.normalMap,m.roughnessMap,m.metalnessMap].filter(Boolean))){t.anisotropy=q.anisotropy;t.needsUpdate=true}
+   m.normalScale.multiplyScalar(kind==='skin'?.75:.88);m.userData.rowanAuthoredSurface=true;m.needsUpdate=true;
+  }else applyPBR(m,kind,{quality,preserveMap:true});count++}});
  model.traverse(o=>{for(const m of [].concat(o.material||[]))for(const k of slots)if(m[k])retained.add(m[k])});for(const t of previous)if(!retained.has(t))t.dispose();return count;
 }

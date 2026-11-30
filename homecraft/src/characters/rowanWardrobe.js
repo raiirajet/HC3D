@@ -6,7 +6,7 @@ export function applyRowanWardrobe(model,p={}){
  model.traverse(o=>{if(!o.isMesh)return;const m=o.material,name=m?.name||'',match=/^V14 (\S+) (.+)$/.exec(name);if(!match)return;const [,group,slot]=match;(groups.get(group)||groups.set(group,[]).get(group)).push(o);o.visible=active.has(group);
   m.userData.rowanBaseColor??=m.color.clone();m.color.copy(m.userData.rowanBaseColor);
   const tint=slot==='top'?p.shirt:slot==='pants'?p.pants:slot==='upper'?({dark:'#292c30',white:'#e5e4dd',brown:'#6c4a37'})[p.shoes]:null;
-  if(tint)m.color.lerp(new T.Color(tint),.32);
+  if(tint)m.color.lerp(new T.Color(tint),slot==='upper'?.72:.86);
  });
  const essentials=[chosen.outfit,'shoe-'+chosen.shoe],ok=essentials.every(k=>groups.has(k)&&groups.get(k).length>=2);
  // On incomplete wardrobe, reject the model in the loader before hiding a single body part.
