@@ -27,7 +27,7 @@ export function createWalker(save,{trees=[]}={}){
  const links=p?stairLinks(p):[],cache=p?{links,voids:voidState(p,links)}:null;
  const roomMap=new Map(p?.levels.map(l=>[l.id,rooms(l)]));
  const w={save,b,p,ground,links,cache,roomMap,state:{x:plot.spawn.x,z:plot.spawn.z,height:0,level:ground},
-   needs:validateNeeds(save.life?.needs),profile:profile(save.life?.profile),lifeRevision:save.life?.revision||0,
+   needs:validateNeeds(save.life?.needs),profile:profile(save.life?.profile??(save.life?undefined:{...profile(),style:'rowan'})),lifeRevision:save.life?.revision||0,
    action:null,inside:false,trees,car:validateVehicle(save.life?.car,ownedModel(save.ledger),save.plotId),driving:false,speed:0};
  const checkpoint=save.life?.checkpoint;
  if(checkpoint?.buildingRevision===(b?.revision||0))restorePosition(w,checkpoint.state);
