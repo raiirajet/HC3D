@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {digitAngles94} from './rowanHand94.js';
 export const HAIR_STYLES=['short','long','bun','wavy'];
 const aliases={ponytail:'bun',braid:'bun',bob:'long',fringe:'short',sidepart:'short',spiky:'short'};
 export function resolveHairStyle(s){return s==='bald'?'bald':HAIR_STYLES.includes(s)?s:aliases[s]||'short'}
@@ -14,19 +15,17 @@ export function applyRowanAppearance(model,{hairStyle='short',skin='#d9a076',hai
  });
  return selected;
 }
-export function handPoseAngles(pose,i,mid=false){
- const thumb=i===4,scale=thumb?.68:1,amount={open:0,relaxed:.24,fist:1,grip:.78,wave:.06}[pose]??.24;
- return [amount*(mid?1.16:1.05)*scale,thumb&&!mid?amount*.28:0,(!mid&&pose==='open'&&!thumb?(i-1.5)*.035:0)];
-}
+export function handPoseAngles(pose,i,mid=false){return digitAngles94(pose,i,mid,'R')}
 export function createRowanHands(model){
  const digits=[],anchors={};for(const side of ['L','R']){
   const hand=model.getObjectByName(side+'Hand');if(!hand)continue;
-  for(let i=0;i<5;i++)for(const mid of [false,true]){const b=model.getObjectByName(side+'Finger'+i+(mid?'Mid':''));if(b)digits.push({b,i,mid,side,base:b.quaternion.clone()})}
+  for(let i=0;i<5;i++)for(const mid of [false,true]){const b=model.getObjectByName(side+'Finger'+i+(mid?'Mid':''));if(b)digits.push({b,i,mid,side,base:b.quaternion.clone(),bind:b.quaternion.clone()})}
   const anchor=new T.Group();anchor.name=side+'GripAnchor';anchor.position.set(side==='L'?.012:-.012,-.065,.032);hand.add(anchor);anchors[side]=anchor;
  }
  const targets=new Map(digits.map(d=>[d.b,d.base.clone()]));
  return {anchors,restore(){for(const d of digits)d.b.quaternion.copy(d.base)},apply(dt,{pose='relaxed',rightOnly=false}={}){
-  const alpha=1-Math.exp(-Math.max(0,dt)*18);
-  for(const d of digits){d.base.copy(d.b.quaternion);const use=rightOnly&&d.side==='L'?'relaxed':pose;const [x,y,z]=handPoseAngles(use,d.i,d.mid);const q=new T.Quaternion().setFromEuler(new T.Euler(x,y*d.side.length,z*(d.side==='L'?-1:1)));const target=targets.get(d.b);target.slerp(q,alpha);d.b.quaternion.copy(target)}
+  const alpha=1-Math.exp(-Math.max(0,Math.min(.1,dt))*18);let maxError=0;
+  for(const d of digits){d.base.copy(d.b.quaternion);const use=rightOnly&&d.side==='L'?'relaxed':pose;const [x,y,z]=digitAngles94(use,d.i,d.mid,d.side);const q=d.bind.clone().multiply(new T.Quaternion().setFromEuler(new T.Euler(x,y,z)));const target=targets.get(d.b);target.slerp(q,alpha);d.b.quaternion.copy(target);maxError=Math.max(maxError,target.angleTo(q))}
+  return {joints:digits.length,error:maxError,settled:maxError<.035};
  }};
 }
