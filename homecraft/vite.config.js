@@ -1,1 +1,1 @@
-import {defineConfig} from 'vite';export default defineConfig({base:'./'});
+import {defineConfig} from 'vite';import {resolve} from 'node:path';export default defineConfig({base:'./',build:{rollupOptions:{input:{main:resolve(import.meta.dirname,'index.html'),characterLab:resolve(import.meta.dirname,'character-lab/index.html'),materialLab:resolve(import.meta.dirname,'material-lab/index.html'),lightingLab:resolve(import.meta.dirname,'lighting-lab/index.html')}}}});

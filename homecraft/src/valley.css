@@ -370,3 +370,12 @@
   font-size: 11px !important;
   border-radius: 8px !important;
 }
+
+/* V10 mobile HUD: compact and less GPU-intensive on landscape devices. */
+.valley-playing .vLifeTop{min-height:48px;box-sizing:border-box;gap:7px;padding:2px 9px;backdrop-filter:none;background:#142e2bef;box-shadow:0 2px 8px #0003}
+.valley-playing #vClimateHud,.valley-playing #vLifeHud #vNeeds,.valley-playing #vJoystick,.valley-playing .vContextActions button{backdrop-filter:none}
+.valley-playing #vClimateHud,.valley-playing #vMiniWrap{top:60px}
+.valley-playing #vLifeHud #vNeeds{top:90px}
+.valley-playing .vContextActions button{min-height:44px}
+@media(max-height:480px){.valley-playing .vLifeTop{top:4px;min-height:46px}.valley-playing #vClimateHud,.valley-playing #vMiniWrap{top:56px}.valley-playing #vLifeHud #vNeeds{top:83px}.valley-playing #vMiniWrap{width:100px}.valley-playing #vLifeHud #vNeeds{width:195px}}
+@media(max-width:380px){.valley-playing #vModelState{max-width:88px;overflow:hidden;text-overflow:ellipsis}}
