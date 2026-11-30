@@ -1,5 +1,6 @@
 import * as T from 'three';
-import {contactWeight,clamp} from './rowanMotionSpec.js';
+import {clamp} from './rowanMotionSpec.js';
+import {gaitContact95} from './rowanGait95.js';
 // Bounded ankle placement. No movement of the gameplay root or collision shape.
 export function createFootPlacement(model){
  const hips=model.getObjectByName('Hips'),chest=model.getObjectByName('Chest'),legs=['L','R'].map(side=>({side,upper:model.getObjectByName(side+'Thigh'),lower:model.getObjectByName(side+'Shin'),foot:model.getObjectByName(side+'Foot'),lock:null})).filter(l=>l.upper&&l.lower&&l.foot);
@@ -18,7 +19,7 @@ export function createFootPlacement(model){
   const walking=clip==='Walk'||clip==='Run',standing=clip==='Idle'||clip==='Stop'||clip==='Land';
   if(!hips||(!walking&&!standing)){for(const l of legs)l.lock=null;pelvis=0;return {contacts:0,pelvis:0}}
   model.updateWorldMatrix(true,true);let contacts=0,corrections=[];
-  for(const l of legs){const w=standing?1:contactWeight(phase,l.side),p=l.foot.getWorldPosition(new T.Vector3());if(w<.05){l.lock=null;continue}let y=typeof ground==='function'?ground(p.x,p.z):p.y-.104;if(!Number.isFinite(y)){l.lock=null;continue}
+  for(const l of legs){const w=standing?1:gaitContact95(phase,l.side,clip),p=l.foot.getWorldPosition(new T.Vector3());if(w<.05){l.lock=null;continue}let y=typeof ground==='function'?ground(p.x,p.z):p.y-.104;if(!Number.isFinite(y)){l.lock=null;continue}
    // Keep the lock only while reachable. Feet never drag the world root.
    if(!l.lock||l.lock.distanceTo(p)>.22)l.lock=new T.Vector3(p.x,y+.104,p.z);
    const target=l.lock.clone(),delta=target.clone().sub(p);if(delta.length()>.17)delta.setLength(.17);target.copy(p).add(delta);corrections.push({l,target,w,dy:delta.y});contacts++;
