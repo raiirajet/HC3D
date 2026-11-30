@@ -328,3 +328,45 @@ html.hc-game-active,html.hc-game-active body{overflow:hidden;overscroll-behavior
 #studioPro{width:100%;min-height:44px;margin-bottom:8px}
 #proResult{overflow-wrap:anywhere;margin:10px 0}
 @media(max-width:360px){.proGrid{grid-template-columns:1fr}}
+
+/* RC121 Studio dock – one row, no nested toolbars; palette overlays the plan. */
+.proStudioDock .quickStrip{display:grid;grid-template-columns:repeat(7,minmax(44px,1fr));gap:2px;padding:4px 6px;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;align-items:stretch}
+.proStudioDock .quickStrip button{min-width:44px;min-height:48px;width:100%;padding:3px 1px;gap:2px;background:transparent;border:1px solid transparent;border-radius:9px;font-size:10px;line-height:1.1;color:var(--ui-ink);font-weight:650}
+.proStudioDock .quickStrip button .uiIcon{width:21px;height:21px}
+.proStudioDock .quickStrip button.active,.proStudioDock #smartMagnet[aria-pressed=true]{background:#176b60;border-color:#176b60;color:#fff;box-shadow:none}
+.proStudioDock #smartMore:not(.active){background:var(--ui-soft);border-color:var(--ui-border)}
+.proStudioDock #smartMagnet .magnetGlyph{height:21px;font-size:22px;line-height:21px}
+.editor .draftbar{gap:4px;padding:3px 6px;align-items:center;flex-wrap:nowrap;background:var(--ui-card);border-color:var(--ui-border)}
+.editor .draftbar #draftHint{min-width:0;flex:1;display:flex;flex-direction:column;gap:1px;color:var(--ui-ink);line-height:1.15}
+#draftHint strong{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#draftHint small{font-size:10px;color:var(--ui-muted)}
+.editor .draftbar button{min-height:44px;min-width:44px;padding:3px 6px;font-size:11px}
+.editor .draftbar button .uiIcon{width:18px;height:18px}
+.editor .draftbar #draftExact{background:var(--ui-soft);color:var(--ui-ink)}
+.editor .draftbar #draftAbort{min-width:44px}
+.toolPaletteModal{align-items:end;padding:0;z-index:16}
+.toolPaletteModal .dialog{width:min(100%,760px);max-height:78dvh;padding:12px 14px calc(10px + env(safe-area-inset-bottom,0px));border-radius:20px 20px 0 0;display:flex;flex-direction:column;gap:8px;overflow:hidden;box-shadow:0 -12px 40px #0004}
+.toolPaletteModal .dialogHeader{margin:0;flex-shrink:0}
+.toolPaletteModal .dialogHeader h2{font-size:17px;margin:0}
+.toolPaletteModal button{min-height:44px}
+.paletteSearch{display:flex;gap:6px;align-items:center}
+.paletteSearch input{flex:1;min-width:0;min-height:44px;width:auto}
+.paletteSearch button{width:44px;min-width:44px;display:grid;place-items:center}
+.visuallyHidden{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+.paletteTabs{display:flex;gap:4px;overflow-x:auto;flex-shrink:0;scrollbar-width:thin;padding-bottom:2px}
+.paletteTabs button{flex-shrink:0;border-radius:22px;padding:0 12px;font-size:12px;background:var(--ui-soft);color:var(--ui-ink);border:1px solid var(--ui-border)}
+.paletteTabs button[aria-pressed=true]{background:#176b60;color:#fff;border-color:#176b60}
+.paletteResults{min-height:0;overflow:auto;overscroll-behavior:contain;flex:1}
+.paletteResults h3{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--ui-muted);margin:10px 0 5px}
+.paletteGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.paletteGrid button{display:flex;align-items:center;gap:8px;text-align:left;min-height:50px;min-width:0;padding:7px;border:1px solid var(--ui-border);background:var(--ui-soft);color:var(--ui-ink);border-radius:10px;white-space:normal}
+.paletteGrid button .uiIcon{width:20px;height:20px;flex-shrink:0;color:var(--ui-accent)}
+.paletteGrid button span{min-width:0;display:flex;flex-direction:column;gap:2px}
+.paletteGrid button strong{font-size:12px;overflow-wrap:anywhere}
+.paletteGrid button small{font-size:10px;line-height:1.2;color:var(--ui-muted)}
+.paletteGrid button.active{border-color:var(--ui-accent);box-shadow:inset 0 0 0 1px var(--ui-accent)}
+.paletteFooter{display:flex;gap:6px;border-top:1px solid var(--ui-border);padding-top:7px;flex-shrink:0}
+.paletteFooter button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px}
+.paletteEmpty{padding:16px;color:var(--ui-muted)}
+@media(max-width:360px){.proStudioDock .quickStrip{padding-inline:2px;gap:1px}.proStudioDock .quickStrip button{font-size:9px}.editor .draftbar{flex-wrap:wrap}.editor .draftbar #draftHint{flex-basis:100%}}
+@media(min-width:900px){.toolPaletteModal .dialog{border-radius:16px 16px 0 0}.paletteGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
