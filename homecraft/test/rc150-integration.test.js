@@ -1,9 +1,9 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {project,level,rectangle,insertWall,addOpening,rooms,object,copy,validate} from '../src/core.js';
-import {gapRepairs,repairGaps,addRoomModule,findFurniturePosition,furnitureFits,applyMaterialPalette} from '../src/studio-next.js';
+import {project,level,rectangle,insertWall,addOpening,rooms,object,copy,validate,setParcel} from '../src/core.js';
+import {gapRepairs,repairGaps,addRoomModule,findFurniturePosition,furnitureFits,applyMaterialPalette,finishRenovation,addGardenSet} from '../src/studio-next.js';
 import {makeDesign,placeBuilding} from '../src/valley-house.js';
 import {newSave} from '../src/valley-core.js';
-import {createWalker,checkpoint} from '../src/valley-life.js';
+import {createWalker,checkpoint,trafficBlocksStep} from '../src/valley-life.js';
 import {applyLifeSession} from '../src/valley-storage.js';
 import {editedFurniture,renovationSummary,retainFurniture,buildStageSummary} from '../src/valley-next.js';
 import {spatialTraffic} from '../src/valley-sound.js';
@@ -16,3 +16,9 @@ test('furniture buy and removal require matching transaction and valid geometry'
 test('renovation furniture retention is explicit, compatible and independent',()=>{const {p,s}=fixture(),l=p.levels[0];const o=findFurniturePosition(l,'chair');l.objects.push(o);const old=makeDesign(p,'with-chair'),q=retainFurniture(old,s.building.design,'merged');assert.equal(q.count,1);assert.equal(renovationSummary(old,q.design).removed,0);assert.equal(s.building.design.source.levels[0].objects.length,0);assert.equal(buildStageSummary(q.design)[3].count,1)});
 test('spatial traffic attenuates and pans without requiring audio context',()=>{const a={x:0,z:0};const right=spatialTraffic(a,{x:5,z:0}),left=spatialTraffic(a,{x:-5,z:0});assert.equal(right.pan,1);assert.equal(left.pan,-1);assert.ok(right.gain>spatialTraffic(a,{x:5,z:0},undefined,true).gain);assert.equal(spatialTraffic(a,{x:40,z:0}).gain,0)});
 test('dog walk and training remain legitimate household care actions',()=>{const {s}=fixture(),p={...familyPosition(s.plotId),height:0},needs={day:0,minute:600},f=validateFamily(null),adopt=familyAction(f,{type:'dog',id:'dog',name:'Luna'},s,needs,p,{}),q=familyAction(adopt.family,{type:'walk',id:'dog',requestId:'walk'},s,needs,p,{});assert.equal(q.type,'familyPlay');assert.ok(q.family.members[0].joy>adopt.family.members[0].joy);assert.ok(q.family.members[0].hunger<adopt.family.members[0].hunger);assert.match(q.family.events.at(-1).text,/spazieren/);});
+
+import {validateVehicle,newVehicle,CAR_PAINTS} from '../src/valley-vehicle.js';
+test('renovation removes only explicitly demolished elements',()=>{const p=project(),l=p.levels[0];rectangle(l,{x:0,y:0},{x:6,y:4});l.walls[0].renovation='demolish';l.objects.push({...object('chair',{x:2,y:2}),renovation:'new'});const q=finishRenovation(p);assert.equal(q.walls,1);assert.equal(q.draft.levels[0].walls.length,3);assert.equal(q.draft.levels[0].objects[0].renovation,'existing');assert.equal(l.walls.length,4)});
+test('garden presets refuse placement outside parcel',()=>{const p=project();p.parcel={points:[{x:0,y:0},{x:20,y:0},{x:20,y:20},{x:0,y:20}]};const q=addGardenSet(p,'terrace',{x:10,y:10});assert.equal(q.count,4);assert.throws(()=>addGardenSet(p,'terrace',{x:0,y:0}));assert.equal(p.garden,undefined)});
+test('optional car paint survives validation; unknown colours rejected',()=>{const v=newVehicle('city');assert.equal(validateVehicle(v,'city','HC-01').paint,undefined);const paint=Object.keys(CAR_PAINTS)[0];assert.equal(validateVehicle({...v,paint},'city','HC-01').paint,paint);assert.throws(()=>validateVehicle({...v,paint:'unknown'},'city','HC-01'))});
+test('pedestrian can retreat from a vehicle but cannot enter its collision radius',()=>{const cars=[{x:0,z:0}];assert.equal(trafficBlocksStep({x:2,z:0},{x:1,z:0},cars),true);assert.equal(trafficBlocksStep({x:1,z:0},{x:1.1,z:0},cars),false);assert.equal(trafficBlocksStep({x:3,z:0},{x:2,z:0},cars),false)});
