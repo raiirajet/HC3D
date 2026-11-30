@@ -4,7 +4,7 @@ import {rotatedPoint} from './valley-house.js';
 import {plots} from './valley-core.js';
 import {profile,siteNear,worldGround,worldPassable,inRect} from './valley-world-life.js';
 import {applyTradeNeeds,tradeSite,ruleFor} from './valley-economy.js';
-import {isOpen} from './valley-town.js';
+import {isOpen,CARS,carAt} from './valley-town.js';
 import {validateDay,advanceClock} from './valley-climate.js';
 import {canUsePrivate,isOwner} from './valley-access.js';
 import {ownedModel,validateVehicle} from './valley-vehicle.js';
@@ -65,7 +65,8 @@ function supportsPosition(w,hit,point){
 }
 export function insideRoom(w,state=w.state){if(!w.b)return false;const q=worldToLocal(w.b,state.x,state.z);return (w.roomMap.get(state.level)||[]).some(r=>contains(r.points,q))}
 export function inWalkArea(rect,x,z){return x>=rect.x+RADIUS&&x<=rect.x+rect.w-RADIUS&&z>=rect.z-1.5+RADIUS&&z<=rect.z+rect.d-RADIUS}
-export function tryStep(w,dx,dz,actorId=w.save.id){if(!isOwner(w.save,actorId))return false;if(!Number.isFinite(dx)||!Number.isFinite(dz)||Math.hypot(dx,dz)<1e-8)return false;const a=w.state,x=a.x+dx,z=a.z+dz;if(!worldPassable(x,z,w.save.seed,w.save.plotId,w.trees))return false;const own=inRect(w.save.rect,x,z),wasOwn=inRect(w.save.rect,a.x,a.z);if(!w.b||(!own&&!wasOwn)){const y=worldGround(x,z,w.save.seed);if(Math.abs(y-a.height)>.35)return false;w.state={x,z,height:y,level:w.ground};return true}if(!own&&a.height>.46)return false;
+export function trafficBlocksStep(from,to,vehicles,radius=1.35){return vehicles.some(v=>{if(!v||![v.x,v.z].every(Number.isFinite))return false;const before=Math.hypot(from.x-v.x,from.z-v.z),after=Math.hypot(to.x-v.x,to.z-v.z);return after<radius&&after<before-1e-6})}
+export function tryStep(w,dx,dz,actorId=w.save.id){if(!isOwner(w.save,actorId))return false;if(!Number.isFinite(dx)||!Number.isFinite(dz)||Math.hypot(dx,dz)<1e-8)return false;const a=w.state,x=a.x+dx,z=a.z+dz;if(!worldPassable(x,z,w.save.seed,w.save.plotId,w.trees))return false;if(!w.inside&&Math.abs(a.height-worldGround(a.x,a.z,w.save.seed))<.5&&trafficBlocksStep(a,{x,z},[...CARS.map(c=>carAt(c,w.needs.minute)),w.car]))return false;const own=inRect(w.save.rect,x,z),wasOwn=inRect(w.save.rect,a.x,a.z);if(!w.b||(!own&&!wasOwn)){const y=worldGround(x,z,w.save.seed);if(Math.abs(y-a.height)>.35)return false;w.state={x,z,height:y,level:w.ground};return true}if(!own&&a.height>.46)return false;
 const from=worldToLocal(w.b,a.x,a.z),to=worldToLocal(w.b,x,z),hit=walkTarget(w.p,a.level,{...from,height:a.height},to,w.cache);
 if(!hit||!supportsPosition(w,hit,to))return false;
 w.state={x,z,height:hit.height,level:hit.level};return true}
