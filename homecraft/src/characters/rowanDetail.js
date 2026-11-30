@@ -6,7 +6,7 @@ export const ROWAN_EYES=Object.freeze({brown:'#65462f',blue:'#537c99',green:'#65
 export function applyRowanAppearance(model,{hairStyle='short',skin='#d9a076',hair='#332924',eyes='brown'}={}){
  const selected=resolveHairStyle(hairStyle),skinColor=new T.Color(skin),hairColor=new T.Color(hair);
  model.traverse(o=>{if(!o.isMesh||!o.material)return;const m=o.material,name=m.name||'',match=/^V13 hair (short|long|bun|wavy)( highlight)?$/.exec(name);
-  if(match){o.visible=match[1]===selected;o.userData.hairVisible=o.visible;m.color.copy(hairColor);if(match[2])m.color.lerp(new T.Color(0xb18a63),.16)}
+  if(match){o.visible=match[1]===selected;o.userData.hairVisible=o.visible;m.color.copy(hairColor);if(match[2])m.color.lerp(new T.Color(0xffffff),.035)}
   else if(['Rowan V11 continuous skin','Skin','V12 eyelid skin','V12 ear cartilage'].includes(name))m.color.copy(skinColor);
   else if(name==='V12 concha')m.color.copy(skinColor).lerp(new T.Color(0xb06b60),.22);
   else if(name==='V12 eyebrow')m.color.copy(hairColor).multiplyScalar(.8);
