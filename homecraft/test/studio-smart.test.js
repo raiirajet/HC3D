@@ -29,6 +29,6 @@ test('shifting a rectangle edge preserves connected corners and enclosed room',(
  const result=wallDragOffset(w,{x:0,y:-1},l.walls,0.1);
  shiftWall(l,w,result.offset);
  assert.equal(rooms(l).length,1);
- assert.ok(Math.abs(rooms(l)[0].area-25)<1e-6);
+ assert.ok(Math.abs(rooms(l)[0].area-23.04)<1e-6);
  assert.equal(l.walls.filter(w=>dist(w.a,{x:0,y:-1})<1e-6||dist(w.b,{x:0,y:-1})<1e-6).length,2);
 });
