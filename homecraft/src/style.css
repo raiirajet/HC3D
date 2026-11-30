@@ -370,3 +370,7 @@ html.hc-game-active,html.hc-game-active body{overflow:hidden;overscroll-behavior
 .paletteEmpty{padding:16px;color:var(--ui-muted)}
 @media(max-width:360px){.proStudioDock .quickStrip{padding-inline:2px;gap:1px}.proStudioDock .quickStrip button{font-size:9px}.editor .draftbar{flex-wrap:wrap}.editor .draftbar #draftHint{flex-basis:100%}}
 @media(min-width:900px){.toolPaletteModal .dialog{border-radius:16px 16px 0 0}.paletteGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Live architectural section control: view only, does not alter the model. */
+.sectionPanel{position:absolute;z-index:6;left:8px;right:auto;bottom:8px;width:min(400px,calc(100% - 16px));display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:9px;border-radius:12px;border:1px solid var(--ui-border);background:var(--ui-card);color:var(--ui-ink);box-shadow:0 4px 16px #0003}
+.sectionPanel strong{font-size:12px}.sectionPanel input[type=range]{flex:1;min-width:80px;width:100px;padding:0}.sectionPanel output{font-size:12px;font-variant-numeric:tabular-nums}.sectionPanel button,.sectionPanel select{min-height:44px;font-size:12px}.sectionPanel label{display:flex;align-items:center;gap:4px;font-size:12px}
