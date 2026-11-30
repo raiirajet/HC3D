@@ -1,0 +1,69 @@
+name: HomeCraft Firebase Hosting
+on:
+  workflow_run:
+    workflows: ["HomeCraft 3D Android and PWA"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: homecraft-firebase-live
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: ${{ github.ref == 'refs/heads/main' && vars.FIREBASE_PROJECT_ID != '' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository)) }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Select verified main build
+        id: verified
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRIGGER_RUN: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$TRIGGER_RUN" ]]; then
+            RUN="$TRIGGER_RUN"
+          else
+            RUN="$(gh run list --workflow homecraft-android.yml --branch main --event push --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')"
+          fi
+          test -n "$RUN"
+          gh run view "$RUN" --json conclusion,event,headBranch,headSha,workflowName > /tmp/homecraft-run.json
+          jq -e '.conclusion == "success" and .event == "push" and .headBranch == "main" and .workflowName == "HomeCraft 3D Android and PWA"' /tmp/homecraft-run.json
+          SHA="$(jq -r .headSha /tmp/homecraft-run.json)"
+          # Never publish an obsolete app build. Hosting-only commits are permitted.
+          git fetch --no-tags origin "$SHA" --depth=1
+          git diff --exit-code "$SHA" HEAD -- homecraft/
+          VERSION="$(node -p "require('./homecraft/package.json').version")"
+          ARTIFACT="HomeCraft-RC${VERSION#1.0.0-rc.}-PWA"
+          echo "run=$RUN" >> "$GITHUB_OUTPUT"
+          echo "artifact=$ARTIFACT" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ steps.verified.outputs.run }}
+          name: ${{ steps.verified.outputs.artifact }}
+          path: homecraft/dist
+      - name: Verify hosting bundle and credentials
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          test -s homecraft/dist/index.html
+          test -s homecraft/dist/sw.js
+          test -d homecraft/dist/assets
+          if [[ -z "$FIREBASE_SERVICE_ACCOUNT" ]]; then
+            echo "::error::Configure the FIREBASE_SERVICE_ACCOUNT repository secret before deploying."
+            exit 1
+          fi
+      - name: Deploy verified PWA to Firebase Hosting
+        uses: FirebaseExtended/action-hosting-deploy@v0
+        with:
+          firebaseServiceAccount: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          projectId: ${{ vars.FIREBASE_PROJECT_ID }}
+          channelId: live
+          entryPoint: .
