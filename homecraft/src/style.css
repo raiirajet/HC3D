@@ -301,3 +301,30 @@ html.hc-game-active,html.hc-game-active body{overflow:hidden;overscroll-behavior
 .smartStudioDock .smartMore{flex:1 0 105px;min-width:105px;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:3px 6px;margin:0;border:1px solid var(--ui-border);border-radius:12px;font-size:10px;font-weight:700;color:var(--ui-muted)}
 .smartStudioDock .smartMore select{width:100%;min-height:44px;margin:0;padding:4px;font-size:12px;border-radius:8px}
 @media(max-width:600px){.smartStudioDock .quickStrip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));overflow:visible;gap:4px;padding:4px}.smartStudioDock .quickStrip button{min-width:0;min-height:44px;padding:3px}.smartStudioDock .smartMore{min-width:0;gap:0;padding:0 3px}.smartStudioDock .smartMore>span{display:none}.smartStudioDock .smartMore select{min-height:42px;font-size:10px}}
+
+/* RC98: floating preview stays within workspace and never covers the app toolbar. */
+.scene.floatingScene{position:absolute;flex:none;z-index:5;border:1px solid #6b8a87;border-radius:12px;box-shadow:0 6px 24px #0004;background:#b9cdd5;overflow:hidden}
+.previewBar{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;align-items:center;gap:2px;background:var(--ui-card);border-bottom:1px solid var(--ui-border);padding:2px}
+.previewBar[hidden],.previewResize[hidden],#ghostToggle[hidden]{display:none!important}
+.previewBar button{min-width:36px;min-height:40px;padding:3px;border:0;border-radius:6px;color:var(--ui-ink);background:var(--ui-card)}
+#previewMove{flex:1;min-width:0;text-align:left;cursor:grab;touch-action:none;overflow:hidden;white-space:nowrap;font-size:11px}
+#previewMove:active{cursor:grabbing}
+.previewResize{position:absolute;right:0;bottom:0;z-index:2;min-width:44px;min-height:44px;cursor:nwse-resize;touch-action:none;border-radius:8px 0 0 0;background:var(--ui-card);color:var(--ui-ink)}
+#ghostToggle[aria-pressed=true],#floatPreview[aria-pressed=true]{background:#176b60;color:white}
+
+/* Avoid horizontal overflow after adding the floating-view and ghost controls. */
+.editor .bar{flex-wrap:wrap}
+.editor .modeSegments{max-width:100%;flex-wrap:wrap}
+.editor .levelSelector{flex-wrap:wrap;max-width:100%}
+@media(max-width:600px){.editor .modeSegments{width:100%;justify-content:space-between;gap:2px}.editor .modeSegments button{flex:1 1 auto;justify-content:center;padding:4px 5px!important;min-height:44px;font-size:10px!important;gap:3px}.editor .modeSegments button .uiIcon{width:15px;height:15px}.editor .levelSelector button{min-height:44px}}
+
+/* Studio Pro: compact, accessible architecture tool launcher. */
+.proGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.proGrid button{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;min-height:58px;padding:10px;text-align:left;overflow-wrap:anywhere;background:var(--ui-card);color:var(--ui-ink);border:1px solid var(--ui-border);border-radius:10px}
+.proGrid button small{font-size:10px;color:var(--ui-muted)}
+.proWallList{max-height:220px;overflow:auto;border:1px solid var(--ui-border);border-radius:10px;padding:6px}
+.proWallList label{display:flex;align-items:center;gap:8px;min-height:44px}
+.wallDimension{cursor:pointer;paint-order:stroke;stroke:#fff;stroke-width:3px}
+#studioPro{width:100%;min-height:44px;margin-bottom:8px}
+#proResult{overflow-wrap:anywhere;margin:10px 0}
+@media(max-width:360px){.proGrid{grid-template-columns:1fr}}

@@ -1,7 +1,7 @@
 name: HomeCraft 3D Android and PWA
 on:
   push:
-    branches: [homecraft-3d, main, homecraft-rc14-stabilization, homecraft-procedural-rc80, character-lab-v1, character-lab-v12, character-lab-v13, character-lab-v14, character-lab-v15, character-lab-v16, character-lab-v17, character-lab-v18, character-lab-v19, character-lab-v20, release-rc85, release-rc86, release-rc87, release-rc88, release-rc89, release-rc90, release-rc91, release-rc92, release-rc93, release-rc94, release-rc95, release-rc96, release-rc97]
+    branches: [homecraft-3d, main, homecraft-rc14-stabilization, homecraft-procedural-rc80, character-lab-v1, character-lab-v12, character-lab-v13, character-lab-v14, character-lab-v15, character-lab-v16, character-lab-v17, character-lab-v18, character-lab-v19, character-lab-v20, release-rc85, release-rc86, release-rc87, release-rc88, release-rc89, release-rc90, release-rc91, release-rc92, release-rc93, release-rc94, release-rc95, release-rc96, release-rc97, release-rc98, release-rc103, release-rc120]
     paths: ['homecraft/**', '.github/workflows/homecraft-android.yml']
   pull_request:
     branches: [main, homecraft-3d, homecraft-rc14-stabilization]
@@ -63,7 +63,7 @@ jobs:
           node scripts/v19-light-lab.mjs
       - uses: actions/upload-artifact@v4
         with:
-          name: HomeCraft-RC97-PWA
+          name: HomeCraft-RC120-PWA
           path: homecraft/dist
       - run: npx cap add android
       - run: npx cap sync android
@@ -86,11 +86,11 @@ jobs:
           grep -F "targetSdkVersion:'36'" /tmp/homecraft-package.txt
           python3 -c "import zipfile; z=zipfile.ZipFile('HomeCraft-3D-debug.apk'); n=z.namelist(); assert 'assets/public/index.html' in n; assert any(x.startswith('assets/public/assets/') and x.endswith('.js') for x in n); print('HomeCraft web engine packaged')"
           python3 scripts/verify-rowan-apk.py
-      - name: RC97 release evidence
-        run: node scripts/rc97-release-report.mjs
+      - name: RC120 release evidence
+        run: node scripts/rc120-release-report.mjs
       - uses: actions/upload-artifact@v4
         with:
-          name: HomeCraft-RC97-APK
+          name: HomeCraft-RC120-APK
           path: |
             homecraft/HomeCraft-3D-debug.apk
             homecraft/HomeCraft-3D-debug.apk.sha256
@@ -98,7 +98,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: HomeCraft-RC97-Development
+          name: HomeCraft-RC120-Development
           path: |
             homecraft/nature-v17-export
             homecraft/architecture-v18-export
@@ -140,6 +140,9 @@ jobs:
             homecraft/v20-browser-performance.json
             homecraft/character-lab/RC96.md
             homecraft/character-lab/device-acceptance-v20.md
-            homecraft/rc97-release-report.json
+            homecraft/rc120-release-report.json
             homecraft/character-lab/RC97.md
+            homecraft/character-lab/RC98.md
+            homecraft/character-lab/RC103.md
+            homecraft/character-lab/RC120.md
           if-no-files-found: warn
