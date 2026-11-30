@@ -1,10 +1,10 @@
 name: HomeCraft 3D Android and PWA
 on:
   push:
-    branches: [homecraft-3d, main, homecraft-rc14-stabilization, homecraft-procedural-rc80, character-lab-v1, character-lab-v12, character-lab-v13, character-lab-v14, character-lab-v15, character-lab-v16, character-lab-v17, character-lab-v18, character-lab-v19, character-lab-v20, release-rc85, release-rc86, release-rc87, release-rc88, release-rc89, release-rc90, release-rc91, release-rc92, release-rc93, release-rc94, release-rc95, release-rc96]
+    branches: [homecraft-3d, main, homecraft-rc14-stabilization, homecraft-procedural-rc80, character-lab-v1, character-lab-v12, character-lab-v13, character-lab-v14, character-lab-v15, character-lab-v16, character-lab-v17, character-lab-v18, character-lab-v19, character-lab-v20, release-rc85, release-rc86, release-rc87, release-rc88, release-rc89, release-rc90, release-rc91, release-rc92, release-rc93, release-rc94, release-rc95, release-rc96, release-rc97]
     paths: ['homecraft/**', '.github/workflows/homecraft-android.yml']
   pull_request:
-    branches: [homecraft-3d, homecraft-rc14-stabilization]
+    branches: [main, homecraft-3d, homecraft-rc14-stabilization]
     paths: ['homecraft/**', '.github/workflows/homecraft-android.yml']
   workflow_dispatch:
 concurrency:
@@ -47,18 +47,8 @@ jobs:
         run: npm test
       - name: V17 nature GLB export and validation
         run: npm run nature:export
-      - uses: actions/upload-artifact@v4
-        with:
-          name: HC3D-V17-Nature-GLBs
-          path: homecraft/nature-v17-export
-          if-no-files-found: error
       - name: V18 architecture GLB export and validation
         run: npm run architecture:export
-      - uses: actions/upload-artifact@v4
-        with:
-          name: HC3D-V18-Architecture-GLBs
-          path: homecraft/architecture-v18-export
-          if-no-files-found: error
       - name: HomeCraft production web bundle
         run: npm run build:prepared && npm run verify:procedural
       - name: Browser 2D and WebGL smoke test
@@ -73,78 +63,8 @@ jobs:
           node scripts/v19-light-lab.mjs
       - uses: actions/upload-artifact@v4
         with:
-          name: HomeCraft-smoke-screenshot
-          path: |
-            homecraft/homecraft-smoke.png
-            homecraft/homecraft-park-dialogue.png
-            homecraft/homecraft-character-live.png
-            homecraft/homecraft-rowan-v16-live.png
-            homecraft/rowan-v15-*.png
-            homecraft/v16-material-*.png
-            homecraft/v17-*.png
-            homecraft/v18-*.png
-            homecraft/v19-light-*.png
-            homecraft/rc87-*.png
-            homecraft/rc90-*.png
-            homecraft/rc91-*.png
-            homecraft/rc92-*.png
-            homecraft/rc93-*.png
-            homecraft/rc94-*.png
-            homecraft/rc95-*.png
-            homecraft/rc96-*.png
-      - uses: actions/upload-artifact@v4
-        with:
-          name: HomeCraft-PWA
+          name: HomeCraft-RC97-PWA
           path: homecraft/dist
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Rowan-V11-GLBs-and-report
-          path: |
-            homecraft/character-lab/rowan-v11-lod*.glb
-            homecraft/character-lab/model-v11-lod*.json
-            homecraft/character-lab/manifest-v11.json
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Rowan-V12-GLBs-and-report
-          path: |
-            homecraft/character-lab/rowan-v12-lod*.glb
-            homecraft/character-lab/model-v12-lod*.json
-            homecraft/character-lab/manifest-v12.json
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Rowan-V13-GLBs-and-report
-          path: |
-            homecraft/character-lab/rowan-v13-lod*.glb
-            homecraft/character-lab/model-v13-lod*.json
-            homecraft/character-lab/manifest-v13.json
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Rowan-V14-GLBs-and-report
-          path: |
-            homecraft/character-lab/rowan-v14-lod*.glb
-            homecraft/character-lab/model-v14-lod*.json
-            homecraft/character-lab/manifest-v14.json
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Rowan-V15-GLBs-and-report
-          path: |
-            homecraft/character-lab/rowan-v15-lod*.glb
-            homecraft/character-lab/model-v15-lod*.json
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with:
-          name: Rowan-V20-GLBs-and-report
-          path: |
-            homecraft/character-lab/rowan-v20-lod*.glb
-            homecraft/character-lab/model-v20-lod*.json
-            homecraft/character-lab/*.mjs
-            homecraft/character-lab/V20.md
-            homecraft/v20-browser-performance.json
-          if-no-files-found: error
       - run: npx cap add android
       - run: npx cap sync android
       - run: python3 scripts/icons.py android
@@ -166,20 +86,60 @@ jobs:
           grep -F "targetSdkVersion:'36'" /tmp/homecraft-package.txt
           python3 -c "import zipfile; z=zipfile.ZipFile('HomeCraft-3D-debug.apk'); n=z.namelist(); assert 'assets/public/index.html' in n; assert any(x.startswith('assets/public/assets/') and x.endswith('.js') for x in n); print('HomeCraft web engine packaged')"
           python3 scripts/verify-rowan-apk.py
-      - name: RC96 release evidence
-        run: node scripts/rc96-release-report.mjs
+      - name: RC97 release evidence
+        run: node scripts/rc97-release-report.mjs
       - uses: actions/upload-artifact@v4
         with:
-          name: RC96-release-evidence
-          path: |
-            homecraft/rc96-release-report.json
-            homecraft/character-lab/RC96.md
-            homecraft/character-lab/device-acceptance-v20.md
-          if-no-files-found: error
-      - uses: actions/upload-artifact@v4
-        with:
-          name: HomeCraft-3D-APK
+          name: HomeCraft-RC97-APK
           path: |
             homecraft/HomeCraft-3D-debug.apk
             homecraft/HomeCraft-3D-debug.apk.sha256
           if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: HomeCraft-RC97-Development
+          path: |
+            homecraft/nature-v17-export
+            homecraft/architecture-v18-export
+            homecraft/homecraft-smoke.png
+            homecraft/homecraft-park-dialogue.png
+            homecraft/homecraft-character-live.png
+            homecraft/homecraft-rowan-v16-live.png
+            homecraft/rowan-v15-*.png
+            homecraft/v16-material-*.png
+            homecraft/v17-*.png
+            homecraft/v18-*.png
+            homecraft/v19-light-*.png
+            homecraft/rc87-*.png
+            homecraft/rc90-*.png
+            homecraft/rc91-*.png
+            homecraft/rc92-*.png
+            homecraft/rc93-*.png
+            homecraft/rc94-*.png
+            homecraft/rc95-*.png
+            homecraft/rc96-*.png
+            homecraft/character-lab/rowan-v11-lod*.glb
+            homecraft/character-lab/model-v11-lod*.json
+            homecraft/character-lab/manifest-v11.json
+            homecraft/character-lab/rowan-v12-lod*.glb
+            homecraft/character-lab/model-v12-lod*.json
+            homecraft/character-lab/manifest-v12.json
+            homecraft/character-lab/rowan-v13-lod*.glb
+            homecraft/character-lab/model-v13-lod*.json
+            homecraft/character-lab/manifest-v13.json
+            homecraft/character-lab/rowan-v14-lod*.glb
+            homecraft/character-lab/model-v14-lod*.json
+            homecraft/character-lab/manifest-v14.json
+            homecraft/character-lab/rowan-v15-lod*.glb
+            homecraft/character-lab/model-v15-lod*.json
+            homecraft/character-lab/rowan-v20-lod*.glb
+            homecraft/character-lab/model-v20-lod*.json
+            homecraft/character-lab/*.mjs
+            homecraft/character-lab/V20.md
+            homecraft/v20-browser-performance.json
+            homecraft/character-lab/RC96.md
+            homecraft/character-lab/device-acceptance-v20.md
+            homecraft/rc97-release-report.json
+            homecraft/character-lab/RC97.md
+          if-no-files-found: warn
