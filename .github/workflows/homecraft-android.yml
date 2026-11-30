@@ -4,7 +4,7 @@ on:
     branches: [homecraft-3d, main, homecraft-rc14-stabilization, homecraft-procedural-rc80]
     paths: ['homecraft/**', '.github/workflows/homecraft-android.yml']
   pull_request:
-    branches: [homecraft-3d, homecraft-rc14-stabilization]
+    branches: [main, homecraft-3d, homecraft-rc14-stabilization]
     paths: ['homecraft/**', '.github/workflows/homecraft-android.yml']
   workflow_dispatch:
 concurrency:
