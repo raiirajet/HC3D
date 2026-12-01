@@ -10,6 +10,26 @@ await page.locator('#valleyEntry').click();
 await page.locator('#vScene canvas').waitFor();
 await page.locator('#vName').fill('Valley D3 smoke');
 await page.locator('#vCreate').click();
+// Capture the real passive save so the input checks do not depend on the timer phase.
+await page.evaluate(()=>{
+ const setIntervalNormally=window.setInterval;
+ window.setInterval=function(callback,delay,...args){
+  if(delay===15000){
+   window.runPassiveCheckpointForSmoke=callback;
+   window.setInterval=setIntervalNormally;
+  }
+  return setIntervalNormally.call(window,callback,delay,...args);
+ };
+});
+async function runPassiveCheckpoint(){
+ const revision=await page.evaluate(async()=>{
+  const endLife=document.querySelector('#vEndLife');
+  const deadline=performance.now()+60000;
+  while(endLife.disabled&&performance.now()<deadline)await new Promise(resolve=>setTimeout(resolve,25));
+  return (await window.runPassiveCheckpointForSmoke())?.life?.revision;
+ });
+ assert.ok(Number.isInteger(revision),'The passive checkpoint saved a life revision');
+}
 await page.locator('#vStartLife').click();
 await page.waitForFunction(()=>{const c=document.querySelector('#vScene canvas');return c?.dataset.characterRig==='glb-skinned'&&c.dataset.characterOrigin?.startsWith('rowan-v20-lod')&&c.dataset.continuousWardrobe==='true'},{},{timeout:60000});await page.setViewportSize({width:897,height:411});await page.screenshot({path:'homecraft-character-live.png'});await page.setViewportSize({width:411,height:897});
 
@@ -50,6 +70,8 @@ const mapBox=await page.locator('#vMiniWrap').boundingBox();
 assert.ok(needsBox.x+needsBox.width<=mapBox.x);
 await page.keyboard.down('ShiftLeft');
 assert.equal(await runButton.getAttribute('aria-pressed'),'true');
+await runPassiveCheckpoint();
+assert.equal(await runButton.getAttribute('aria-pressed'),'true');
 await page.keyboard.down('ShiftLeft');
 await page.keyboard.down('ShiftRight');
 await page.keyboard.up('ShiftLeft');
@@ -62,6 +84,8 @@ assert.equal(await runButton.getAttribute('aria-pressed'),'false');
 await page.keyboard.up('Shift');
 await page.locator('#vWalkCamera').click();assert.match(await page.locator('#vWalkCamera').textContent(),/Ich/);await page.locator('#vWalkCamera').click();assert.match(await page.locator('#vWalkCamera').textContent(),/Oben/);await page.locator('#vWalkCamera').click();await runButton.tap();
 await page.locator('#vRun[aria-pressed="true"]').waitFor({timeout:6000});
+await runPassiveCheckpoint();
+assert.equal(await runButton.getAttribute('aria-pressed'),'true');
 await page.keyboard.press('Shift');
 assert.equal(await runButton.getAttribute('aria-pressed'),'true');
 await runButton.tap();
