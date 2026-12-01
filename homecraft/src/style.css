@@ -387,3 +387,58 @@ html.hc-game-active,html.hc-game-active body{overflow:hidden;overscroll-behavior
 .hcValleyBrand>span{display:flex;flex-direction:column;align-items:center;min-width:0}
 @media(max-width:360px){.hcBrandHero{gap:8px}.hcBrandHero #hcBrandLogo{width:104px}.hcEditorEmblem{display:none}.hcBrandTitle .hcBrandEmblem{width:26px;height:26px}}
 @media(max-height:500px) and (min-width:620px){.hcBrandHero #hcBrandLogo{width:122px}.hcBrandHero{margin-bottom:6px}}
+
+/* RC152: compact CAD chrome. Preserve true safe areas, but paint them with the app frame. */
+body:has(.editor){background:#102b2b}
+.editor{position:relative;background:var(--ui-card);font-family:Arial,Helvetica,sans-serif}
+.editor button,.editor input,.editor select,.editor svg text{font-family:Arial,Helvetica,sans-serif}
+.editor>header{height:52px;min-height:52px;flex-wrap:nowrap;padding:3px 6px;gap:3px;background:linear-gradient(110deg,#123838,#102b2b)}
+.editor>header button{width:44px;height:44px;min-height:44px;min-width:44px;padding:0;display:grid;place-items:center;border-radius:10px;box-shadow:none}
+.editor>header .uiIcon{width:21px;height:21px}
+.editor .hcEditorEmblem{display:block;width:28px;height:28px;margin-inline:2px}
+.editorIdentity{display:flex;align-items:center;gap:8px;flex:1;min-width:0;overflow:hidden;color:#fff}
+.editorIdentity .editorBrandName{font-weight:750;font-size:14px;white-space:nowrap;flex-shrink:0}
+.editor .editorIdentity h1{font-size:13px;font-weight:500;color:#d5e6e3;border-left:1px solid #ffffff40;padding-left:8px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.editor>.bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(82px,auto) 44px;gap:3px;padding:3px 6px;min-height:52px;align-items:center;overflow:visible;background:var(--ui-card)}
+.editor .levelSelector{display:contents}
+.editor .modeSegments{width:100%;min-width:0;display:flex;flex-wrap:nowrap;gap:1px;padding:1px;border-radius:10px;justify-content:stretch}
+.editor .modeSegments button{flex:1 1 0;min-width:44px;min-height:44px;height:44px;padding:0 3px!important;justify-content:center;gap:4px;border-radius:8px!important;font-size:11px!important;white-space:nowrap}
+.editor .modeSegments button .uiIcon{width:17px;height:17px;flex:none}
+.editor .modeSegments button.active{background:#176b60!important;color:#fff!important;border-color:#176b60!important;box-shadow:none}
+.editor #levels{width:100%;min-width:0;max-width:155px;height:44px;min-height:44px;padding:0 5px;font-size:12px;text-overflow:ellipsis}
+.editor #addLevel{height:44px;min-height:44px;width:44px;padding:0;font-size:19px;font-weight:650}
+.editor #addLevel span{display:none}
+.editor .floorExtras{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;gap:3px;overflow-x:auto}
+.editor .floorExtras[hidden],.editor .floorExtras button[hidden]{display:none!important}
+.editor .floorExtras button{min-height:44px;padding:3px 8px;font-size:11px;white-space:nowrap}
+.editor .floorExtras button[aria-pressed=true]{color:#fff;background:#176b60;border-color:#176b60}
+.editor .focusControls{top:3px;right:5px;gap:1px;padding:1px;box-shadow:0 2px 9px #0002;border-radius:10px}
+.editor .focusControls button{width:44px;height:44px;min-height:44px;min-width:44px;font-size:17px;box-shadow:none}
+.editor .scene.floatingScene{border-radius:12px;box-shadow:0 5px 16px #0003}
+.editor .previewBar{padding:0;gap:0;height:44px;border-bottom:1px solid var(--ui-border)}
+.editor .previewBar button{min-width:44px;height:44px;min-height:44px;padding:0 4px;font-size:15px;border-radius:0}
+.editor #previewMove{min-width:44px;font-size:11px;padding:0 5px}
+.editor .floatingScene canvas{position:absolute;left:0;top:44px}
+.editor .previewResize{width:44px;height:44px;padding:0}
+.editor .draftbar{padding:2px 5px;gap:3px;flex-wrap:nowrap;min-height:48px}
+.editor .draftbar #draftHint{flex:1 1 0;min-width:0;max-width:100%;overflow:hidden}
+.editor #draftHint strong,.editor #draftHint small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.editor #draftHint strong{font-size:12px}.editor #draftHint small{font-size:10px}
+.editor .draftbar button{min-width:44px;height:44px;min-height:44px;padding:0 5px;font-size:11px}
+.editor .draftbar button[hidden]{display:none!important}
+.editor .proStudioDock .quickStrip{grid-template-columns:repeat(7,minmax(44px,1fr));gap:1px;padding:2px 5px}
+.editor .proStudioDock .quickStrip button{height:48px;min-height:48px;min-width:44px;font-size:10px;gap:2px;padding:2px 0;box-shadow:none}
+.editor .proStudioDock .quickStrip button .uiIcon{height:20px;width:20px}
+.editor .editorStatus{display:flex;align-items:center;min-height:26px;flex-shrink:0;gap:6px;background:#102b2b;color:#e9f3ef;padding:0 7px}
+.editor .editorStatus .status{flex:1;min-width:0;min-height:26px;padding:5px 0;background:transparent;color:#e9f3ef;font-size:11px;line-height:16px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer}
+.editor .editorStatus .status.expanded{white-space:normal;overflow-wrap:anywhere}
+.editor .editorStatus .saveIndicator{flex-shrink:0;max-width:44%;border-left:1px solid #ffffff38;padding-left:7px;color:#d2e8d9;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.editor .editorStatus .saveIndicator[data-state=ok]::before{content:'✓ ';color:#a7db9c}
+.editor .editorStatus .saveIndicator[data-state=error]{color:#ffd0c7}
+.editor.focusMode>.editorStatus{display:none!important}
+.editor .wallDimension{font-weight:500;stroke:#f9faf8;stroke-width:2.6px}
+.editor [data-overall-dimension] text{font-weight:600}
+@media(min-width:660px){.editor>.bar{grid-template-columns:minmax(0,1fr) minmax(110px,155px) 86px;gap:5px}.editor #addLevel{width:86px;font-size:12px}.editor #addLevel span{display:inline}.editor .modeSegments button{font-size:12px!important}.editor .floorExtras{grid-column:1/-1}}
+@media(max-width:659px){.editorIdentity{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px}.editorIdentity .editorBrandName{font-size:10px;max-width:100%;overflow:hidden;text-overflow:ellipsis}.editor .editorIdentity h1{border:0;padding:0;flex:none;font-size:12px;max-width:100%}.editor .modeSegments button span{display:none}.editor .modeSegments button .uiIcon{width:20px;height:20px}}
+@media(max-width:354px){.editor>.bar{grid-template-columns:minmax(0,1fr) 44px}.editor .modeSegments{grid-column:1/-1}.editor .modeSegments button span{display:inline;font-size:10px}.editor #levels{max-width:none}.editor .draftbar{flex-wrap:wrap}.editor .draftbar #draftHint{flex-basis:100%}.editor .hcEditorEmblem{display:none}}
+@media(max-height:440px) and (min-width:660px){.editor .proStudioDock .quickStrip button{flex-direction:row;justify-content:center;height:44px;min-height:44px}.editor .editorStatus{min-height:24px}.editor .editorStatus .status{min-height:24px;padding:4px 0}}
