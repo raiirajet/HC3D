@@ -1,10 +1,10 @@
 {
   "name": "homecraft-3d",
-  "version": "1.0.0-rc.150",
+  "version": "1.0.0-rc.151",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "npm run character:build && node scripts/build-humanoid-cache.mjs && vite --host 0.0.0.0",
+    "dev": "python3 scripts/icons.py public && npm run character:build && node scripts/build-humanoid-cache.mjs && vite --host 0.0.0.0",
     "build": "npm run character:build && npm run build:prepared",
     "test": "npm run character:build && node --test",
     "preview": "vite preview --host 0.0.0.0",
