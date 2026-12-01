@@ -1,0 +1,42 @@
+:root {
+  --hc-font-ui: Arial, Helvetica, sans-serif;
+  --hc-control-size: 44px;
+  --hc-control-radius: 10px;
+  --hc-focus-ring: #257868;
+  --hc-selected-bg: #176b60;
+  --hc-selected-ink: #fff;
+}
+
+body.dark {
+  --hc-focus-ring: #80cabe;
+}
+
+:is(.editor, .valley) .hcControl {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--hc-control-size);
+  border-radius: var(--hc-control-radius);
+}
+
+.hcControl > .uiIcon {
+  width: 18px;
+  height: 18px;
+}
+
+:is(.editor, .valley) .hcControl:focus-visible {
+  outline: 3px solid var(--hc-focus-ring);
+  outline-offset: 2px;
+}
+
+:is(.editor, .valley) .hcControl[aria-pressed="true"]:not(:disabled) {
+  background: var(--hc-selected-bg);
+  border-color: var(--hc-selected-bg);
+  color: var(--hc-selected-ink);
+}
+
+:is(.editor, .valley) .hcControl:disabled {
+  cursor: default;
+  opacity: .45;
+}
