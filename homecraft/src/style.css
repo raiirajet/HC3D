@@ -399,7 +399,7 @@ body:has(.editor){background:#102b2b}
 .editorIdentity{display:flex;align-items:center;gap:8px;flex:1;min-width:0;overflow:hidden;color:#fff}
 .editorIdentity .editorBrandName{font-weight:750;font-size:14px;white-space:nowrap;flex-shrink:0}
 .editor .editorIdentity h1{font-size:13px;font-weight:500;color:#d5e6e3;border-left:1px solid #ffffff40;padding-left:8px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.editor>.bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(82px,auto) 44px;gap:3px;padding:3px 6px;min-height:52px;align-items:center;overflow:visible;background:var(--ui-card)}
+.editor>.bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(82px,auto) 44px;gap:3px;padding:2px 6px;min-height:52px;align-items:center;overflow:visible;background:var(--ui-card)}
 .editor .levelSelector{display:contents}
 .editor .modeSegments{width:100%;min-width:0;display:flex;flex-wrap:nowrap;gap:1px;padding:1px;border-radius:10px;justify-content:stretch}
 .editor .modeSegments button{flex:1 1 0;min-width:44px;min-height:44px;height:44px;padding:0 3px!important;justify-content:center;gap:4px;border-radius:8px!important;font-size:11px!important;white-space:nowrap}
@@ -442,3 +442,18 @@ body:has(.editor){background:#102b2b}
 @media(max-width:659px){.editor>.bar{grid-template-columns:minmax(0,1fr) 88px 44px}.editorIdentity{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px}.editorIdentity .editorBrandName{font-size:10px;max-width:100%;overflow:hidden;text-overflow:ellipsis}.editor .editorIdentity h1{border:0;padding:0;flex:none;font-size:12px;max-width:100%}.editor .modeSegments button span{display:none}.editor .modeSegments button .uiIcon{width:20px;height:20px}}
 @media(max-width:383px){.editor>.bar{grid-template-columns:minmax(0,1fr) 44px}.editor .modeSegments{grid-column:1/-1}.editor .modeSegments button span{display:inline;font-size:10px}.editor #levels{max-width:none}.editor .draftbar{flex-wrap:wrap}.editor .draftbar #draftHint{flex-basis:100%}.editor .hcEditorEmblem{display:none}}
 @media(max-height:440px) and (min-width:660px){.editor .proStudioDock .quickStrip button{flex-direction:row;justify-content:center;height:44px;min-height:44px}.editor .editorStatus{min-height:24px}.editor .editorStatus .status{min-height:24px;padding:4px 0}}
+
+/* RC152.1 transparent system status bar: continuous dark chrome behind the real Android icons. */
+:root.native-app{background:#102b2b}
+:root.native-app body:not(:has(.editor)){background:linear-gradient(to bottom,#102b2b 0 var(--safe-top),var(--ui-bg) var(--safe-top) 100%)}
+:root.native-app body:has(.editor){background:#102b2b}
+:root.native-app.hc-game-active body{background:#0d1d1c}
+.editor>header{background:#102b2b;border-bottom:1px solid #ffffff16}
+.editor>header button{background:#ffffff09;border:1px solid #ffffff1c;color:#f4f8f7}
+.editor>header button:active{background:#ffffff20}
+.editor>header button:focus-visible{outline:2px solid #80cabe;outline-offset:-3px}
+.editor>.bar{padding-block:2px;row-gap:3px}
+.editor .modeSegments{height:48px;min-height:48px;flex-shrink:1}
+.editor .modeSegments button{flex-shrink:1}
+.editor .levelSelector{margin:0}
+@media(max-width:383px){.editor>.bar{grid-template-rows:48px 44px;grid-auto-rows:auto}}
