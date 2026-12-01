@@ -374,3 +374,16 @@ html.hc-game-active,html.hc-game-active body{overflow:hidden;overscroll-behavior
 /* Live architectural section control: view only, does not alter the model. */
 .sectionPanel{position:absolute;z-index:6;left:8px;right:auto;bottom:8px;width:min(400px,calc(100% - 16px));display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:9px;border-radius:12px;border:1px solid var(--ui-border);background:var(--ui-card);color:var(--ui-ink);box-shadow:0 4px 16px #0003}
 .sectionPanel strong{font-size:12px}.sectionPanel input[type=range]{flex:1;min-width:80px;width:100px;padding:0}.sectionPanel output{font-size:12px;font-variant-numeric:tabular-nums}.sectionPanel button,.sectionPanel select{min-height:44px;font-size:12px}.sectionPanel label{display:flex;align-items:center;gap:4px;font-size:12px}
+
+/* RC151: approved 3D artwork, no opaque background in the app. */
+.hcBrandTitle{display:flex;align-items:center;gap:7px;min-width:0}
+.hcBrandEmblem{display:block;object-fit:contain;flex-shrink:0}
+.hcBrandHero{display:flex;align-items:center;gap:16px;margin-bottom:12px}
+.hcBrandHero #hcBrandLogo{display:block;width:clamp(110px,30vw,205px);height:auto;flex-shrink:0;object-fit:contain;filter:drop-shadow(0 4px 8px #0002)}
+.hcBrandCopy{min-width:0;flex:1}
+.hcBrandCopy p{margin-bottom:0}
+.hcEditorEmblem{width:28px;height:28px}
+.hcValleyBrand{display:flex!important;align-items:center;justify-content:center;gap:8px}
+.hcValleyBrand>span{display:flex;flex-direction:column;align-items:center;min-width:0}
+@media(max-width:360px){.hcBrandHero{gap:8px}.hcBrandHero #hcBrandLogo{width:104px}.hcEditorEmblem{display:none}.hcBrandTitle .hcBrandEmblem{width:26px;height:26px}}
+@media(max-height:500px) and (min-width:620px){.hcBrandHero #hcBrandLogo{width:122px}.hcBrandHero{margin-bottom:6px}}
