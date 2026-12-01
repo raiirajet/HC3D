@@ -21,6 +21,9 @@ public class GameDisplayPlugin extends Plugin {
     Insets safe = insets == null ? Insets.NONE : Insets.max(
       insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.displayCutout()),
       insets.getInsets(WindowInsetsCompat.Type.captionBar() | WindowInsetsCompat.Type.mandatorySystemGestures()));
+    if (insets != null && !((MainActivity)getActivity()).isGameMode()) {
+      safe = Insets.max(safe, insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.statusBars()));
+    }
     float d = getContext().getResources().getDisplayMetrics().density;
     JSObject r = new JSObject();
     r.put("top", Math.ceil(safe.top / d)); r.put("right", Math.ceil(safe.right / d));
@@ -49,7 +52,7 @@ public class GameDisplayPlugin extends Plugin {
       else activity.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
       int orientation = active && landscape ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
       if (activity.getRequestedOrientation() != orientation) activity.setRequestedOrientation(orientation);
-      activity.enterImmersiveMode();
+      activity.setGameMode(active);
       call.resolve(read());
     });
   }
