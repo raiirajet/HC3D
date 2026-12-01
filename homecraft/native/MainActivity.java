@@ -10,6 +10,7 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
   void enterImmersiveMode() {
     Window window = getWindow();
+    window.setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(android.graphics.Color.rgb(16,43,43)));
     WindowCompat.setDecorFitsSystemWindows(window, false);
     if (Build.VERSION.SDK_INT >= 28) {
       WindowManager.LayoutParams p = window.getAttributes();
