@@ -6,7 +6,7 @@ import {lightPalette} from './environment/lightQuality.js';
 
 import {surfaceMaps as proceduralMaps} from './environment/textures.js';
 import {photoMaps} from './photo-textures.js';
-export function surfaceMaps(kind,size){const id={grass:'photo-grass',asphalt:'photo-asphalt',roof:'photo-roof',plaster:'photo-plaster',paving:'photo-paving'}[kind];return id?photoMaps({id},'standard'):proceduralMaps(kind,size)}
+export function surfaceMaps(kind,size){const id={grass:'photo-grass',asphalt:'photo-asphalt',roof:'photo-roof',plaster:'photo-plaster',paving:'photo-paving'}[kind];return (id?photoMaps({id},'standard'):null)??proceduralMaps(kind,size)}
 export function setSurface(mat,maps,repeatX,repeatY,detail=true){for(const t of Object.values(maps))t.repeat.set(repeatX,repeatY);mat.map=maps.map;mat.normalMap=detail?maps.normalMap:null;mat.roughnessMap=detail?maps.roughnessMap:null;mat.normalScale.set(.65,.65);mat.needsUpdate=true}
 export function lightState(minute,climate={}){const s=renderState(minute,climate),p=lightPalette(s);return {...s,night:1-s.day,sunColor:p.sunColor,sky:p.horizon,top:p.top}}
 // World-space sky gradient, sun disc and stars; no network assets.

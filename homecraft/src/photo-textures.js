@@ -16,7 +16,8 @@ function cloneMap(asset,channel,quality,repeat,rotation,repeatY=repeat){
  return tex;
 }
 export function photoMaps(m,quality='standard',repeat=1,rotation=0,repeatY=repeat){
- const spec=photoForSurface(m);if(!spec)return null;
+ // Geometry-only Node consumers have no image decoder; use the established procedural renderer.
+ const spec=photoForSurface(m);if(!spec||typeof globalThis.Image!=='function'||typeof globalThis.document?.createElement!=='function')return null;
  const map=cloneMap(spec.asset,'color',quality,repeat,rotation,repeatY);
  return quality==='low'?{map}:{map,normalMap:cloneMap(spec.asset,'normal',quality,repeat,rotation,repeatY),roughnessMap:cloneMap(spec.asset,'rough',quality,repeat,rotation,repeatY)};
 }
