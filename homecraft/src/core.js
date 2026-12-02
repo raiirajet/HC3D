@@ -93,10 +93,10 @@ export function homecraftSignature(name='HomeCraft Haus'){
  for(const [x,y] of [[1.7,1.7],[6.1,1.7],[4.5,9.2],[8.8,9.2]]){put(u,'bed',x,y);put(u,'wardrobe',x-1,y+1.15,{rotation:90})}
  put(u,'sanWC',.65,6.2);put(u,'sanVanity',1.9,6.2);put(u,'sanWalkin',1.3,4.8);
  put(u,'balconyDeck',12.375,6.2,{width:3,depth:9.3,height:1.25,elevation:-.2,part:{rail:'metal',railHeight:1.05,edges:'three',finish:'tile-2'}});
- put(g,'coveredTerrace',5.5,12.25,{width:10.8,depth:2.7,height:2.6,color:'#eeeae4',part:{rail:'none',posts:'four',roofColor:'#25394e',finish:'tile-2'}});
+ for(const x of [.45,10.55])put(g,'column',x,13.35,{width:.26,depth:.26,height:2.75,color:'#eeeae4'});
  p.roof='hip';p.roofPitch=24;p.roofColor='#26394f';
- const roof=(l,x,y,width,depth,type,overhang,pitch)=>({id:uid(),name:type==='hip'?'Walmdach':'Garagendach',levelId:l.id,x,y,width,depth,type,rotation:0,pitch,overhang,thickness:.2,knee:0,rise:0,material:'tile',color:'#26394f',rafters:false,spacing:.65});
- p.roofBodies=[roof(u,5.5,5.5,11,11,'hip',.25,24),roof(g,12.375,6.2,3,9.3,'flat',0,1)];
+ const roof=(l,x,y,width,depth,type,overhang,pitch)=>({id:uid(),name:type==='hip'?'Walmdach':type==='shed'?'Terrassendach':'Garagendach',levelId:l.id,x,y,width,depth,type,rotation:0,pitch,overhang,thickness:.2,knee:0,rise:0,material:'tile',color:'#26394f',rafters:false,spacing:.65});
+ p.roofBodies=[roof(u,5.5,5.5,11,11,'hip',.25,24),roof(g,12.375,6.2,3,9.3,'flat',0,1),{...roof(g,5.5,12.25,2.75,10.8,'shed',.12,12),rotation:-90}];
  setParcel(p,{x:-4,y:-4,width:24,depth:22,rotation:0});p.land=true;
  const patch=(kind,x,y,X,Y)=>addLandscape(p,kind,[P(x,y),P(X,y),P(X,Y),P(x,Y)]);
  patch('tile',-.75,11,14,15.5);patch('tile',10.875,-4,14,1.55);patch('tile',-.85,-.8,0,11);patch('grass',-3.8,-3.8,-.9,15.5);
