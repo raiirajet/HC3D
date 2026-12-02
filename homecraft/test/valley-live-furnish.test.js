@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {newSave} from '../src/valley-core.js';
-import {project,rectangle,addOpening,object} from '../src/core.js';
+import {project,rectangle,addOpening,object,rooms} from '../src/core.js';
 import {makeDesign,placeBuilding} from '../src/valley-house.js';
 import {createWalker,checkpoint} from '../src/valley-life.js';
 import {applyLifeSession} from '../src/valley-storage.js';
@@ -66,3 +66,5 @@ test('live buy mode purchases furniture and adds object directly to house buildi
   assert.equal(soldSave.balance, rotatedSave.balance + 196);
   assert.equal(soldSave.building.design.source.levels[0].objects.some(o=>o.id===tvObj.id), false);
 });
+
+test('live room materials reuse planner IDs and persist independently without charging or changing walls',()=>{const s=baseHomeSave(),l=s.building.design.source.levels[0],r=rooms(l)[0],w=createWalker(s),change={action:'finish',levelId:l.id,roomId:r.id,floor:'photo-herringbone',ceiling:'photo-plaster',tileSize:3.4,rotation:45},session={...checkpoint(w),furnitureChange:change};const n=applyLifeSession(s,session),nl=n.building.design.source.levels[0],nr=rooms(nl)[0];assert.equal(n.balance,s.balance);assert.equal(n.building.revision,s.building.revision+1);assert.equal(nr.floor,'photo-herringbone');assert.equal(nr.ceiling,'photo-plaster');assert.equal(nr.tileSize,3.4);assert.equal(nr.rotation,45);assert.deepEqual(nl.walls,l.walls);assert.notEqual(rooms(l)[0].floor,nr.floor);assert.throws(()=>applyLifeSession(s,{...session,furnitureChange:{...change,floor:'unknown'}}));assert.throws(()=>applyLifeSession(s,{...session,furnitureChange:{...change,roomId:'unknown'}}));assert.throws(()=>applyLifeSession(s,{...session,furnitureChange:{...change,tileSize:0}}));});

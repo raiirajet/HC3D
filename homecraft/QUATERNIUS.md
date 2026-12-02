@@ -1,0 +1,5 @@
+# Quaternius Standard integration
+Production builds fetch pinned CC0 source blobs matching the uploaded originals, verify Git object hashes, then embed both original bodies, original hairstyles, original texture images and 22 in-place clips in GLBs. No user import necessary. Local import remains only a compatibility fallback. The two models are optional alongside Rowan. Original PNG resolutions are retained; the models are generated in CI and are not the same binary files as the earlier 1K package. License: CC0 1.0, Quaternius. Source mirror revision 5821923af517ac5fdc82505faa92a0d575fc1b1a. The upstream executable code is not run.
+
+## Shared finishes
+The existing player-house mesh uses the planner build function. The live furnishing panel now edits the saved room finish IDs, tile period and direction directly; the transaction preserves walls, furniture, balance and revision validation. Separate room ceiling and slab edge materials remain in the shared renderer. Default village surfaces also use the previous photographic exterior maps.
