@@ -105,3 +105,39 @@ body .catalogItem .fav{min-height:48px;min-width:48px}
 body .contextActions button{min-height:48px}
 body .hcMainNav button:focus-visible{outline-offset:-3px}
 body .hcHomeMain #hcSavedProjects{scroll-margin-top:12px}
+
+/* RC153 second pass: adaptive inspector actions, previews and game control preferences. */
+.hcMainNav button:first-child{color:var(--hc-muted)}.hcMainNav button[aria-current=page]{color:var(--hc-link);font-weight:650}
+.hcRenderedThumb{object-fit:cover}
+.hcSheetControls{display:flex;gap:4px;margin:0 0 12px;position:sticky;top:0;background:var(--hc-surface);z-index:2}
+.hcSheetControls button{flex:1;padding:4px;font-size:12px}
+.hcSheetControls button[aria-pressed=true]{border-color:var(--hc-link);color:var(--hc-link);background:var(--hc-raised)}
+.hcRoomPreviewFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.hcRoomPreviewFields input{max-width:100%;width:100%}
+.hcFinishPreview{grid-column:1/-1;position:relative;overflow:hidden;height:128px;border-radius:12px;border:1px solid var(--hc-border);background:var(--hc-raised);display:grid;place-items:center}
+.hcFinishSample{width:100%;height:auto;min-height:100%;object-fit:cover;transform:rotate(var(--finish-angle,0deg)) scale(var(--finish-zoom,1));}
+html body .valley .vDashGrid button b{display:grid;place-items:center;background:var(--hc-raised);color:var(--hc-link);border-radius:10px;width:36px;height:36px}
+html body .valley .vDashGrid button b svg{width:22px;height:22px}
+html body .valley #vDashboard{display:flex;align-items:center;gap:5px;white-space:nowrap}
+html body .valley #vDashboard .uiIcon{width:18px;height:18px}
+html body .valley #vJoystick{width:var(--hc-joy-size,108px);height:var(--hc-joy-size,108px);opacity:var(--hc-joy-opacity,.75);flex:none}
+html body .valley #vStick{width:36%;height:36%}
+html body .valley.hc-hide-needs #vLifeHud #vNeeds{display:none}
+html body .valley:not(.hc-show-diagnostics) #vModelState{display:none}
+html body .valley #vMiniWrap{pointer-events:auto}
+html body .valley .hcMapZoom{position:absolute;right:2px;top:2px;width:48px;min-width:48px;min-height:48px;padding:0;display:grid;place-items:center;background:#121821e8;color:#F5F7FA;border:1px solid #8793A3}
+html body .valley.hc-map-expanded #vMiniWrap{width:min(280px,70vw,45dvh);z-index:4}
+.hcHudSettings{padding:12px;border:1px solid var(--hc-border);border-radius:16px;background:var(--hc-surface);color:var(--hc-text);margin:12px 0}
+.hcHudSettings summary{min-height:48px;cursor:pointer;padding:12px 0;font-weight:650}
+html body .valley .hcHudSettings .hcHudCheck{display:flex;align-items:center;gap:8px;min-height:48px}
+html body .valley .hcHudSettings .hcHudCheck input{width:24px;min-height:24px;height:24px;flex:none;margin:0}
+html body .valley .hcHudSettings input[type=range]{accent-color:var(--hc-accent)}
+@media(max-width:760px){
+ body .contextModal .dialog[data-sheet=compact]{max-height:min(42dvh,360px)}
+ body .contextModal .dialog[data-sheet=half]{max-height:58dvh}
+ body .contextModal .dialog[data-sheet=full]{max-height:90dvh}
+ html body .valley .vLifeTop{gap:4px}
+ html body .valley #vDashboard span{font-size:11px}
+}
+@media(min-width:1000px){body .contextModal{justify-items:end;align-items:stretch;padding:8px}body .contextModal .dialog{width:min(380px,40vw);max-height:100%;border-radius:20px}.hcSheetControls{display:none}}
+@media(prefers-reduced-motion:no-preference){body .contextModal .dialog{animation:hc-sheet-enter 180ms ease-out}@keyframes hc-sheet-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}}
