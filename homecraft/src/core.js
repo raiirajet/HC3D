@@ -106,7 +106,54 @@ export function homecraftSignature(name='HomeCraft Haus'){
  return validate(p);
 }
 
-export function template(type,name){if(type==='homecraft-signature')return homecraftSignature(name);if(type==='v18-reference')return referenceHouseV18(name);if(type.startsWith('preset-'))return presetProject(type,name);if(type.startsWith('room-'))return roomTemplate(type,name);const p=project(name),l=p.levels[0],P=(x,y)=>({x,y});if(type==='empty')return p;const w=type==='studio'?6:type==='family'?12:9,h=type==='studio'?5:8;rectangle(l,P(0,0),P(w,h));if(type!=='studio'){insertWall(l,P(w*.6,0),P(w*.6,h));insertWall(l,P(w*.6,h/2),P(w,h/2));addOpening(l.walls[4],h*.25,'door');addOpening(l.walls[4],h*.75,'door')}addOpening(l.walls[0],w*.25,'window');addOpening(l.walls[2],w*.25,'door');l.objects.push(object('sofa',P(2,1.2)),object('coffee',P(2,2.2)),object('bed',P(w-1.4,h-1.5)),object('plant',P(.7,.7)));if(type==='family'){const u=level('Obergeschoss',2.7);rectangle(u,P(0,0),P(w,h));insertWall(u,P(w/2,0),P(w/2,h));addOpening(u.walls[4],h/2,'door');p.levels.push(u);l.objects.push({...object('stair',P(4,5)),height:2.7});p.roof='gable'}return p}
+
+// Curated, editable, offline model plans. Dimensions are design examples, not construction drawings.
+export const exampleHouseChoices=[
+ {id:'example-bungalow',name:'Gartenbungalow',w:12,d:9,levels:1,roof:'flat',color:'#e9e5db',style:'scandi',split:.50,desc:'Ebenerdig · Terrasse · 2 Schlafzimmer'},
+ {id:'example-family',name:'Familienhaus am Garten',w:11,d:10,levels:2,roof:'gable',color:'#eee8df',style:'scandi',split:.53,desc:'2 Geschosse · Familienbereich · 3 Schlafzimmer'},
+ {id:'example-villa',name:'Moderne Stadtvilla',w:14,d:10,levels:2,roof:'hip',color:'#f0efeb',style:'japandi',split:.60,desc:'Grosszügig · Balkon · 3 Schlafzimmer'},
+ {id:'example-chalet',name:'Alpenchalet',w:10,d:9,levels:2,roof:'gable',color:'#c4ad90',style:'scandi',split:.48,desc:'Satteldach · Holzoptik · 3 Schlafzimmer'},
+ {id:'example-tiny',name:'Kompaktes Tiny House',w:7,d:6,levels:1,roof:'shed',color:'#d8c7b0',style:'japandi',split:.52,desc:'Kompakt · 1 Schlafzimmer · Holzterrasse'},
+ {id:'example-city',name:'Urbanes Reihenhaus',w:8.5,d:11,levels:2,roof:'flat',color:'#dce1df',style:'industrial',split:.57,desc:'Schmales Grundstück · 2 Geschosse · 3 Schlafzimmer'}
+];
+export function exampleHouse(id,name,withFurniture=true){
+ const t=exampleHouseChoices.find(q=>q.id===id);if(!t)throw Error('Unbekanntes Beispielhaus');
+ const p=project(name||t.name),P=(x,y)=>({x,y}),w=t.w,d=t.d,compact=t.id==='example-tiny',hall=compact?1.4:1.85,left=(w-hall)/2,right=left+hall,split=d*t.split;
+ const rect=(x,y,X,Y)=>[P(x,y),P(X,y),P(X,Y),P(x,Y)];
+ for(let i=0;i<t.levels;i++){
+  const l=i?level('Obergeschoss',2.8):p.levels[0];if(i)p.levels.push(l);l.height=2.6;l.slab=.2;
+  const edge=(x,y,X,Y,th=.16,outer=false)=>{const q=insertWall(l,P(x,y),P(X,Y));q.thickness=th;q.role=outer?'exterior':'interior';q.outer=t.color;q.color='#f1eee7';return q};
+  const n=edge(0,0,w,0,.25,true),e=edge(w,0,w,d,.25,true),s=edge(0,d,w,d,.25,true),west=edge(0,0,0,d,.25,true);
+  const door=(q,at,width=.85)=>addOpening(q,at,'door',width,2.1,0),win=(q,at,width=1.4,bottom=.9,height=1.25)=>addOpening(q,at,'window',width,height,bottom);
+  const winW=Math.min(compact?1.1:1.8,left*.55);
+  win(n,left/2,winW);win(n,(right+w)/2,winW);win(s,left/2,winW);win(s,(right+w)/2,winW);
+  if(!i)door(n,(left+right)/2,.95);else win(n,(left+right)/2,.7);
+  win(west,split*.5,Math.min(1.5,split*.45));win(west,(split+d)/2,Math.min(1.4,(d-split)*.45));win(e,split*.5,Math.min(1.4,split*.45));win(e,(split+d)/2,Math.min(1.4,(d-split)*.45));
+  const a=edge(left,0,left,d),b=edge(right,0,right,d);
+  // Door openings connect every room to a continuous corridor.
+  for(const q of [a,b]){door(q,split*.60,compact?.7:.85);door(q,split+(d-split)*.45,compact?.7:.85)}
+  edge(0,split,left,split);edge(right,split,w,split);
+  if(t.levels>1&&!i){const stair={...object('stair',P((left+right)/2,1.95)),width:1,depth:3.1,height:2.8,steps:16};l.objects.push(stair)}
+  const labels=i?[['Schlafzimmer 1','bedroom'],['Schlafzimmer 2','bedroom'],['Schlafzimmer 3','bedroom'],['Bad','bath']]:compact?[['Wohnen','living'],['Schlafen','bedroom'],['Küche','kitchen'],['Bad','bath']]:[['Wohnzimmer','living'],['Küche / Essen','kitchen'],[t.levels===1?'Schlafzimmer 1':'Gäste / Büro',t.levels===1?'bedroom':'office'],[t.levels===1?'Schlafzimmer 2':'Bad / WC',t.levels===1?'bedroom':'bath']];
+  // Bungalow includes a separate bath in the rear left zone and a second bedroom at right.
+  if(t.levels===1&&!compact){const y=split+(d-split)*.55,wall=edge(0,y,left,y);door(wall,left*.5,.8);labels[1]=['Küche / Essen','kitchen']}
+  l.roomSettings={};
+  for(const r of rooms(l)){
+   const center=r.points.reduce((a,q)=>({x:a.x+q.x/r.points.length,y:a.y+q.y/r.points.length}),P(0,0));let label=center.x>left&&center.x<right?['Flur','hall']:labels[(center.x<left?0:2)+(center.y<split?0:1)];
+   if(t.levels===1&&!compact&&center.x<left&&center.y>split+(d-split)*.55)label=['Bad / WC','bath'];
+   const [title,usage]=label,floor=usage==='bath'?'tile':usage==='hall'?'concrete':usage==='kitchen'?'tile':t.id==='example-chalet'?'walnut':'oak';
+   l.roomSettings[r.id]={name:title,usage,floor,ceiling:'plaster-1',tileSize:1,rotation:0};
+   if(withFurniture&&usage!=='hall'){const result=furnishRoom(l,r,usage,t.style);l.objects.push(...result.objects)}
+  }
+ }
+ if(t.levels>1){const stair=p.levels[0].objects.find(o=>o.kind==='stair');stair.targetLevel=p.levels[1].id}
+ if(t.id==='example-villa')p.levels[1].objects.push({...object('balconyDeck',P(w/2,d+1)),width:5,depth:2,height:1.25,elevation:-.2,part:{rail:'glass',finish:'tile',edges:'three'}});
+ p.roof=t.roof;p.roofPitch=t.id==='example-chalet'?40:t.roof==='shed'?12:25;p.roofOverhang=t.id==='example-chalet'?.5:.25;p.roofColor=t.id==='example-chalet'?'#51423b':'#354452';p.land=true;
+ setParcel(p,{x:-3,y:-3,width:w+6,depth:d+8,rotation:0});addLandscape(p,'oak',rect(0,d,w,d+3));addLandscape(p,'gravel',rect(left,-3,right,0));
+ return validate(p);
+}
+
+export function template(type,name){if(type.startsWith('example-'))return exampleHouse(type,name);if(type==='homecraft-signature')return homecraftSignature(name);if(type==='v18-reference')return referenceHouseV18(name);if(type.startsWith('preset-'))return presetProject(type,name);if(type.startsWith('room-'))return roomTemplate(type,name);const p=project(name),l=p.levels[0],P=(x,y)=>({x,y});if(type==='empty')return p;const w=type==='studio'?6:type==='family'?12:9,h=type==='studio'?5:8;rectangle(l,P(0,0),P(w,h));if(type!=='studio'){insertWall(l,P(w*.6,0),P(w*.6,h));insertWall(l,P(w*.6,h/2),P(w,h/2));addOpening(l.walls[4],h*.25,'door');addOpening(l.walls[4],h*.75,'door')}addOpening(l.walls[0],w*.25,'window');addOpening(l.walls[2],w*.25,'door');l.objects.push(object('sofa',P(2,1.2)),object('coffee',P(2,2.2)),object('bed',P(w-1.4,h-1.5)),object('plant',P(.7,.7)));if(type==='family'){const u=level('Obergeschoss',2.7);rectangle(u,P(0,0),P(w,h));insertWall(u,P(w/2,0),P(w/2,h));addOpening(u.walls[4],h/2,'door');p.levels.push(u);l.objects.push({...object('stair',P(4,5)),height:2.7});p.roof='gable'}return p}
 
 export function localPoint(o,p){const a=o.rotation*Math.PI/180,c=Math.cos(a),s=Math.sin(a),x=p.x-o.x,y=p.y-o.y;return{x:x*c+y*s,y:-x*s+y*c}}
 export function stairHeight(link,p){const q=localPoint(link.object,p);for(const s of stairSteps(link.object,link.rise))if(contains(s.polygon,q))return s.height;return null}
