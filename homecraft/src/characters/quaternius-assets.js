@@ -1,0 +1,8 @@
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {checkQuaterniusBytes,isQuaternius} from './quaternius-spec.js';
+const DB='homecraft-quaternius-assets',STORE='models';
+function openDB(){return new Promise((resolve,reject)=>{const request=indexedDB.open(DB,1);request.onupgradeneeded=()=>request.result.createObjectStore(STORE);request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)})}
+async function transaction(mode,fn){const db=await openDB();try{return await new Promise((resolve,reject)=>{const tx=db.transaction(STORE,mode),req=fn(tx.objectStore(STORE));let value;req.onsuccess=()=>{value=req.result};tx.oncomplete=()=>resolve(value);tx.onerror=()=>reject(tx.error||req.error);tx.onabort=()=>reject(tx.error||Error('Asset-Speicherung abgebrochen'))})}finally{db.close()}}
+export async function importQuaternius(file,style){if(!isQuaternius(style))throw Error('Wähle zuerst eine Quaternius-Figur.');if(!file||file.size>25*1024*1024)throw Error('GLB-Datei maximal 25 MB.');const bytes=await file.arrayBuffer();checkQuaterniusBytes(bytes,style);await transaction('readwrite',s=>s.put(bytes,style));return file.name}
+async function loadBytes(style){let local;try{local=await transaction('readonly',s=>s.get(style))}catch{}if(local){checkQuaterniusBytes(local,style);return local}const r=await fetch('./quaternius/'+style+'.glb');if(!r.ok)throw Error('Originalmodell noch nicht vorhanden. Bitte GLB importieren.');const bytes=await r.arrayBuffer();checkQuaterniusBytes(bytes,style);return bytes}
+export async function loadQuaternius(style){const bytes=await loadBytes(style);return new GLTFLoader().parseAsync(bytes,'')}
