@@ -16,7 +16,7 @@ export async function signatureHouseSmoke(browser){
   assert.match(await page.locator('#name').textContent(),/HomeCraft Haus/);
   assert.equal(await page.locator('#levels option').count(),2);
   await page.screenshot({path:'signature-ground-floor.png'});
-  for(const size of [{width:360,height:640},{width:411,height:897},{width:897,height:411}]){await page.setViewportSize(size);const layout=await page.evaluate(()=>{const box=s=>document.querySelector(s).getBoundingClientRect();return {editor:box('.editor').toJSON(),workspace:box('.workspace').toJSON(),status:box('.editorStatus').toJSON(),height:innerHeight,width:innerWidth}});assert.ok(Math.abs(layout.editor.height-layout.height)<=2);assert.ok(layout.workspace.height>layout.height*.40);assert.ok(layout.status.bottom<=layout.height+1);assert.ok(layout.editor.width<=layout.width+1)}await page.setViewportSize({width:411,height:897});
+  for(const size of [{width:360,height:640},{width:411,height:897},{width:897,height:411}]){await page.setViewportSize(size);const layout=await page.evaluate(()=>{const box=s=>document.querySelector(s).getBoundingClientRect();return {editor:box('.editor').toJSON(),workspace:box('.workspace').toJSON(),status:box('.editorStatus').toJSON(),height:innerHeight,width:innerWidth}});assert.ok(Math.abs(layout.editor.height-layout.height)<=2,JSON.stringify({size,...layout}));assert.ok(layout.workspace.height>layout.height*.40);assert.ok(layout.status.bottom<=layout.height+1);assert.ok(layout.editor.width<=layout.width+1)}await page.setViewportSize({width:411,height:897});
   await page.locator('#levels').selectOption({label:'Obergeschoss'});
   assert.ok(await page.locator('#svg [data-room]').count()>=3);
   await page.screenshot({path:'signature-upper-floor.png'});
