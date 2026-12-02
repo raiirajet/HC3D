@@ -1,10 +1,10 @@
 {
   "name": "homecraft-3d",
-  "version": "1.0.0-rc.151",
+  "version": "1.0.0-rc.152",
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "python3 scripts/icons.py public && npm run character:build && node scripts/build-humanoid-cache.mjs && vite --host 0.0.0.0",
+    "dev": "npm run materials:fetch && python3 scripts/icons.py public && npm run character:build && node scripts/build-humanoid-cache.mjs && vite --host 0.0.0.0",
     "build": "npm run character:build && npm run build:prepared",
     "test": "npm run character:build && node --test",
     "preview": "vite preview --host 0.0.0.0",
@@ -13,7 +13,8 @@
     "character:build": "node character-lab/build-rowan-v6.mjs && node character-lab/build-rowan-v11.mjs 0 && node character-lab/build-rowan-v11.mjs 1 && node character-lab/build-rowan-v11.mjs 2 && node character-lab/write-v11-manifest.mjs && node character-lab/build-rowan-v12.mjs 0 && node character-lab/build-rowan-v12.mjs 1 && node character-lab/build-rowan-v12.mjs 2 && node character-lab/write-v12-manifest.mjs && node character-lab/build-rowan-v13.mjs 0 && node character-lab/build-rowan-v13.mjs 1 && node character-lab/build-rowan-v13.mjs 2 && node character-lab/write-v13-manifest.mjs && node character-lab/build-rowan-v14.mjs 0 && node character-lab/build-rowan-v14.mjs 1 && node character-lab/build-rowan-v14.mjs 2 && node character-lab/write-v14-manifest.mjs && node character-lab/build-rowan-v15.mjs 0 && node character-lab/build-rowan-v15.mjs 1 && node character-lab/build-rowan-v15.mjs 2 && node character-lab/build-rowan-v20.mjs 0 && node character-lab/build-rowan-v20.mjs 1 && node character-lab/build-rowan-v20.mjs 2",
     "nature:export": "node scripts/build-nature-v17.mjs",
     "architecture:export": "node scripts/build-architecture-v18.mjs",
-    "build:prepared": "node scripts/build-humanoid-cache.mjs && python3 scripts/icons.py public && vite build && node scripts/cache-assets.mjs"
+    "build:prepared": "npm run materials:fetch && node scripts/build-humanoid-cache.mjs && python3 scripts/icons.py public && vite build && node scripts/cache-assets.mjs",
+    "materials:fetch": "node scripts/fetch-photo-materials.mjs"
   },
   "dependencies": {
     "three": "0.170.0",

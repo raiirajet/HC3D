@@ -21,6 +21,17 @@ public class GameDisplayPlugin extends Plugin {
     Insets safe = insets == null ? Insets.NONE : Insets.max(
       insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.displayCutout()),
       insets.getInsets(WindowInsetsCompat.Type.captionBar() | WindowInsetsCompat.Type.mandatorySystemGestures()));
+    if (insets != null && !((MainActivity)getActivity()).isGameMode()) {
+      safe = Insets.max(safe, insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.statusBars()));
+    }
+    }
+    // Only reserve the part of the system inset not already excluded by the WebView bounds.
+    View web = getBridge() == null ? null : getBridge().getWebView();
+    if (web != null && web.getWidth() > 0 && web.getHeight() > 0) {
+      View root = getActivity().getWindow().getDecorView();
+      int[] a = new int[2], b = new int[2]; root.getLocationOnScreen(a); web.getLocationOnScreen(b);
+      safe = Insets.of(Math.max(0,safe.left-Math.max(0,b[0]-a[0])), Math.max(0,safe.top-Math.max(0,b[1]-a[1])), Math.max(0,safe.right-Math.max(0,a[0]+root.getWidth()-b[0]-web.getWidth())), Math.max(0,safe.bottom-Math.max(0,a[1]+root.getHeight()-b[1]-web.getHeight())));
+    }
     float d = getContext().getResources().getDisplayMetrics().density;
     JSObject r = new JSObject();
     r.put("top", Math.ceil(safe.top / d)); r.put("right", Math.ceil(safe.right / d));
@@ -49,7 +60,7 @@ public class GameDisplayPlugin extends Plugin {
       else activity.getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
       int orientation = active && landscape ? ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE : ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
       if (activity.getRequestedOrientation() != orientation) activity.setRequestedOrientation(orientation);
-      activity.enterImmersiveMode();
+      activity.setGameMode(active);
       call.resolve(read());
     });
   }

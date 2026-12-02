@@ -69,7 +69,7 @@ body.dark .tileIcon,body.dark .menuGroupIcon{background:#31463e;color:#8ed9bf}bo
 .quickStrip{display:flex;align-items:center;gap:3px;padding:3px 6px;border-top:1px solid var(--ui-border);overflow-x:auto;scrollbar-width:none}.quickStrip::-webkit-scrollbar{display:none}
 .quickStrip button{display:grid;place-items:center;flex-shrink:0;min-width:44px;min-height:44px;padding:0;border:0;background:transparent;color:var(--ui-muted);border-radius:10px}.quickStrip button.active{background:var(--ui-soft);color:var(--ui-accent)}.quickStrip #editQuick{margin-left:auto;color:var(--ui-accent)}.quickDivider{height:24px;border-left:1px solid var(--ui-border);margin:0 2px}
 .focusControls{position:absolute;top:9px;right:9px;z-index:4;display:flex;gap:5px}.focusControls button{display:grid;place-items:center;width:44px;min-height:44px;padding:0;color:var(--ui-ink);background:var(--ui-card);border:1px solid var(--ui-border);box-shadow:var(--ui-shadow);border-radius:12px}
-.editor.focusMode>header,.editor.focusMode>.bar,.editor.focusMode>.inspector,.editor.focusMode>.status,.editor.focusMode:not(.focusToolsVisible)>.toolDock{display:none!important}
+.editor.focusMode>header,.editor.focusMode>.bar,.editor.focusMode .studioProperties,.editor.focusMode>.status,.editor.focusMode:not(.focusToolsVisible)>.toolDock{display:none!important}
 .editor.focusMode .draftbar{z-index:5}
 .quickConfig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.quickConfig label{display:flex;align-items:center;gap:6px;min-height:54px;border:1px solid var(--ui-border);padding:6px;border-radius:10px;font-size:12px;background:var(--ui-bg);cursor:pointer}.quickConfig label span{flex:1;min-width:0}.quickConfig label .uiIcon{width:18px;height:18px;color:var(--ui-accent)}.quickConfig input[type=checkbox]{accent-color:#176b60;width:19px;height:19px;min-height:19px;flex-shrink:0}
 @media(max-width:450px){.toolDock .tools{grid-template-columns:repeat(auto-fit,minmax(48px,1fr))}.toolDock .tools button{font-size:10px}.toolTabs button{font-size:10px}.quickStrip{padding:1px 4px;gap:0}.quickStrip button{min-width:40px;width:40px}.toolTabs{padding:3px 4px}.toolDock .tools{padding:3px 4px}.focusControls{right:6px;top:6px}}
@@ -89,7 +89,7 @@ body.dark .tileIcon,body.dark .menuGroupIcon{background:#31463e;color:#8ed9bf}bo
 .hcModePicker{margin:0 0 18px;padding:16px;border:1px solid #71948b55;border-radius:18px;background:linear-gradient(145deg,#426f6530,#739c8820)}.hcModeIntro small{font-size:11px;font-weight:700;letter-spacing:.09em}.hcModeIntro h2{margin:6px 0;font-size:clamp(19px,4vw,27px)}.hcModeIntro p{margin:0 0 15px;font-size:13px}.hcModeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.hcModeTile{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:7px;min-width:0;min-height:142px;padding:12px!important;border-radius:14px!important;background:#214c49!important;color:#fff!important;border:1px solid #ffffff35!important;white-space:normal}.hcValleyTile{background:#42633d!important}.hcModeIcon .uiIcon{width:30px;height:30px}.hcModeTile strong{font-size:clamp(15px,3vw,20px)}.hcModeTile small{font-size:12px;line-height:1.3;opacity:.9}.hcModeTile>span:last-child{margin-top:auto;font-size:12px;font-weight:600}.hcModeTile:focus-visible{outline:3px solid #d5ae65;outline-offset:2px}#plannerProjects{scroll-margin-top:75px}
 
 /* Native insets are supplied in CSS pixels by GameDisplay; the browser env is a fallback. */
-:root.native-app{--safe-top:max(env(safe-area-inset-top,0px),var(--hc-native-top,0px));--safe-right:max(env(safe-area-inset-right,0px),var(--hc-native-right,0px));--safe-bottom:max(env(safe-area-inset-bottom,0px),var(--hc-native-bottom,0px));--safe-left:max(env(safe-area-inset-left,0px),var(--hc-native-left,0px))}
+:root.native-app{--safe-top:var(--hc-native-top,env(safe-area-inset-top,0px));--safe-right:var(--hc-native-right,env(safe-area-inset-right,0px));--safe-bottom:var(--hc-native-bottom,env(safe-area-inset-bottom,0px));--safe-left:var(--hc-native-left,env(safe-area-inset-left,0px))}
 html.hc-game-active,html.hc-game-active body{overflow:hidden;overscroll-behavior:none;background:#0d1d1c}html.hc-game-active body{padding:0}
 
 /* Enhanced Modern Studio / Planner Layout & Controls */
@@ -207,29 +207,66 @@ html.hc-game-active,html.hc-game-active body{overflow:hidden;overscroll-behavior
   height: 18px;
 }
 
-/* Floating, Non-Blocking Inspector */
-.editor .inspector:not(.hidden) {
-  position: absolute;
-  bottom: 84px;
-  right: 12px;
-  max-width: min(420px, calc(100vw - 24px));
-  max-height: min(48dvh, 460px);
-  overflow-y: auto;
+.editorBody {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+.studioProperties {
+  display: flex;
+  flex-direction: column;
   background: var(--ui-card);
-  border: 1px solid var(--ui-border);
-  box-shadow: 0 14px 45px #102b2b25, 0 3px 10px #102b2b10;
-  border-radius: 18px;
-  padding: 14px 16px;
-  z-index: 10;
+  border-top: 1px solid var(--ui-border);
+  max-height: min(40dvh, max(44px, calc(100% - 72px)));
+  min-height: 0;
+}
+#inspectorToggle {
+  padding-inline: 12px;
+  justify-content: flex-start;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 0;
+  text-align: left;
+  color: var(--ui-ink);
+  background: var(--ui-soft);
+}
+#inspectorToggle .uiIcon:last-child {
+  margin-left: auto;
+  transform: rotate(-90deg);
+}
+#inspectorToggle[aria-expanded=true] .uiIcon:last-child {
+  transform: rotate(90deg);
+}
+#inspectorToggle[aria-expanded=false] + .inspector {
+  display: none;
+}
+.editor .inspector:not(.hidden) {
+  position: static;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--ui-card);
+  border: 0;
+  padding: 10px 12px;
   display: flex;
   gap: 8px;
   align-items: flex-end;
+  align-content: flex-start;
   flex-wrap: wrap;
-  animation: inspectorSlide 0.15s ease-out;
 }
-@keyframes inspectorSlide {
-  from { opacity: 0; transform: translateY(12px) scale(0.97); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+@media (min-width:900px) {
+  .editorBody { flex-direction: row; }
+  .studioProperties {
+    flex: 0 0 clamp(240px, 26%, 320px);
+    max-height: none;
+    border-top: 0;
+    border-left: 1px solid var(--ui-border);
+  }
+  #inspectorToggle { display: none; }
+  #inspectorToggle[aria-expanded=false] + .inspector:not(.hidden) { display: flex; }
 }
 .editor .inspector strong {
   width: 100%;
@@ -387,3 +424,94 @@ html.hc-game-active,html.hc-game-active body{overflow:hidden;overscroll-behavior
 .hcValleyBrand>span{display:flex;flex-direction:column;align-items:center;min-width:0}
 @media(max-width:360px){.hcBrandHero{gap:8px}.hcBrandHero #hcBrandLogo{width:104px}.hcEditorEmblem{display:none}.hcBrandTitle .hcBrandEmblem{width:26px;height:26px}}
 @media(max-height:500px) and (min-width:620px){.hcBrandHero #hcBrandLogo{width:122px}.hcBrandHero{margin-bottom:6px}}
+
+/* RC152: compact CAD chrome. Preserve true safe areas, but paint them with the app frame. */
+body:has(.editor){background:#102b2b}
+.editor{position:relative;background:var(--ui-card);font-family:var(--hc-font-ui)}
+.editor button,.editor input,.editor select,.editor svg text{font-family:var(--hc-font-ui)}
+.editor>header{height:52px;min-height:52px;flex-wrap:nowrap;padding:3px 6px;gap:3px;background:linear-gradient(110deg,#123838,#102b2b)}
+.editor>header button{width:44px;height:44px;min-height:44px;min-width:44px;padding:0;display:grid;place-items:center;border-radius:10px;box-shadow:none}
+.editor>header .uiIcon{width:21px;height:21px}
+.editor .hcEditorEmblem{display:block;width:28px;height:28px;margin-inline:2px}
+.editorIdentity{display:flex;align-items:center;gap:8px;flex:1;min-width:0;overflow:hidden;color:#fff}
+.editorIdentity .editorBrandName{font-weight:750;font-size:14px;white-space:nowrap;flex-shrink:0}
+.editor .editorIdentity h1{font-size:13px;font-weight:500;color:#d5e6e3;border-left:1px solid #ffffff40;padding-left:8px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.editor>.bar{display:grid;grid-template-columns:minmax(0,1fr) minmax(82px,auto) 44px;gap:3px;padding:2px 6px;min-height:52px;align-items:center;overflow:visible;background:var(--ui-card)}
+.editor .levelSelector{display:contents}
+.editor .modeSegments{width:100%;min-width:0;display:flex;flex-wrap:nowrap;gap:1px;padding:1px;border-radius:10px;justify-content:stretch}
+.editor .modeSegments button{flex:1 1 0;min-width:44px;min-height:44px;height:44px;padding:0 3px!important;justify-content:center;gap:4px;border-radius:8px!important;font-size:11px!important;white-space:nowrap}
+.editor .modeSegments button .uiIcon{width:17px;height:17px;flex:none}
+.editor .modeSegments button.active,.editor #viewOptionsToggle.hasActiveView{background:var(--hc-selected-bg)!important;color:var(--hc-selected-ink)!important;border-color:var(--hc-selected-bg)!important;box-shadow:none}
+.editor #levels{width:100%;min-width:0;max-width:155px;height:44px;min-height:44px;padding:0 5px;font-size:12px;text-overflow:ellipsis}
+.editor #addLevel{height:44px;min-height:44px;width:44px;padding:0;font-size:19px;font-weight:650}
+.editor #addLevel span{display:none}
+.editor .floorExtras{grid-column:1/-1;display:flex;align-items:center;justify-content:flex-end;gap:3px;overflow-x:auto}
+.editor .floorExtras[hidden],.editor .floorExtras button[hidden]{display:none!important}
+.editor .floorExtras button{min-height:44px;padding:3px 8px;font-size:11px;white-space:nowrap}
+.editor .floorExtras button[aria-pressed=true]{color:#fff;background:#176b60;border-color:#176b60}
+.editor .focusControls{top:3px;right:5px;gap:1px;padding:1px;box-shadow:0 2px 9px #0002;border-radius:10px}
+.editor .focusControls button{width:44px;height:44px;min-height:44px;min-width:44px;font-size:17px;box-shadow:none}
+.editor .scene.floatingScene{border-radius:12px;box-shadow:0 5px 16px #0003}
+.editor .previewBar{padding:0;gap:0;height:44px;border-bottom:1px solid var(--ui-border)}
+.editor .previewBar button{min-width:44px;height:44px;min-height:44px;padding:0 4px;font-size:15px;border-radius:0}
+.editor #previewMove{min-width:44px;font-size:11px;padding:0 5px}
+.editor .floatingScene canvas{position:absolute;left:0;top:44px}
+.editor .previewResize{width:44px;height:44px;padding:0}
+.editor .draftbar{padding:2px 5px;gap:3px;flex-wrap:nowrap;min-height:48px}
+.editor .draftbar #draftHint{flex:1 1 0;min-width:0;max-width:100%;overflow:hidden}
+.editor #draftHint strong,.editor #draftHint small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.editor #draftHint strong{font-size:12px}.editor #draftHint small{font-size:10px}
+.editor .draftbar button{min-width:44px;height:44px;min-height:44px;padding:0 5px;font-size:11px}
+.editor .draftbar button[hidden]{display:none!important}
+.editor .proStudioDock .quickStrip{grid-template-columns:repeat(7,minmax(44px,1fr));gap:1px;padding:2px 5px}
+.editor .proStudioDock .quickStrip button{height:48px;min-height:48px;min-width:44px;font-size:10px;gap:2px;padding:2px 0;box-shadow:none}
+.editor .proStudioDock .quickStrip button .uiIcon{height:20px;width:20px}
+.editor .editorStatus{display:flex;align-items:center;min-height:26px;flex-shrink:0;gap:6px;background:#102b2b;color:#e9f3ef;padding:0 7px}
+.editor .editorStatus .status{flex:1;min-width:0;min-height:26px;padding:5px 0;background:transparent;color:#e9f3ef;font-size:11px;line-height:16px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;cursor:pointer}
+.editor .editorStatus .status.expanded{white-space:normal;overflow-wrap:anywhere}
+.editor .editorStatus .saveIndicator{flex-shrink:0;max-width:44%;border-left:1px solid #ffffff38;padding-left:7px;color:#d2e8d9;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.editor .editorStatus .saveIndicator[data-state=ok]::before{content:'✓ ';color:#a7db9c}
+.editor .editorStatus .saveIndicator[data-state=error]{color:#ffd0c7}
+.editor.focusMode>.editorStatus{display:none!important}
+.editor .wallDimension{font-weight:500;stroke:#f9faf8;stroke-width:2.6px}
+.editor [data-overall-dimension] text{font-weight:600}
+@media(min-width:660px){.editor>.bar{grid-template-columns:minmax(0,1fr) minmax(110px,155px) 86px;gap:5px}.editor #addLevel{width:86px;font-size:12px}.editor #addLevel span{display:inline}.editor .modeSegments button{font-size:12px!important}.editor .floorExtras{grid-column:1/-1}}
+@media(max-width:659px){.editor>.bar{grid-template-columns:minmax(0,1fr) 88px 44px}.editorIdentity{flex-direction:column;align-items:flex-start;justify-content:center;gap:1px}.editorIdentity .editorBrandName{font-size:10px;max-width:100%;overflow:hidden;text-overflow:ellipsis}.editor .editorIdentity h1{border:0;padding:0;flex:none;font-size:12px;max-width:100%}.editor .modeSegments button{flex:1 1 auto}.editor .modeSegments button .uiIcon{width:15px;height:15px}}
+@media(max-width:383px){.editor>.bar{grid-template-columns:minmax(0,1fr) 44px}.editor .modeSegments{grid-column:1/-1}.editor .modeSegments button span{display:inline;font-size:10px}.editor #levels{max-width:none}.editor .draftbar{flex-wrap:wrap}.editor .draftbar #draftHint{flex-basis:100%}.editor .hcEditorEmblem{display:none}}
+@media(max-height:440px) and (min-width:660px){.editor .proStudioDock .quickStrip button{flex-direction:row;justify-content:center;height:44px;min-height:44px}.editor .editorStatus{min-height:24px}.editor .editorStatus .status{min-height:24px;padding:4px 0}}
+
+/* RC152.1 transparent system status bar: continuous dark chrome behind the real Android icons. */
+:root.native-app{background:#102b2b}
+:root.native-app body:not(:has(.editor)){background:linear-gradient(to bottom,#102b2b 0 var(--safe-top),var(--ui-bg) var(--safe-top) 100%)}
+:root.native-app body:has(.editor){background:#102b2b}
+:root.native-app.hc-game-active body{background:#0d1d1c}
+.editor>header{background:#102b2b;border-bottom:1px solid #ffffff16}
+.editor>header button{background:#ffffff09;border:1px solid #ffffff1c;color:#f4f8f7}
+.editor>header button:active{background:#ffffff20}
+.editor>header button:focus-visible{outline:2px solid #80cabe;outline-offset:-3px}
+.editor>.bar{padding-block:2px;row-gap:3px}
+.editor .modeSegments{height:48px;min-height:48px;flex-shrink:1}
+.editor .modeSegments button{flex-shrink:1}
+.editor .levelSelector{margin:0}
+@media(max-width:383px){.editor>.bar{grid-template-rows:48px 44px;grid-auto-rows:auto}}
+
+.viewOptions {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 3px 6px;
+  background: var(--ui-card);
+  border-bottom: 1px solid var(--ui-border);
+}
+.viewOptions .hcControl { font-size: 12px; }
+
+/* Compact planner landing; native buttons retain touch and keyboard activation. */
+.hcCompactHome{display:flex;align-items:center;gap:14px;margin:0 0 12px;padding:8px 12px;background:none;border:0}.hcCompactHome #hcBrandLogo{width:clamp(76px,22vw,116px);height:auto;object-fit:contain;flex:none}.hcCompactHome .hcModeTile{min-height:48px;flex:1;flex-direction:row;align-items:center;justify-content:center;gap:9px;text-align:center}.hcCompactHome .hcModeIcon{display:flex}.hcCompactHome .hcModeIcon .uiIcon{width:24px;height:24px}.homeActions button{min-height:44px}.homeActions #lastProject{flex-basis:100%;justify-content:center}.homeTitle h2{margin:8px 0}.homeActions{margin-bottom:10px}#svg [data-detail="room"],#svg .wallDimension,#svg .surfaceLabel{paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}#lastProject:focus-visible,#new:focus-visible{outline:3px solid #d5ae65;outline-offset:2px}
+
+/* HomeCraft signature home: editorial image below the always-accessible primary actions. */
+.hcSignatureHero{position:relative;display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);align-items:stretch;overflow:hidden;border:1px solid var(--ui-border);border-radius:16px;background:var(--ui-card);margin:12px 0 16px;box-shadow:var(--ui-shadow)}.hcSignatureHero img{display:block;width:100%;height:100%;min-height:130px;object-fit:cover}.hcSignatureCopy{padding:12px;display:flex;flex-direction:column;justify-content:center;gap:7px}.hcSignatureCopy strong{font-size:clamp(17px,3vw,24px)}.hcSignatureCopy small{font-size:12px;color:var(--ui-muted)}.hcSignatureCopy button{min-height:44px;white-space:normal;font-size:12px}.hcTemplateFeature button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border-radius:14px;overflow:hidden;padding:8px;white-space:normal}.hcTemplateFeature img{width:min(40%,180px);height:auto;border-radius:8px}.hcTemplateFeature small{display:block;margin-top:5px;color:var(--ui-muted)}@media(max-width:370px){.hcSignatureHero{grid-template-columns:1fr}.hcSignatureHero img{max-height:145px}.hcSignatureCopy{padding:10px}}
+
+html:has(.editor),body:has(.editor){overflow:hidden;overscroll-behavior:none}
+
+.hcExampleEntry{margin:0 0 12px}.hcExampleEntry button{width:100%;min-height:44px;display:flex;align-items:center;justify-content:center;gap:7px}.hcExampleGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin:8px 0 15px}.hcExampleCard{min-width:0;display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:5px;padding:8px;background:var(--ui-card);border:1px solid var(--ui-border);border-radius:12px;color:var(--ui-ink);white-space:normal}.hcExampleCard svg{width:100%;height:auto;background:#eef3ea;border-radius:7px}.hcExampleCard strong{font-size:13px}.hcExampleCard small{font-size:11px;color:var(--ui-muted);line-height:1.3}.hcExampleCard:focus-visible{outline:3px solid var(--ui-accent);outline-offset:2px}

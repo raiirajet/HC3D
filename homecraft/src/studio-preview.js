@@ -8,3 +8,7 @@ export function ghostMarkup(lower,rooms,X,Y,zoom,esc){
  for(const w of lower.walls){const dx=w.b.x-w.a.x,dy=w.b.y-w.a.y,len=Math.hypot(dx,dy);if(!len)continue;const at=t=>({x:w.a.x+dx*t/len,y:w.a.y+dy*t/len});h+='<line data-ghost-wall="1" x1="'+X(w.a.x)+'" y1="'+Y(w.a.y)+'" x2="'+X(w.b.x)+'" y2="'+Y(w.b.y)+'" stroke="#6480b0" stroke-opacity=".46" stroke-dasharray="5 4" stroke-width="'+Math.max(2,w.thickness*zoom)+'"/>';for(const o of w.openings||[]){const a=at(o.t-o.width/2),b=at(o.t+o.width/2);h+='<line data-ghost-opening="'+esc(o.type)+'" x1="'+X(a.x)+'" y1="'+Y(a.y)+'" x2="'+X(b.x)+'" y2="'+Y(b.y)+'" stroke="'+(o.type==='window'?'#4596b4':'#9b8066')+'" stroke-opacity=".75" stroke-width="3"/>'}}
  return h+'</g>';
 }
+
+// Plan zoom/focus controls occupy the top rail; a floating preview must never cover them.
+export function previewRailHeight(height){return height>=170?52:Math.max(0,Math.min(52,height-100))}
+export function clampStudioPreview(rect,width,height){const rail=previewRailHeight(height),r=clampPreview({...rect,y:rect.y-rail},width,Math.max(0,height-rail));return {...r,y:r.y+rail}}
