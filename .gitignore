@@ -56,3 +56,7 @@ homecraft/v20-browser-performance.json
 
 # Build-time downloaded, validated CC0 photo PBR images
 homecraft/public/materials/photo/
+
+# Build-generated CC0 original Quaternius assets
+homecraft/.quaternius-source/
+homecraft/public/quaternius/

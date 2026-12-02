@@ -7,6 +7,7 @@ const houseParts=new WeakMap();
 const doorKey=(levelId,wallId,openingId)=>JSON.stringify([levelId,wallId,openingId]);
 
 export function makeHouseMesh(d,{source=d.source,quality='medium',playable=false}={}){
+ // The same plan, room finishes, wall materials and slab face groups are used in both modes.
  const p={...source,graphics:{...source.graphics,quality:quality==='medium'?'standard':quality,contact:playable&&quality!=='low'}};
  const g=build(p,p.levels[0].id,true,false,{electric:false,water:false,hot:false,drain:false,heat:false,vent:false});
  const pivot=new T.Group();pivot.userData.architectureVersion=18;

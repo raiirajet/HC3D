@@ -47,6 +47,10 @@ jobs:
         with:
           path: homecraft/public/materials/photo
           key: homecraft-photo-pbr-${{ hashFiles('homecraft/src/photo-materials.js', 'homecraft/scripts/fetch-photo-materials.mjs') }}
+      - uses: actions/cache@v4
+        with:
+          path: homecraft/.quaternius-source
+          key: homecraft-quaternius-source-${{ hashFiles('homecraft/scripts/build-quaternius.py') }}
       - name: HomeCraft unit tests
         run: npm test
       - name: V17 nature GLB export and validation
@@ -91,6 +95,7 @@ jobs:
           python3 -c "import zipfile; z=zipfile.ZipFile('HomeCraft-3D-debug.apk'); n=z.namelist(); assert 'assets/public/index.html' in n; assert any(x.startswith('assets/public/assets/') and x.endswith('.js') for x in n); print('HomeCraft web engine packaged')"
           python3 scripts/verify-rowan-apk.py
           python3 scripts/verify-brand-apk.py
+          python3 -c "import zipfile,json,hashlib; z=zipfile.ZipFile('HomeCraft-3D-debug.apk'); p='assets/public/quaternius/'; m=json.loads(z.read(p+'manifest.json')); assert len(m['files'])==2; assert all(hashlib.sha256(z.read(p+f['path'])).hexdigest()==f['sha256'] for f in m['files']); print('Original Quaternius GLBs packaged')"
           python3 -c "import zipfile,json,hashlib; z=zipfile.ZipFile('HomeCraft-3D-debug.apk'); p='assets/public/materials/photo/'; m=json.loads(z.read(p+'manifest.json')); assert len(m['files'])==102; assert all(hashlib.sha256(z.read(p+f['path'])).hexdigest()==f['sha256'] for f in m['files']); print('CC0 photo textures packaged and verified')"
       - name: RC151 release evidence
         run: node scripts/rc151-release-report.mjs

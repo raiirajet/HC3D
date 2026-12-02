@@ -60,3 +60,9 @@ const paths=new Set(photos.files.map(f=>f.path));assert.equal(paths.size,photos.
 for(const x of photoMaterials)for(const res of photoResolutions)for(const key of Object.keys(photoChannels))assert.ok(paths.has(x.asset+'/'+res+'/'+key+'.jpg'));
 for(const f of photos.files){const path='./materials/photo/'+f.path,b=await readFile('dist/'+path);assert.ok(sw.includes(path),'Missing photo in offline cache '+path);assert.equal(createHash('sha256').update(b).digest('hex'),f.sha256);assert.equal(b.length,f.bytes)}
 assert.ok(sw.includes('./materials/photo/manifest.json'));console.log('Photographic PBR maps verified offline',photos.files.length);
+
+// Original character meshes are mandatory release assets, not optional imports.
+const quaternius=JSON.parse(await readFile('dist/quaternius/manifest.json','utf8'));assert.equal(quaternius.files.length,2);
+const {checkQuaterniusBytes}=await import('../src/characters/quaternius-spec.js');
+for(const f of quaternius.files){const path='./quaternius/'+f.path,b=await readFile('dist/'+path);assert.ok(sw.includes(path),'Quaternius missing offline '+path);assert.equal(createHash('sha256').update(b).digest('hex'),f.sha256);checkQuaterniusBytes(b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),f.path.replace('.glb',''));}
+assert.ok(sw.includes('./quaternius/manifest.json'));console.log('Both original animated Quaternius models verified offline');
