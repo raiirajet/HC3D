@@ -56,7 +56,57 @@ export function contains(poly,p){let yes=false;for(let i=0,j=poly.length-1;i<pol
 export function footprint(o){const a=o.rotation*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([x,y])=>({x:o.x+x*o.width/2*c-y*o.depth/2*s,y:o.y+x*o.width/2*s+y*o.depth/2*c}))}
 export function stairLinks(p){const out=[];for(const l of p.levels){for(const o of l.objects.filter(isStair)){const upper=o.targetLevel?p.levels.find(q=>q.id===o.targetLevel&&q.z>l.z+.1):p.levels.filter(q=>q.z>l.z+.1).sort((a,b)=>a.z-b.z)[0];if(!upper)continue;const poly=footprint(o),r=rooms(upper).find(r=>polygonInside(r.points,poly));if(r&&!out.some(q=>q.upper===upper.id&&polygonsTouch(q.polygon,poly)))out.push({lower:l.id,upper:upper.id,room:r.id,polygon:poly,object:o,rise:upper.z-l.z})}}return out}
 export function referenceHouseV18(name='Referenzhaus V18'){const p=project(name),l=p.levels[0],P=(x,y)=>({x,y});rectangle(l,P(0,0),P(12,10));for(const w of l.walls)w.role='exterior';const living=insertWall(l,P(7,0),P(7,10)),bedBath=insertWall(l,P(7,5),P(12,5));addOpening(l.walls[0],3,'door',1.1,2.1,0);addOpening(l.walls[0],5.4,'window',1.5,1.15,.9);addOpening(l.walls[0],9.6,'window',1.6,1.15,.9);addOpening(l.walls[1],2.3,'window',1.5,1.15,.9);addOpening(l.walls[1],7.5,'window',1.0,.8,1.25);addOpening(l.walls[2],8.6,'window',1.8,1.15,.9);addOpening(l.walls[3],3,'window',1.6,1.15,.9);addOpening(living,3,'door',1,2.1,0);addOpening(living,7.2,'door',1,2.1,0);const put=(kind,x,y,rot=0,extra={})=>l.objects.push({...object(kind,P(x,y)),rotation:rot,...extra});put('sofa',2.0,2.5,180);put('coffee',2,3.5);put('tv',2,.6,180);put('lamp',.7,2.2);put('table',4.8,5.1);put('chair',4.8,4.15);put('chair',4.8,6.05,180);put('kitBase',1.0,9.5,180);put('kitSink',1.8,9.5,180);put('kitCook',2.6,9.5,180);put('kitFridge',3.5,9.5,180);put('bed',10,1.55);put('wardrobe',11.45,3.9,90);put('lamp',8.15,1.1);put('sanWC',11.3,6.0);put('sanVanity',11.35,8.0,90);put('sanWalkin',9.0,9.25,180);put('lamp',8.0,8.8);p.roof='gable';p.roofOverhang=.25;p.roofColor='#796053';return p}
-export function template(type,name){if(type==='v18-reference')return referenceHouseV18(name);if(type.startsWith('preset-'))return presetProject(type,name);if(type.startsWith('room-'))return roomTemplate(type,name);const p=project(name),l=p.levels[0],P=(x,y)=>({x,y});if(type==='empty')return p;const w=type==='studio'?6:type==='family'?12:9,h=type==='studio'?5:8;rectangle(l,P(0,0),P(w,h));if(type!=='studio'){insertWall(l,P(w*.6,0),P(w*.6,h));insertWall(l,P(w*.6,h/2),P(w,h/2));addOpening(l.walls[4],h*.25,'door');addOpening(l.walls[4],h*.75,'door')}addOpening(l.walls[0],w*.25,'window');addOpening(l.walls[2],w*.25,'door');l.objects.push(object('sofa',P(2,1.2)),object('coffee',P(2,2.2)),object('bed',P(w-1.4,h-1.5)),object('plant',P(.7,.7)));if(type==='family'){const u=level('Obergeschoss',2.7);rectangle(u,P(0,0),P(w,h));insertWall(u,P(w/2,0),P(w/2,h));addOpening(u.walls[4],h/2,'door');p.levels.push(u);l.objects.push({...object('stair',P(4,5)),height:2.7});p.roof='gable'}return p}
+// HomeCraft signature home: reconstruction from supplied EG/OG drawings (metres).
+// Overall shell 11 x 11 m; garage extends the ground-floor width to 14 m.
+// Heights, furniture, plot and roof pitch are editable design assumptions.
+export function homecraftSignature(name='HomeCraft Haus'){
+ const p=project(name),g=p.levels[0],u=level('Obergeschoss',2.95);p.levels.push(u);g.height=2.75;u.height=2.75;g.slab=u.slab=.2;
+ const P=(x,y)=>({x,y}),edge=(l,x,y,X,Y,t=.25,ext=false)=>{const w=insertWall(l,P(x,y),P(X,Y));w.thickness=t;w.role=ext?'exterior':'interior';w.outer='#eeeae4';w.color='#f4f1eb';return w};
+ const door=(w,t,width=.9,height=2.1)=>addOpening(w,t,'door',width,height,0),win=(w,t,width=1.8,height=1.35,bottom=1)=>addOpening(w,t,'window',width,height,bottom);
+ const shell=l=>[edge(l,.125,.125,10.875,.125,.25,true),edge(l,10.875,.125,10.875,10.875,.25,true),edge(l,.125,10.875,10.875,10.875,.25,true),edge(l,.125,.125,.125,10.875,.25,true)];
+ const [gn,ge,gs,gw]=shell(g);
+ win(gn,2.95,1.8);door(gn,5.5,2,2.56);win(gn,8.55,.8,2,.6);win(gn,10,.8,2,.6);
+ win(gs,1.55,1.8);win(gs,6.25,3,2.6,0);door(gs,8.55,1.3,2.6);win(gw,5.75,1.2,.6,1.8);
+ const ga=edge(g,4.225,.125,4.225,4.45);door(ga,.55,.9);
+ edge(g,.125,4.45,4.225,4.45,.16);const gb=edge(g,3.975,4.45,3.975,6.775,.16);door(gb,1.12,.7);
+ edge(g,.125,6.775,4.225,6.775);edge(g,6.65,5.25,6.65,7.1,.16);edge(g,6.65,5.25,10.875,5.25,.16);
+ // Garage and utility wing: 3 m extension, 1.55 m setback at the north.
+ const garageN=edge(g,10.875,1.55,13.875,1.55,.25,true);door(garageN,1.5,2.5,2.6);
+ edge(g,13.875,1.55,13.875,10.875,.25,true);const garageS=edge(g,10.875,10.875,13.875,10.875,.25,true);win(garageS,1.8,1.2,.6,2);
+ const util=edge(g,10.875,7.775,13.875,7.775,.16);door(util,.9,.9);door(ge,4.55,.9);
+ const [un,ue,us,uw]=shell(u);
+ win(un,2.95);win(un,5.7);win(un,8.7,.8,2.7,0);win(un,10.1,.8,2.7,0);
+ win(us,5.3);win(us,8.5);win(uw,4.65,1.2,.6,1.8);win(uw,6.35,1.2,.6,1.8);door(ue,5.75,1.2,2.66);
+ edge(u,4.225,.125,4.225,3.8);edge(u,7.95,.125,7.95,3.8,.16);
+ const ua=edge(u,.125,3.8,4.225,3.8);door(ua,3.45,.9);
+ const ub=edge(u,4.225,3.8,7.95,3.8);door(ub,1.15,.9);
+ const uc=edge(u,2.625,3.8,2.625,10.875,.16);door(uc,1.0,.9);door(uc,5.95,.9);
+ edge(u,.125,5.7,2.625,5.7);const ud=edge(u,.125,7.35,2.625,7.35,.16);door(ud,1.25,.9);
+ const ue2=edge(u,2.625,6.775,6.95,6.775);door(ue2,.65,.9);
+ const uf=edge(u,6.95,6.775,10.875,6.775);door(uf,2.0,.9);edge(u,6.95,6.775,6.95,10.875);
+ const put=(l,k,x,y,extra={})=>l.objects.push({...object(k,P(x,y)),...extra});
+ put(g,'stair',10.05,3.25,{width:1.15,depth:3.3,height:2.95,targetLevel:u.id,steps:16});
+ put(g,'bed',1.5,1.65);put(g,'wardrobe',.65,3.1,{rotation:90});put(g,'sanWC',.65,5.1);put(g,'sanVanity',2.8,5.1);put(g,'sanWalkin',1.15,6.1);
+ put(g,'sofa',2.3,9.5);put(g,'coffee',2.3,8.4);put(g,'tv',2.3,7.15);put(g,'table',8.7,8.5);for(const [x,y] of [[8.7,7.55],[8.7,9.45],[7.65,8.5],[9.75,8.5]])put(g,'chair',x,y);
+ put(g,'kitBase',7.2,5.8);put(g,'kitSink',8.0,5.8);put(g,'kitCook',8.8,5.8);put(g,'kitFridge',9.65,5.8);
+ put(g,'car',12.4,4.4);
+ for(const [x,y] of [[1.7,1.7],[6.1,1.7],[4.5,9.2],[8.8,9.2]]){put(u,'bed',x,y);put(u,'wardrobe',x-1,y+1.15,{rotation:90})}
+ put(u,'sanWC',.65,6.2);put(u,'sanVanity',1.9,6.2);put(u,'sanWalkin',1.3,4.8);
+ put(u,'balconyDeck',12.375,6.2,{width:3,depth:9.3,height:1.25,elevation:-.2,part:{rail:'metal',railHeight:1.05,edges:'three',finish:'tile-2'}});
+ put(g,'coveredTerrace',5.5,12.25,{width:10.8,depth:2.7,height:2.6,color:'#eeeae4',part:{rail:'none',posts:'four',roofColor:'#25394e',finish:'tile-2'}});
+ p.roof='hip';p.roofPitch=24;p.roofColor='#26394f';
+ const roof=(l,x,y,width,depth,type,overhang,pitch)=>({id:uid(),name:type==='hip'?'Walmdach':'Garagendach',levelId:l.id,x,y,width,depth,type,rotation:0,pitch,overhang,thickness:.2,knee:0,rise:0,material:'tile',color:'#26394f',rafters:false,spacing:.65});
+ p.roofBodies=[roof(u,5.5,5.5,11,11,'hip',.25,24),roof(g,12.375,6.2,3,9.3,'flat',0,1)];
+ setParcel(p,{x:-4,y:-4,width:24,depth:22,rotation:0});p.land=true;
+ const patch=(kind,x,y,X,Y)=>addLandscape(p,kind,[P(x,y),P(X,y),P(X,Y),P(x,Y)]);
+ patch('tile',-.75,11,14,15.5);patch('tile',10.875,-4,14,1.55);patch('tile',-.85,-.8,0,11);patch('grass',-3.8,-3.8,-.9,15.5);
+ // Fence with open pedestrian and driveway entrances, built from editable objects.
+ const fence=(x1,y1,x2,y2)=>{const len=Math.hypot(x2-x1,y2-y1),n=Math.ceil(len/2);for(let i=0;i<n;i++){const t=(i+.5)/n;put(g,'fence',x1+(x2-x1)*t,y1+(y2-y1)*t,{width:len/n,height:1.65,depth:.12,rotation:Math.atan2(y2-y1,x2-x1)*180/Math.PI,color:'#a46d42'})}};
+ fence(-4,-4,10.8,-4);fence(14.2,-4,20,-4);fence(-4,-4,-4,18);fence(20,-4,20,18);fence(-4,18,4.8,18);fence(6.2,18,20,18);
+ return validate(p);
+}
+
+export function template(type,name){if(type==='homecraft-signature')return homecraftSignature(name);if(type==='v18-reference')return referenceHouseV18(name);if(type.startsWith('preset-'))return presetProject(type,name);if(type.startsWith('room-'))return roomTemplate(type,name);const p=project(name),l=p.levels[0],P=(x,y)=>({x,y});if(type==='empty')return p;const w=type==='studio'?6:type==='family'?12:9,h=type==='studio'?5:8;rectangle(l,P(0,0),P(w,h));if(type!=='studio'){insertWall(l,P(w*.6,0),P(w*.6,h));insertWall(l,P(w*.6,h/2),P(w,h/2));addOpening(l.walls[4],h*.25,'door');addOpening(l.walls[4],h*.75,'door')}addOpening(l.walls[0],w*.25,'window');addOpening(l.walls[2],w*.25,'door');l.objects.push(object('sofa',P(2,1.2)),object('coffee',P(2,2.2)),object('bed',P(w-1.4,h-1.5)),object('plant',P(.7,.7)));if(type==='family'){const u=level('Obergeschoss',2.7);rectangle(u,P(0,0),P(w,h));insertWall(u,P(w/2,0),P(w/2,h));addOpening(u.walls[4],h/2,'door');p.levels.push(u);l.objects.push({...object('stair',P(4,5)),height:2.7});p.roof='gable'}return p}
 
 export function localPoint(o,p){const a=o.rotation*Math.PI/180,c=Math.cos(a),s=Math.sin(a),x=p.x-o.x,y=p.y-o.y;return{x:x*c+y*s,y:-x*s+y*c}}
 export function stairHeight(link,p){const q=localPoint(link.object,p);for(const s of stairSteps(link.object,link.rise))if(contains(s.polygon,q))return s.height;return null}
