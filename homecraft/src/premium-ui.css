@@ -157,3 +157,63 @@ body .catalogItem{position:relative}body .catalogItem>button:first-child{padding
 
 .hcMaterialUse{background:var(--hc-raised);color:var(--hc-link);font-size:12px}.hcMaterialCard .hcMaterialUse:focus-visible{outline-offset:0}.hcCameraBar button:focus-visible{outline-offset:-3px}.hcObjectPreview[role=status]{color:var(--hc-muted)}
 @media(max-width:360px){.hcProjectFilters{grid-template-columns:1fr}.hcProjectCard .row button{flex:1 0 44%}}
+
+/* RC162: one actual visible viewport. Safe area is reserved once, not in every toolbar. */
+:root{--hc-viewport-height:100dvh;--hc-visible-top:0px}
+html,body{max-width:100%;margin:0}
+body{min-height:var(--hc-viewport-height)}
+body:has(.editor),html:has(.editor){height:var(--hc-viewport-height);min-height:0;overflow:hidden}
+body:has(.editor) #app{height:var(--hc-viewport-height);min-height:0;overflow:hidden}
+body .editor{height:var(--hc-viewport-height);max-height:var(--hc-viewport-height);min-height:0;position:relative;padding:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);overflow:hidden}
+body .editor>header{padding:3px 5px;min-height:54px;flex:0 0 auto;gap:4px}
+body .editor>header h1{min-width:0;flex:1;font-size:clamp(13px,3.8vw,17px)}
+body .editor .editorStatus{padding:3px 7px;min-height:24px;flex:0 0 auto}
+body .editor .editorStatus .status{min-height:0;max-height:2.4em;overflow:auto;overflow-wrap:anywhere}
+body .editor .bar{flex:0 0 auto;min-width:0}
+body .editor .levelSelector,body .editor .modeSegments{min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:thin}
+body .editor .levelSelector>*{flex-shrink:0}
+body .editor .workspace{flex:1 1 0;min-height:72px;min-width:0;overflow:hidden}
+body .editor .plan,body .editor .scene{min-height:0;min-width:0}
+body .editor .inspector{flex:0 1 auto;min-height:0;max-height:min(28dvh,calc(var(--hc-viewport-height) * .28));overflow:auto;overscroll-behavior:contain}
+body .editor .inspector input,body .editor .inspector select,body .editor .inspector button{min-height:48px}
+body .editor .toolDock{flex:0 0 auto;min-width:0}
+body .editor .draftbar{flex:0 0 auto;min-width:0;overflow-x:auto;flex-wrap:nowrap;gap:3px;padding:2px 4px}
+body .editor .draftbar button{flex:0 0 auto;min-width:48px;min-height:48px;padding-inline:5px}
+body .editor .draftbar #draftHint{min-width:100px;flex:1 0 100px;line-height:1.15;max-height:46px;overflow:auto}
+body .editor .draftbar #draftHint small{font-size:11px}
+body .editor .focusControls{max-width:calc(100% - 8px);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+body .editor .focusControls button{flex:0 0 48px}
+body .editor .storageWarning:not([hidden]){flex:0 1 auto;max-height:54px;overflow:auto;margin:0}
+body .modal{inset:calc(var(--hc-visible-top) + var(--safe-top)) var(--safe-right) auto var(--safe-left);height:max(1px,calc(var(--hc-viewport-height) - var(--safe-top) - var(--safe-bottom)));max-height:calc(var(--hc-viewport-height) - var(--safe-top) - var(--safe-bottom));box-sizing:border-box;overflow:hidden;min-height:0}
+body .modal .dialog{max-height:min(85dvh,100%);min-height:0;min-width:0;max-width:100%;overflow:auto;overscroll-behavior:contain}
+body .modal .dialogHeader{position:sticky;top:0;z-index:3}
+body .modal.toolPaletteModal .dialog{max-height:100%;padding-bottom:12px;overflow:auto}
+body .modal:not(.toolPaletteModal) .dialog{padding-bottom:16px}
+body .contextModal .dialog[data-sheet=compact]{max-height:min(42dvh,360px,100%)}
+body .contextModal .dialog[data-sheet=half]{max-height:min(58dvh,100%)}
+body .contextModal .dialog[data-sheet=full]{max-height:min(90dvh,100%)}
+body .hcMainNav{bottom:max(var(--safe-bottom),calc(100dvh - var(--hc-viewport-height)))}
+html.hc-keyboard-open body .hcMainNav{display:none}
+html.hc-keyboard-open body .modal .dialog{max-height:100%}
+html.hc-keyboard-open body .editor .inspector{max-height:36%;overflow:auto}
+html.hc-keyboard-open body .editor{overflow-y:auto}
+body .editor .sectionPanel{max-height:calc(100% - 4px);overflow:auto}
+body .editor:has(#liveSection) .hcCameraBar{visibility:hidden}
+@media(max-width:600px){body .editor>header .hcEditorEmblem{display:none}body .editor .modeSegments{width:100%}body .editor .levelSelector{width:100%}body .editor .levelSelector select{flex:1 0 100px}body .modal:not(.toolPaletteModal){padding:0}}
+@media(max-height:520px) and (orientation:landscape){
+ body .editor>header{min-height:50px;padding-block:1px}
+ body .editor .bar{flex-wrap:nowrap;gap:3px;padding:1px 4px}
+ body .editor .modeSegments{width:auto;flex:1 1 auto;min-width:0}
+ body .editor .levelSelector{width:auto;flex:0 1 auto;max-width:50%}
+ body .editor .modeSegments button span{display:none}
+ body .editor .toolDock #quickStrip{padding-block:1px;flex-wrap:nowrap}
+ body .editor.hcModelMode #toolTabs,body .editor.hcModelMode #tools{display:none}
+ body .editor.hcModelMode #quickStrip{display:flex;overflow-x:auto}
+ body .editor.hcModelMode #hc3DMore{display:flex;align-items:center;justify-content:center;gap:4px;padding:0 6px}
+ body .editor .inspector:not(.hidden){max-height:25%;overflow:auto}
+ body .editor .draftbar #draftHint{flex-basis:110px}
+ body .editor .hcCameraBar{bottom:4px}
+ body .editor .editorStatus{min-height:20px;padding-block:2px}
+}
+@media(max-height:350px){body .editor{overflow-y:auto}body .editor .workspace{min-height:100px;flex:1 0 100px}body .editor .inspector:not(.hidden){max-height:120px}body .modal .dialog{max-height:100%}}
+@media(min-width:1100px){body .editor:not(.focusMode) .inspector:not(.hidden){right:var(--safe-right);top:calc(108px + var(--safe-top));bottom:calc(76px + var(--safe-bottom));max-height:none}}

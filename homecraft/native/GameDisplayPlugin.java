@@ -16,22 +16,27 @@ public class GameDisplayPlugin extends Plugin {
   private View decor;
   private ViewTreeObserver.OnGlobalLayoutListener listener;
   private String previous = "";
+  private boolean keyboardWasVisible = false;
   private JSObject read() {
     WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(getActivity().getWindow().getDecorView());
     Insets safe = insets == null ? Insets.NONE : Insets.max(
       insets.getInsetsIgnoringVisibility(WindowInsetsCompat.Type.displayCutout()),
-      insets.getInsets(WindowInsetsCompat.Type.captionBar() | WindowInsetsCompat.Type.mandatorySystemGestures()));
+      insets.getInsets(WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.mandatorySystemGestures()));
+    boolean keyboard = insets != null && insets.isVisible(WindowInsetsCompat.Type.ime());
+    int imeOverlap = keyboard ? insets.getInsets(WindowInsetsCompat.Type.ime()).bottom : 0;
     // Only reserve the part of the system inset not already excluded by the WebView bounds.
     View web = getBridge() == null ? null : getBridge().getWebView();
     if (web != null && web.getWidth() > 0 && web.getHeight() > 0) {
       View root = getActivity().getWindow().getDecorView();
       int[] a = new int[2], b = new int[2]; root.getLocationOnScreen(a); web.getLocationOnScreen(b);
+      imeOverlap = Math.max(0, imeOverlap - Math.max(0,a[1]+root.getHeight()-b[1]-web.getHeight()));
       safe = Insets.of(Math.max(0,safe.left-Math.max(0,b[0]-a[0])), Math.max(0,safe.top-Math.max(0,b[1]-a[1])), Math.max(0,safe.right-Math.max(0,a[0]+root.getWidth()-b[0]-web.getWidth())), Math.max(0,safe.bottom-Math.max(0,a[1]+root.getHeight()-b[1]-web.getHeight())));
     }
     float d = getContext().getResources().getDisplayMetrics().density;
     JSObject r = new JSObject();
     r.put("top", Math.ceil(safe.top / d)); r.put("right", Math.ceil(safe.right / d));
     r.put("bottom", Math.ceil(safe.bottom / d)); r.put("left", Math.ceil(safe.left / d));
+    r.put("keyboard", keyboard); r.put("imeOverlap", Math.ceil(imeOverlap / d));
     return r;
   }
   @Override public void load() {
@@ -40,6 +45,10 @@ public class GameDisplayPlugin extends Plugin {
       listener = () -> {
         JSObject r = read(); String key = r.toString();
         if (!key.equals(previous)) { previous = key; notifyListeners("insetsChanged", r); }
+        boolean keyboard = r.optBoolean("keyboard", false);
+        boolean dismissed = keyboardWasVisible && !keyboard;
+        keyboardWasVisible = keyboard;
+        if (dismissed) decor.post(() -> ((MainActivity)getActivity()).enterImmersiveMode());
       };
       decor.getViewTreeObserver().addOnGlobalLayoutListener(listener);
     });
