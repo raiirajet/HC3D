@@ -1,7 +1,8 @@
+import {photoForSurface,photoPath} from './photo-materials.js';
 import {materialCanvases} from './graphics.js';
 import {planPatternTransform} from './planner-surfaces.js';
 const images=new Map();
-function imageFor(m){
+function imageFor(m){const photo=photoForSurface(m);if(photo)return photoPath(photo.asset);
  const key=[m.id,m.color,m.pattern].join(':');
  if(images.has(key)){const v=images.get(key);images.delete(key);images.set(key,v);return v}
  const v=materialCanvases(m,256).color.toDataURL('image/png');

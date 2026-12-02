@@ -53,3 +53,6 @@ homecraft/architecture-v18-export/
 homecraft/character-lab/rowan-v20-lod*.glb
 homecraft/character-lab/model-v20-lod*.json
 homecraft/v20-browser-performance.json
+
+# Build-time downloaded, validated CC0 photo PBR images
+homecraft/public/materials/photo/
