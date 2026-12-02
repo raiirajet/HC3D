@@ -109,7 +109,7 @@ body .hcHomeMain #hcSavedProjects{scroll-margin-top:12px}
 /* RC153 second pass: adaptive inspector actions, previews and game control preferences. */
 .hcMainNav button:first-child{color:var(--hc-muted)}.hcMainNav button[aria-current=page]{color:var(--hc-link);font-weight:650}
 .hcRenderedThumb{object-fit:cover}
-.hcSheetControls{display:flex;gap:4px;margin:0 0 12px;position:sticky;top:0;background:var(--hc-surface);z-index:2}
+.hcSheetControls{display:flex;gap:4px;margin:0 0 12px;background:var(--hc-surface)}
 .hcSheetControls button{flex:1;padding:4px;font-size:12px}
 .hcSheetControls button[aria-pressed=true]{border-color:var(--hc-link);color:var(--hc-link);background:var(--hc-raised)}
 .hcRoomPreviewFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
@@ -141,3 +141,7 @@ html body .valley .hcHudSettings input[type=range]{accent-color:var(--hc-accent)
 }
 @media(min-width:1000px){body .contextModal{justify-items:end;align-items:stretch;padding:8px}body .contextModal .dialog{width:min(380px,40vw);max-height:100%;border-radius:20px}.hcSheetControls{display:none}}
 @media(prefers-reduced-motion:no-preference){body .contextModal .dialog{animation:hc-sheet-enter 180ms ease-out}@keyframes hc-sheet-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}}
+
+body .contextModal .dialog{scrollbar-gutter:stable}
+body .catalogItem>button:first-child{padding-right:50px}
+body .catalogItem .fav{font-size:16px}
