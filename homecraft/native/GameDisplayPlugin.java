@@ -1,5 +1,7 @@
 package ch.homecraft.planner;
 import android.content.pm.ActivityInfo;
+import android.os.Build;
+import android.graphics.Rect;
 import android.view.View;
 import android.view.ViewTreeObserver;
 import android.view.WindowManager;
@@ -29,7 +31,15 @@ public class GameDisplayPlugin extends Plugin {
     if (web != null && web.getWidth() > 0 && web.getHeight() > 0) {
       View root = getActivity().getWindow().getDecorView();
       int[] a = new int[2], b = new int[2]; root.getLocationOnScreen(a); web.getLocationOnScreen(b);
-      imeOverlap = Math.max(0, imeOverlap - Math.max(0,a[1]+root.getHeight()-b[1]-web.getHeight()));
+      // WindowMetrics bounds remain the full window even if adjustResize has already shortened the WebView.
+      // Calculate the overlap in screen coordinates, not the keyboard height itself.
+      if (keyboard && Build.VERSION.SDK_INT >= 30) {
+        Rect bounds = getActivity().getWindowManager().getCurrentWindowMetrics().getBounds();
+        int keyboardTop = bounds.bottom - imeOverlap;
+        imeOverlap = Math.max(0, Math.min(web.getHeight(), b[1] + web.getHeight() - keyboardTop));
+      } else {
+        imeOverlap = Math.max(0, imeOverlap - Math.max(0,a[1]+root.getHeight()-b[1]-web.getHeight()));
+      }
       safe = Insets.of(Math.max(0,safe.left-Math.max(0,b[0]-a[0])), Math.max(0,safe.top-Math.max(0,b[1]-a[1])), Math.max(0,safe.right-Math.max(0,a[0]+root.getWidth()-b[0]-web.getWidth())), Math.max(0,safe.bottom-Math.max(0,a[1]+root.getHeight()-b[1]-web.getHeight())));
     }
     float d = getContext().getResources().getDisplayMetrics().density;

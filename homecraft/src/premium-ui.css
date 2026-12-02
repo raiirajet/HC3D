@@ -217,3 +217,15 @@ body .editor:has(#liveSection) .hcCameraBar{visibility:hidden}
 }
 @media(max-height:350px){body .editor{overflow-y:auto}body .editor .workspace{min-height:100px;flex:1 0 100px}body .editor .inspector:not(.hidden){max-height:120px}body .modal .dialog{max-height:100%}}
 @media(min-width:1100px){body .editor:not(.focusMode) .inspector:not(.hidden){right:var(--safe-right);top:calc(108px + var(--safe-top));bottom:calc(76px + var(--safe-bottom));max-height:none}}
+
+/* Keep the editor within the panned visual viewport when text input opens a keyboard.
+   When there is genuinely insufficient space, scroll the editor rather than clipping it. */
+body:has(.editor) #app{position:fixed;inset:var(--hc-visible-top) 0 auto;overflow:hidden}
+body .editor{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+body .editor .editorStatus{margin-top:0}
+body .editor .draftbar #draftHint{scrollbar-width:thin}
+body .modal .dialog :is(input,select,textarea){scroll-margin-block:58px 16px}
+body .modal .dialogHeader{flex-shrink:0}
+body .modal.toolPaletteModal .paletteResults{min-height:60px;flex:1 1 auto;overflow:auto}
+body .modal.toolPaletteModal :is(.paletteFooter,.paletteSearch,.paletteTabs){flex-shrink:0}
+@media(max-height:450px){body .modal.toolPaletteModal .dialog{display:block}body .modal.toolPaletteModal .paletteResults{max-height:none;overflow:visible}body .modal.toolPaletteModal .paletteFooter{margin-top:8px}}

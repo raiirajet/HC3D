@@ -381,3 +381,7 @@
 @media(max-width:380px){.valley-playing #vModelState{max-width:88px;overflow:hidden;text-overflow:ellipsis}}
 
 .valley #vMeterSlider{width:100%;min-height:44px;accent-color:#b58026}.vLandPreview{border:1px solid #cbd9cf;border-radius:12px;padding:8px;margin:6px 0;background:#f9fbf6}.vLandPreview svg{width:100%;max-height:190px;display:block;color:#284838}.vLandLegend{display:flex;justify-content:center;gap:12px;font-size:11px;color:#345843}.vLandLegend span:last-child{color:#79520d}.vLandPreview #vFocusQuote{width:100%;min-height:44px;margin-top:6px}.valley #vQuote{white-space:normal;overflow-wrap:anywhere;font-weight:650}
+
+/* RC162: Valley shares the same visible viewport; the parent already reserves safe insets. */
+.valley{top:var(--hc-visible-top,0px);bottom:auto;height:var(--hc-viewport-height,100dvh);max-height:var(--hc-viewport-height,100dvh)}
+.valley-playing #vLifeHud{inset:0}

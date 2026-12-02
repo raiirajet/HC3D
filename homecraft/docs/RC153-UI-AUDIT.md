@@ -24,3 +24,5 @@ RC156 follow-up: material cards can assign finishes directly to an existing room
 
 ## RC162 fullscreen planner
 RC156 head 2a62ecc passed both Android/PWA CI runs (46887973870 and 46887953535). RC162 adds transparent Android bars, immersive restoration after keyboard dismissal, visible system/cutout/gesture insets and actual visual viewport/IME sizing. Planner uses one safe-area reservation, compact landscape model toolbar, scrollable inspectors and dialogs, and short-screen fallback. PWA requests fullscreen with standalone fallback. Native IME behaviour and physical notches are not proven by simulated browser tests. Existing game logic unchanged; native display bridge remains shared. RC157–160 game work deferred.
+
+RC162 follow-up: on Android API 30+ the IME overlap is measured against full WindowMetrics and actual WebView screen bounds, so an already-resized WebView is not shortened again. Editor scroll fallback keeps controls reachable on genuinely tiny viewports. In the shared Valley layout only viewport height and duplicate safe-area padding are corrected, without modifying gameplay. Added home navigation bounds assertion.
