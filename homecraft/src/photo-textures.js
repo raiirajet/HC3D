@@ -1,19 +1,35 @@
 import * as T from 'three';
 import {photoForSurface,photoPath} from './photo-materials.js';
-// One decoded image/Three Source per active map. Transform-safe clones share GPU storage.
-const sources=new Map();
-function cloneMap(asset,channel,quality,repeat,rotation,repeatY=repeat){
- const url=photoPath(asset,channel,quality);let entry=sources.get(url);
- if(!entry){
-  const base=new T.Texture(),canvas=document.createElement('canvas');canvas.width=canvas.height=1;
-  const ctx=canvas.getContext('2d');ctx.fillStyle=channel==='normal'?'#8080ff':channel==='rough'?'#c8c8c8':'#b0a897';ctx.fillRect(0,0,1,1);
-  base.image=canvas;base.colorSpace=channel==='color'?T.SRGBColorSpace:T.NoColorSpace;base.wrapS=base.wrapT=T.RepeatWrapping;base.minFilter=T.LinearMipmapLinearFilter;base.generateMipmaps=true;
-  entry={base,users:new Set(),loaded:false};sources.set(url,entry);
-  const image=new Image();image.onload=()=>{entry.loaded=true;base.image=image;for(const tex of entry.users)tex.needsUpdate=true};image.onerror=()=>{entry.error=true;console.error('Lokale Fototextur fehlt: '+url)};image.src=url;
+// Share the decoded image across transforms, then upload it at its final size.
+const sources = new Map();
+function cloneMap(asset, channel, quality, repeat, rotation, repeatY = repeat) {
+ const url = photoPath(asset, channel, quality);
+ let entry = sources.get(url);
+ if (!entry) {
+  const image = new Image();
+  entry = {source: new T.Source(image), users: new Set(), loaded: false};
+  sources.set(url, entry);
+  image.onload = () => {
+   entry.loaded = true;
+   for (const texture of entry.users) texture.needsUpdate = true;
+  };
+  image.onerror = () => console.error('Lokale Fototextur fehlt: ' + url);
+  image.src = url;
  }
- const tex=entry.base.clone();tex.repeat.set(repeat,repeatY);tex.rotation=rotation;tex.anisotropy=quality==='high'?8:4;tex.needsUpdate=true;entry.users.add(tex);
- tex.addEventListener('dispose',()=>{entry.users.delete(tex);if(!entry.users.size&&sources.get(url)===entry){sources.delete(url);entry.base.dispose()}});
- return tex;
+ const texture = new T.Texture();
+ texture.source = entry.source;
+ texture.colorSpace = channel === 'color' ? T.SRGBColorSpace : T.NoColorSpace;
+ texture.wrapS = texture.wrapT = T.RepeatWrapping;
+ texture.repeat.set(repeat, repeatY);
+ texture.rotation = rotation;
+ texture.anisotropy = quality === 'high' ? 8 : 4;
+ if (entry.loaded) texture.needsUpdate = true;
+ entry.users.add(texture);
+ texture.addEventListener('dispose', () => {
+  entry.users.delete(texture);
+  if (!entry.users.size && sources.get(url) === entry) sources.delete(url);
+ });
+ return texture;
 }
 export function photoMaps(m,quality='standard',repeat=1,rotation=0,repeatY=repeat){
  // Geometry-only Node consumers have no image decoder; use the established procedural renderer.
