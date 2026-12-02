@@ -1,4 +1,4 @@
-import { roomTemplates, rooms, template, templateChoices } from './core.js';
+import { exampleHouseChoices, roomTemplates, rooms, template, templateChoices } from './core.js';
 import { planExtents } from './studio-pro.js';
 import './project-start.css';
 
@@ -101,6 +101,7 @@ export function showNewProjectDialog({ dialog, opener, onCreate }) {
   const submit = form.querySelector('#newProjectSubmit');
   const groups = [
     ['Grundvorlagen', standardTemplates],
+    ['Beispielhäuser', [{ id: 'homecraft-signature', name: 'HomeCraft Haus' }, ...exampleHouseChoices]],
     ['Hausvorlagen', templateChoices],
     ['Raumvorlagen', roomTemplates],
   ];

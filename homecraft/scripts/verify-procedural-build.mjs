@@ -50,3 +50,13 @@ assert.ok(sw.includes('./architecture-v18-manifest.json'));assert.equal(JSON.par
 for(const p of ['./lighting-lab/index.html','./render-v19-manifest.json']){assert.ok(sw.includes(p),'Missing V19 offline asset '+p);await readFile('dist/'+p)}
 
 const modelBytes=await Promise.all(glbs.map(f=>readFile('dist/assets/'+f)));console.log('V20 total bundled GLB bytes',modelBytes.reduce((s,b)=>s+b.length,0));
+
+// All real photographic maps must be packaged AND precached before release.
+const photos=JSON.parse(await readFile('dist/materials/photo/manifest.json','utf8'));
+const {photoMaterials,photoChannels,photoResolutions}=await import('../src/photo-materials.js');
+const {createHash}=await import('node:crypto');
+assert.equal(photos.license,'CC0-1.0');assert.equal(photos.files.length,photoMaterials.length*Object.keys(photoChannels).length*photoResolutions.length);
+const paths=new Set(photos.files.map(f=>f.path));assert.equal(paths.size,photos.files.length);
+for(const x of photoMaterials)for(const res of photoResolutions)for(const key of Object.keys(photoChannels))assert.ok(paths.has(x.asset+'/'+res+'/'+key+'.jpg'));
+for(const f of photos.files){const path='./materials/photo/'+f.path,b=await readFile('dist/'+path);assert.ok(sw.includes(path),'Missing photo in offline cache '+path);assert.equal(createHash('sha256').update(b).digest('hex'),f.sha256);assert.equal(b.length,f.bytes)}
+assert.ok(sw.includes('./materials/photo/manifest.json'));console.log('Photographic PBR maps verified offline',photos.files.length);

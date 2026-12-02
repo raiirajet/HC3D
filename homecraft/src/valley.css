@@ -422,3 +422,5 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+.valley #vMeterSlider{width:100%;min-height:44px;accent-color:#b58026}.vLandPreview{border:1px solid #cbd9cf;border-radius:12px;padding:8px;margin:6px 0;background:#f9fbf6}.vLandPreview svg{width:100%;max-height:190px;display:block;color:#284838}.vLandLegend{display:flex;justify-content:center;gap:12px;font-size:11px;color:#345843}.vLandLegend span:last-child{color:#79520d}.vLandPreview #vFocusQuote{width:100%;min-height:44px;margin-top:6px}.valley #vQuote{white-space:normal;overflow-wrap:anywhere;font-weight:650}
