@@ -123,7 +123,7 @@ await page.locator('#vOwned').waitFor();
 await page.locator('#vBack').click();
 await page.locator('#valleyEntry').waitFor();
 // Unified RC23: direct editor transfer, placement, persistence, renovation copy.
-await page.setViewportSize({width:900,height:700});await page.locator('#plannerEntry').click();await page.locator('[data-open]').first().click();
+await page.setViewportSize({width:900,height:700});assert.ok(await page.locator('#plannerProjects').isVisible());await page.locator('[data-open]').first().click();
 await page.locator('#menu').click();await page.locator('[data-act="valleyDirect"]').click();await page.locator('#vName').fill('Unified house smoke');await page.locator('#vMode').selectOption('sandbox');await page.locator('#vCreate').click();await page.locator('#vOwned').waitFor();
 assert.notEqual(await page.locator('#vDesign').inputValue(),'');await page.locator('#vPreviewHouse').click();await page.locator('#vPlacement').waitFor();assert.match(await page.locator('#vHouseCheck').textContent(),/Platzierung gültig/);await page.locator('#vPlaceHouse').click();await page.waitForFunction(()=>document.querySelector('#vMessage')?.textContent.includes('Hausrevision 1 gespeichert'));assert.match(await page.locator('#vHouseCurrent').textContent(),/Hausrevision 1/);
 // Reopen a placed home at known walkable positions to exercise the door and cutaway.
