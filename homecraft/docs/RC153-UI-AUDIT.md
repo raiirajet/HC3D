@@ -1,0 +1,7 @@
+# RC153 – Premium UI foundation (partial redesign)
+
+Baseline: main RC151 fcd88708631be63d6122949d0603bdb3b5967e0e; successful PR #13 head 4b276c6a69bb906403ffcfb52fc91b948db8403f, retaining photo materials, original Quaternius GLBs, six examples and independent slab surfaces. PR #11 RC152 is red and not incorporated. No storage schema, ownership rules, asset files or 3D simulation replaced.
+
+Implemented: central dark/light tokens, responsive home navigation linked to real actions, existing example cards on home, project plan thumbnail and metadata, material category/favorite filter, existing game HUD restyling, modal keyboard handling, reduced motion and 48px target improvements. Project thumbnails are actual 2D plan geometry, not rendered 3D. System sans fallback used; no Inter font dependency added. Contrast test verifies selected token combinations, not every legacy state. Existing native and WebGL smoke tests remain enabled.
+
+Pending before release: full component/legacy color audit, three-state sheets, side inspector, actual model thumbnail cache, material recents and live application UI, complete camera/HUD redesign, contextual action and icon audit, native device tests (insets/back/keyboard/orientation, upgrade signing), accessibility audit with screen reader and large fonts, measured device FPS and before/after visual inspection. CI screenshots are after-only; compare to archived baseline artifacts. Do not merge until full review and green CI; debug APK is not store-signed.

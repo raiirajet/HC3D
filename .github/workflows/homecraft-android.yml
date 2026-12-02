@@ -1,7 +1,7 @@
 name: HomeCraft 3D Android and PWA
 on:
   push:
-    branches: [homecraft-3d, main, homecraft-rc14-stabilization, homecraft-procedural-rc80, character-lab-v1, character-lab-v12, character-lab-v13, character-lab-v14, character-lab-v15, character-lab-v16, character-lab-v17, character-lab-v18, character-lab-v19, character-lab-v20, release-rc85, release-rc86, release-rc87, release-rc88, release-rc89, release-rc90, release-rc91, release-rc92, release-rc93, release-rc94, release-rc95, release-rc96, release-rc97, release-rc98, release-rc103, release-rc120, release-rc121, release-rc150, release-rc151]
+    branches: [homecraft-3d, main, homecraft-rc14-stabilization, homecraft-procedural-rc80, character-lab-v1, character-lab-v12, character-lab-v13, character-lab-v14, character-lab-v15, character-lab-v16, character-lab-v17, character-lab-v18, character-lab-v19, character-lab-v20, release-rc85, release-rc86, release-rc87, release-rc88, release-rc89, release-rc90, release-rc91, release-rc92, release-rc93, release-rc94, release-rc95, release-rc96, release-rc97, release-rc98, release-rc103, release-rc120, release-rc121, release-rc150, release-rc151, release-rc153-premium-ui]
     paths: ['homecraft/**', '.github/workflows/homecraft-android.yml']
   pull_request:
     branches: [main, homecraft-3d, homecraft-rc14-stabilization]
@@ -64,6 +64,7 @@ jobs:
           npx playwright install --with-deps chromium
           npm run preview -- --port 4173 > /tmp/homecraft-preview.log 2>&1 &
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node scripts/premium-ui-smoke.mjs
           node scripts/browser-smoke.mjs
           node scripts/release-smoke.mjs
           node scripts/v15-turntable.mjs
@@ -71,7 +72,7 @@ jobs:
           node scripts/v19-light-lab.mjs
       - uses: actions/upload-artifact@v4
         with:
-          name: HomeCraft-RC151-PWA
+          name: HomeCraft-RC153-PWA
           path: homecraft/dist
       - run: npx cap add android
       - run: npx cap sync android
@@ -97,11 +98,11 @@ jobs:
           python3 scripts/verify-brand-apk.py
           python3 -c "import zipfile,json,hashlib; z=zipfile.ZipFile('HomeCraft-3D-debug.apk'); p='assets/public/quaternius/'; m=json.loads(z.read(p+'manifest.json')); assert len(m['files'])==2; assert all(hashlib.sha256(z.read(p+f['path'])).hexdigest()==f['sha256'] for f in m['files']); print('Original Quaternius GLBs packaged')"
           python3 -c "import zipfile,json,hashlib; z=zipfile.ZipFile('HomeCraft-3D-debug.apk'); p='assets/public/materials/photo/'; m=json.loads(z.read(p+'manifest.json')); assert len(m['files'])==102; assert all(hashlib.sha256(z.read(p+f['path'])).hexdigest()==f['sha256'] for f in m['files']); print('CC0 photo textures packaged and verified')"
-      - name: RC151 release evidence
-        run: node scripts/rc151-release-report.mjs
+      - name: RC153 release evidence
+        run: node scripts/rc153-release-report.mjs
       - uses: actions/upload-artifact@v4
         with:
-          name: HomeCraft-RC151-APK
+          name: HomeCraft-RC153-APK
           path: |
             homecraft/HomeCraft-3D-debug.apk
             homecraft/HomeCraft-3D-debug.apk.sha256
@@ -109,10 +110,11 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: HomeCraft-RC151-Development
+          name: HomeCraft-RC153-Development
           path: |
             homecraft/nature-v17-export
             homecraft/architecture-v18-export
+            homecraft/rc153-ui-*.png
             homecraft/planner-materials-*.png
             homecraft/signature-*.png
             homecraft/homecraft-smoke.png
@@ -153,7 +155,7 @@ jobs:
             homecraft/v20-browser-performance.json
             homecraft/character-lab/RC96.md
             homecraft/character-lab/device-acceptance-v20.md
-            homecraft/rc151-release-report.json
+            homecraft/rc153-release-report.json
             homecraft/character-lab/RC97.md
             homecraft/character-lab/RC98.md
             homecraft/character-lab/RC103.md
