@@ -22,5 +22,5 @@ const ids=new Map(photoMaterials.flatMap(x=>[x.id,...x.aliases].map(id=>[id,x]))
 export const photoFor=id=>ids.get(id)||null;
 export function photoForSurface(m){return m?.photoDisabled?null:photoFor(m?.id)}
 export function photoPath(asset,channel='color',quality='standard'){return './materials/photo/'+asset+'/'+(quality==='high'?'2k':'1k')+'/'+channel+'.jpg'}
-export const photoChannels=Object.freeze({color:'diff',normal:'nor_gl',rough:'rough'});
+export const photoChannels=Object.freeze({color:'Diffuse',normal:'nor_gl',rough:'Rough'});
 export const photoResolutions=Object.freeze(['1k','2k']);

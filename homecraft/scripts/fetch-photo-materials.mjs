@@ -14,7 +14,7 @@ for(const material of photoMaterials){
   try{b=await readFile(dest);if(!prior||hash(b)!==prior.sha256)throw Error('not verified');record={...prior,...check(b,res)}}catch{
    // The public API provides official file URLs and checksums, including nonstandard names.
    metadata??=JSON.parse((await request('https://api.polyhaven.com/files/'+material.asset)).toString('utf8'));
-   const entry=metadata[kind]?.[res]?.jpg;if(!entry?.url)throw Error('Missing source '+material.asset+' '+kind+' '+res);
+   const alternatives={Diffuse:['Diffuse','diff','diffuse','Color'],nor_gl:['nor_gl','NormalGL'],Rough:['Rough','rough','Roughness']}[kind];const entry=alternatives.map(k=>metadata[k]?.[res]?.jpg).find(e=>e?.url);if(!entry?.url)throw Error('Missing source '+material.asset+' '+kind+' '+res);
    const parsed=new URL(entry.url);if(parsed.protocol!=='https:'||!['dl.polyhaven.org','cdn.polyhaven.com'].includes(parsed.hostname))throw Error('Unexpected asset host');
    b=await request(entry.url);if(entry.md5&&hash(b,'md5')!==entry.md5.toLowerCase())throw Error('Source checksum mismatch '+path);
    if(Number.isFinite(entry.size)&&b.length!==entry.size)throw Error('Source size mismatch '+path);
