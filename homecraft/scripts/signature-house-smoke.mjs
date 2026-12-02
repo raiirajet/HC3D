@@ -8,7 +8,7 @@ export async function signatureHouseSmoke(browser){
   await page.waitForFunction(()=>{const i=document.querySelector('.hcSignatureHero img');return i?.complete&&i.naturalWidth===360});
   await page.screenshot({path:'signature-home-mobile.png'});
   await page.locator('#exampleGallery').tap();await page.getByRole('dialog',{name:'Beispielhäuser'}).waitFor();
-  assert.equal(await page.locator('.hcExampleCard').count(),6);assert.equal(await page.locator('.hcExampleCard svg').count(),6);
+  const gallery=page.getByRole('dialog',{name:'Beispielhäuser'});assert.equal(await gallery.locator('.hcExampleCard').count(),6);assert.equal(await gallery.locator('.hcExampleCard svg').count(),6);assert.equal(await page.locator('[data-home-template]').count(),6);
   await page.locator('[data-template="example-bungalow"]').tap();await page.locator('#svg [data-wall]').first().waitFor();assert.match(await page.locator('#name').textContent(),/Gartenbungalow/);assert.equal(await page.locator('#levels option').count(),1);assert.ok(await page.locator('#svg [data-room]').count()>=5);
   await page.locator('#back').click();await page.waitForFunction(()=>document.querySelector('#saveIndicator')?.dataset.state==='ok');
   await page.locator('#signatureStart').tap();

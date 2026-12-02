@@ -11,7 +11,7 @@ body {
 body.dark{
  --hc-bg:#0C1016;--hc-secondary:#121821;--hc-surface:#1A222D;--hc-raised:#222C39;
  --hc-text:#F5F7FA;--hc-muted:#A3ADBB;--hc-meta:#8793A3;--hc-accent:#3984F7;
- --hc-on-accent:#0C1016;--hc-link:#8CBAFF;--hc-success:#34C98A;--hc-warning:#F5B942;--hc-error:#FF8790;--hc-border:#394657;
+ --hc-on-accent:#0C1016;--hc-link:#8CBAFF;--hc-success:#34C98A;--hc-warning:#F5B942;--hc-danger:#EF535E;--hc-error:#FF8790;--hc-border:#394657;
  --ui-bg:var(--hc-bg);--ui-card:var(--hc-surface);--ui-ink:var(--hc-text);--ui-muted:var(--hc-muted);--ui-border:var(--hc-border);--ui-accent:var(--hc-link);--ui-soft:var(--hc-raised);--ui-shadow:none;
  background:var(--hc-bg);color:var(--hc-text);color-scheme:dark;
 }
@@ -97,3 +97,11 @@ html body .valley .vFurnishCard button,html body .valley .vFurnishCatBtn,html bo
  .hcHomeMain{margin-left:max(124px,calc((100% - 1100px)/2));max-width:calc(100% - 136px);padding-bottom:24px}
 }
 @media(prefers-reduced-motion:reduce){body :is(button,.modal,.dialog,.valley,.hcMainNav),body .valley *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+body .editor .proStudioDock #smartMagnet[aria-pressed=true],body .editor .smartStudioDock #smartMagnet[aria-pressed=true],body .paletteTabs button[aria-pressed=true]{background:var(--hc-accent);color:var(--hc-on-accent);border-color:var(--hc-accent);box-shadow:none}
+body .editor .proStudioDock .quickStrip button.active{background:var(--hc-accent);color:var(--hc-on-accent);border-color:var(--hc-accent)}
+body .editor .proStudioDock .quickStrip button.active .uiIcon{color:inherit}
+body .catalogItem .fav{min-height:48px;min-width:48px}
+body .contextActions button{min-height:48px}
+body .hcMainNav button:focus-visible{outline-offset:-3px}
+body .hcHomeMain #hcSavedProjects{scroll-margin-top:12px}
