@@ -19,6 +19,11 @@ test('last project and grass exclusions',()=>{
  assert.equal(meadowSurface({x:1,y:1},base,[path],[]),base);
  assert.equal(meadowSurface({x:3,y:3},base,[path],[]),null);
  assert.equal(meadowSurface({x:1,y:1},base,[],[square(0,0,2)]),null);
+ const lawn={kind:'grass',points:square(2,2,3)},water={kind:'water',points:square(3,3,1)};
+ assert.equal(meadowSurface({x:2.5,y:2.5},base,[path,lawn],[]),lawn);
+ assert.equal(meadowSurface({x:3.5,y:3.5},base,[lawn,water],[]),null);
+ assert.equal(meadowSurface({x:11,y:1},base,[],[]),null);
+ assert.equal(meadowSurface({x:1,y:1},null,[],[]),null);
 });
 test('grass and gravel samples are deterministic and varied',()=>{
  for(const kind of ['grass','gravel','oak','tile']){const a=materialSample(kind,.12,.36);assert.deepEqual(a,materialSample(kind,.12,.36));assert.notDeepEqual(a,materialSample(kind,.73,.81));assert.ok(a.every(Number.isFinite))}

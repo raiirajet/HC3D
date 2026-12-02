@@ -15,5 +15,5 @@ export function latestProject(projects){return projects.reduce((latest,p)=>!late
 export function meadowSurface(point,parcel,areas,blocked){
  if(blocked.some(poly=>contains(poly,point)))return null;
  for(let i=areas.length-1;i>=0;i--)if(contains(areas[i].points,point))return areas[i].kind==='grass'?areas[i]:null;
- return parcel&&contains(parcel,point)?parcel:null;
+ return parcel&&contains(parcel.points,point)?parcel:null;
 }
