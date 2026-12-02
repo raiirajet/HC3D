@@ -10,6 +10,12 @@ await page.locator('#valleyEntry').tap();
 await page.locator('#vScene canvas').waitFor();
 await page.locator('#vName').fill('Valley D3 smoke');
 await page.locator('#vCreate').click();
+await page.locator('#vOwned').waitFor();
+await page.locator('#vSide').selectOption('right');await page.locator('#vMeters').fill('4');
+assert.match(await page.locator('#vQuote').textContent(),/500.*600.*100/);assert.match(await page.locator('#vQuote').textContent(),/5[’'\s,.]?000/);assert.equal(await page.locator('#vLandPreview rect[fill="#efbe52"]').count(),1);assert.match(await page.locator('#vArea').textContent(),/500/);
+await page.locator('#vMeters').fill('99');assert.equal(await page.locator('#vBuy').isDisabled(),true);assert.equal(await page.locator('#vLandPreview rect[fill="#efbe52"]').count(),0);
+await page.locator('#vMeterSlider').evaluate(e=>{e.value='2';e.dispatchEvent(new Event('input',{bubbles:true}))});assert.match(await page.locator('#vQuote').textContent(),/550/);
+await page.locator('#vCancel').click();assert.equal(await page.locator('#vBuy').isDisabled(),true);assert.match(await page.locator('#vArea').textContent(),/500/);
 await page.locator('#vStartLife').click();
 await page.waitForFunction(()=>{const c=document.querySelector('#vScene canvas');return c?.dataset.characterRig==='glb-skinned'&&c.dataset.characterOrigin?.startsWith('rowan-v20-lod')&&c.dataset.continuousWardrobe==='true'},{},{timeout:60000});await page.setViewportSize({width:897,height:411});await page.screenshot({path:'homecraft-character-live.png'});await page.setViewportSize({width:411,height:897});
 
