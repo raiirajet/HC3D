@@ -28,3 +28,11 @@ test('last project and grass exclusions',()=>{
 test('grass and gravel samples are deterministic and varied',()=>{
  for(const kind of ['grass','gravel','oak','tile']){const a=materialSample(kind,.12,.36);assert.deepEqual(a,materialSample(kind,.12,.36));assert.notDeepEqual(a,materialSample(kind,.73,.81));assert.ok(a.every(Number.isFinite))}
 });
+
+import {plannerMaterialsFixture} from '../scripts/planner-materials-fixture.mjs';
+import {validate} from '../src/core.js';
+test('browser fixture round-trips through the production import validator',()=>{
+ const p=plannerMaterialsFixture();
+ assert.equal(validate(JSON.parse(JSON.stringify(p))).landscape.length,4);
+ assert.equal(p.graphics.quality,'high');assert.equal(p.graphics.weather,'clear');assert.equal(p.graphics.environment,true);
+});

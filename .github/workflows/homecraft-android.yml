@@ -103,6 +103,7 @@ jobs:
           path: |
             homecraft/nature-v17-export
             homecraft/architecture-v18-export
+            homecraft/planner-materials-*.png
             homecraft/homecraft-smoke.png
             homecraft/homecraft-park-dialogue.png
             homecraft/homecraft-character-live.png
