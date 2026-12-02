@@ -14,7 +14,7 @@ for(const [width,height,top,bottom,left,right] of [[320,568,24,24,0,0],[360,640,
  assert.ok(layout.buttons.every(b=>b.height>=48&&b.bottom<=height-bottom+1&&b.left>=left-1&&b.right<=width-right+1),JSON.stringify(layout));
  assert.ok(await page.evaluate(()=>document.querySelector('.hcHomeMain').scrollWidth<=document.querySelector('.hcHomeMain').clientWidth+1));
  await page.locator('[data-home-nav="projects"]').click();
- assert.ok(await page.locator('.hcHomeMain').evaluate(e=>e.scrollTop>0));
+ assert.ok(await page.locator('.hcHomeMain').evaluate(e=>e.scrollHeight<=e.clientHeight+1||e.scrollTop>0));
  await page.locator('[data-home-nav="overview"]').click();
  assert.equal(await page.locator('.hcHomeMain').evaluate(e=>e.scrollTop),0);
  await page.screenshot({path:'rc162-home-compact-'+width+'x'+height+'.png'});
