@@ -23,6 +23,7 @@ export function bindPremiumDialog(modal){
  let backdrop=null;
  modal.addEventListener('pointerdown',e=>{backdrop=e.target===modal&&e.button===0?{id:e.pointerId,x:e.clientX,y:e.clientY}:null});
  modal.addEventListener('pointercancel',()=>backdrop=null);
+ modal.addEventListener('pointerup',e=>{if(e.target!==modal||e.pointerId!==backdrop?.id)backdrop=null});
  modal.addEventListener('click',e=>{const a=backdrop;backdrop=null;if(e.target!==modal||[...document.querySelectorAll('.modal')].at(-1)!==modal)return;if(a&&Math.hypot(e.clientX-a.x,e.clientY-a.y)<=10){e.preventDefault();e.stopPropagation();close.click()}});
  // Only trap the top dialog; existing direct removal and Android back remain compatible.
  modal.addEventListener('keydown',e=>{if([...document.querySelectorAll('.modal')].at(-1)!==modal)return;if(e.key==='Escape'){e.preventDefault();close.click()}else if(e.key==='Tab'){const list=focusable(),first=list[0],last=list.at(-1);if(!first)return;if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});

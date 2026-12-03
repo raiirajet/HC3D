@@ -3,12 +3,14 @@ export async function signatureHouseSmoke(browser){
  const ctx=await browser.newContext({viewport:{width:411,height:897},isMobile:true,hasTouch:true});
  try{
   const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
-  await page.goto('http://127.0.0.1:4173/');
+  await page.goto('http://127.0.0.1:4173/?plannerAudit=1');
   await page.locator('#signatureStart').waitFor();
   await page.waitForFunction(()=>{const i=document.querySelector('.hcSignatureHero img');return i?.complete&&i.naturalWidth===360});
   await page.screenshot({path:'signature-home-mobile.png'});
   await page.locator('#help').tap();await page.locator('.modal').waitFor();
-  await page.locator('.modal').evaluate(el=>{el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1,button:0,clientX:2,clientY:2}));el.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:2,clientY:2}))});
+  const dlg=await page.locator('.modal .dialog').boundingBox();
+  assert.ok(dlg.y>4,'Mobile dialog should leave a tappable backdrop');
+  await page.touchscreen.tap(10,Math.max(2,Math.floor(dlg.y/2)));
   assert.equal(await page.locator('.modal').count(),0);
 
   await page.locator('#exampleGallery').tap();await page.getByRole('dialog',{name:'Beispielhäuser'}).waitFor();
@@ -27,6 +29,8 @@ export async function signatureHouseSmoke(browser){
   await page.locator('[data-mode="3d"]').tap();await page.locator('#scene canvas').waitFor();
   await page.locator('[data-tool="views"]').evaluate(e=>e.click());await page.locator('[data-view="outside"]').click();
   assert.ok(!(await page.locator('#status').textContent()).includes('3D konnte nicht'));
+  const audit=JSON.parse(await page.locator('#scene canvas').getAttribute('data-wall-audit'));
+  assert.ok(audit.checked>=40,JSON.stringify(audit));assert.deepEqual(audit.failures,[]);
   await page.screenshot({path:'signature-3d.png'});
   await page.locator('[data-mode="2d"]').tap();
   await page.locator('#smartMore').tap();await page.locator('[data-palette-tool="objectsList"]').tap();
