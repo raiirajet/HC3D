@@ -58,7 +58,7 @@ public class GameDisplayPlugin extends Plugin {
       webWidth=web.getWidth();
       // Locate actual top camera cutout in WebView coordinates. Only use a bounded
       // top cutout for an inline header, never guess from the status-bar height.
-      if(displayCutout!=null && cutout.top>0 && bars.top==0) {
+      if(displayCutout!=null && cutout.top>0 && bars.top==0 && displayCutout.getWaterfallInsets().top==0) {
         for(Rect rect:displayCutout.getBoundingRects()) {
           if(rect.top>=displayCutout.getSafeInsetTop() || rect.bottom<=dt) continue;
           int l=Math.max(0,rect.left-(b[0]-a[0])), rr=Math.min(webWidth,rect.right-(b[0]-a[0]));

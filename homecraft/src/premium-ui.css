@@ -288,7 +288,7 @@ html.hc-keyboard-open body #app:has(> .hcHomeMain){grid-template-rows:auto minma
    status/nav strip. Touch targets remain 48px; planner insets stay conservative. */
 body .hcHomeHeader{padding-top:calc(2px + var(--hc-home-top,var(--safe-top)))}
 body .hcMainNav{padding-bottom:calc(2px + var(--hc-home-bottom,var(--safe-bottom)))}
-html.hc-home-cutout-inline body .hcHomeHeader{display:grid;grid-template-columns:var(--hc-home-cutout-lane) minmax(0,1fr) repeat(3,48px);min-height:53px;align-items:center}
+html.hc-home-cutout-inline body .hcHomeHeader{display:grid;grid-template-columns:var(--hc-home-cutout-lane) minmax(0,1fr) repeat(3,48px);min-height:var(--hc-home-header-height,53px);align-items:center}
 html.hc-home-cutout-inline body .hcHomeHeader .hcBrandTitle{grid-column:1}
 html.hc-home-cutout-inline body .hcHomeHeader #privacy{grid-column:3}
 html.hc-home-cutout-inline body .hcHomeHeader #help{grid-column:4}
