@@ -7,6 +7,10 @@ export async function signatureHouseSmoke(browser){
   await page.locator('#signatureStart').waitFor();
   await page.waitForFunction(()=>{const i=document.querySelector('.hcSignatureHero img');return i?.complete&&i.naturalWidth===360});
   await page.screenshot({path:'signature-home-mobile.png'});
+  await page.locator('#help').tap();await page.locator('.modal').waitFor();
+  await page.locator('.modal').evaluate(el=>{el.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,pointerId:1,button:0,clientX:2,clientY:2}));el.dispatchEvent(new MouseEvent('click',{bubbles:true,clientX:2,clientY:2}))});
+  assert.equal(await page.locator('.modal').count(),0);
+
   await page.locator('#exampleGallery').tap();await page.getByRole('dialog',{name:'Beispielhäuser'}).waitFor();
   const gallery=page.getByRole('dialog',{name:'Beispielhäuser'});assert.equal(await gallery.locator('.hcExampleCard').count(),6);assert.equal(await gallery.locator('.hcExampleCard svg').count(),6);assert.equal(await page.locator('[data-home-template]').count(),6);
   await page.locator('[data-template="example-bungalow"]').tap();await page.locator('#svg [data-wall]').first().waitFor();assert.match(await page.locator('#name').textContent(),/Gartenbungalow/);assert.equal(await page.locator('#levels option').count(),1);assert.ok(await page.locator('#svg [data-room]').count()>=5);
@@ -24,6 +28,17 @@ export async function signatureHouseSmoke(browser){
   await page.locator('[data-tool="views"]').evaluate(e=>e.click());await page.locator('[data-view="outside"]').click();
   assert.ok(!(await page.locator('#status').textContent()).includes('3D konnte nicht'));
   await page.screenshot({path:'signature-3d.png'});
+  await page.locator('[data-mode="2d"]').tap();
+  await page.locator('#smartMore').tap();await page.locator('[data-palette-tool="objectsList"]').tap();
+  await page.locator('[data-find-object]').first().tap();await page.locator('#hcInspectorClose').waitFor();
+  await page.locator('#hcInspectorClose').tap();assert.ok(await page.locator('#inspector').evaluate(e=>e.classList.contains('hidden')));
+  await page.locator('#smartMore').tap();await page.locator('[data-palette-tool="objectsList"]').tap();
+  await page.locator('[data-find-object]').first().tap();await page.locator('#hcInspectorClose').waitFor();
+  await page.keyboard.press('Escape');assert.ok(await page.locator('#inspector').evaluate(e=>e.classList.contains('hidden')));
+  await page.locator('[data-mode="3d"]').tap();await page.locator('#scene canvas').waitFor();
+  await page.locator('#zoomIn').tap();await page.locator('#zoomOut').tap();
+
+
   await page.locator('#back').click();await page.waitForFunction(()=>document.querySelector('#saveIndicator')?.dataset.state==='ok');
   await page.evaluate(async()=>{await navigator.serviceWorker.ready});await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
   await ctx.setOffline(true);await page.reload();await page.locator('#lastProject').tap();await page.locator('#svg [data-wall]').first().waitFor();assert.equal(await page.locator('#levels option').count(),2);assert.deepEqual(errors,[]);

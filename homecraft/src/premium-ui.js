@@ -18,6 +18,12 @@ export function bindPremiumDialog(modal){
  const previous=document.activeElement,section=modal.querySelector('[role="dialog"]'),close=modal.querySelector('[data-close]');
  if(!section||!close)return;
  const focusable=()=>[...section.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href],[tabindex="0"]')].filter(e=>e.getClientRects().length&&e.tabIndex>=0);
+ // A real backdrop tap closes only the top dialog. A drag starting in a form
+ // never counts as a dismissal; the underlying editor must not receive the tap.
+ let backdrop=null;
+ modal.addEventListener('pointerdown',e=>{backdrop=e.target===modal&&e.button===0?{id:e.pointerId,x:e.clientX,y:e.clientY}:null});
+ modal.addEventListener('pointercancel',()=>backdrop=null);
+ modal.addEventListener('click',e=>{const a=backdrop;backdrop=null;if(e.target!==modal||[...document.querySelectorAll('.modal')].at(-1)!==modal)return;if(a&&Math.hypot(e.clientX-a.x,e.clientY-a.y)<=10){e.preventDefault();e.stopPropagation();close.click()}});
  // Only trap the top dialog; existing direct removal and Android back remain compatible.
  modal.addEventListener('keydown',e=>{if([...document.querySelectorAll('.modal')].at(-1)!==modal)return;if(e.key==='Escape'){e.preventDefault();close.click()}else if(e.key==='Tab'){const list=focusable(),first=list[0],last=list.at(-1);if(!first)return;if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
  close.addEventListener('click',()=>{if(previous?.isConnected)previous.focus({preventScroll:true})});

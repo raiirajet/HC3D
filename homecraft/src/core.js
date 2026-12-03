@@ -67,17 +67,17 @@ export function homecraftSignature(name='HomeCraft Haus'){
  const shell=l=>[edge(l,.125,.125,10.875,.125,.25,true),edge(l,10.875,.125,10.875,10.875,.25,true),edge(l,.125,10.875,10.875,10.875,.25,true),edge(l,.125,.125,.125,10.875,.25,true)];
  const [gn,ge,gs,gw]=shell(g);
  win(gn,2.95,1.8);door(gn,5.5,2,2.56);win(gn,8.55,.8,2,.6);win(gn,10,.8,2,.6);
- win(gs,1.55,1.8);win(gs,6.25,3,2.6,0);door(gs,8.55,1.3,2.6);win(gw,5.75,1.2,.6,1.8);
+ win(gs,1.55,1.8);win(gs,6.25,3,2.6,0);door(gs,8.55,1.3,2.6);win(gw,2.0,1.5,1.25,.95);win(gw,5.75,1.2,.6,1.8);win(gw,8.8,1.8,1.35,.95);
  const ga=edge(g,4.225,.125,4.225,4.45);door(ga,.55,.9);
  edge(g,.125,4.45,4.225,4.45,.16);const gb=edge(g,3.975,4.45,3.975,6.775,.16);door(gb,1.12,.7);
  edge(g,.125,6.775,4.225,6.775);edge(g,6.65,5.25,6.65,7.1,.16);edge(g,6.65,5.25,10.875,5.25,.16);
  // Garage and utility wing: 3 m extension, 1.55 m setback at the north.
  const garageN=edge(g,10.875,1.55,13.875,1.55,.25,true);door(garageN,1.5,2.5,2.6);
- edge(g,13.875,1.55,13.875,10.875,.25,true);const garageS=edge(g,10.875,10.875,13.875,10.875,.25,true);win(garageS,1.8,1.2,.6,2);
+ const garageE=edge(g,13.875,1.55,13.875,10.875,.25,true);win(garageE,3.0,1.2,.65,1.7);win(garageE,7.8,1.2,.65,1.7);const garageS=edge(g,10.875,10.875,13.875,10.875,.25,true);win(garageS,1.8,1.2,.6,2);
  const util=edge(g,10.875,7.775,13.875,7.775,.16);door(util,.9,.9);door(ge,4.55,.9);
  const [un,ue,us,uw]=shell(u);
  win(un,2.95);win(un,5.7);win(un,8.7,.8,2.7,0);win(un,10.1,.8,2.7,0);
- win(us,5.3);win(us,8.5);win(uw,4.65,1.2,.6,1.8);win(uw,6.35,1.2,.6,1.8);door(ue,5.75,1.2,2.66);
+ win(us,1.25,1.2,1.25,1);win(us,5.3);win(us,8.5);win(uw,1.8,1.5,1.35,.95);win(uw,4.65,1.2,.6,1.8);win(uw,6.35,1.2,.6,1.8);win(ue,2.0,1.6,1.35,.95);door(ue,5.75,1.2,2.66);win(ue,8.7,1.8,1.35,.95);
  edge(u,4.225,.125,4.225,3.8);edge(u,7.95,.125,7.95,3.8,.16);
  const ua=edge(u,.125,3.8,4.225,3.8);door(ua,3.45,.9);
  const ub=edge(u,4.225,3.8,7.95,3.8);door(ub,1.15,.9);
