@@ -385,3 +385,13 @@
 /* RC162: Valley shares the same visible viewport; the parent already reserves safe insets. */
 .valley{top:var(--hc-visible-top,0px);bottom:auto;height:var(--hc-viewport-height,100dvh);max-height:var(--hc-viewport-height,100dvh)}
 .valley-playing #vLifeHud{inset:0}
+
+/* Visual character palette; native color picker remains accessible on mobile. */
+.valley #vProfileFields .vColorField{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:6px 8px;align-items:center;border:1px solid #91a69a66;border-radius:12px;padding:8px}
+.valley #vProfileFields .vColorField[hidden]{display:none}
+.valley .vColorField>span{grid-column:1/-1;font-weight:700;font-size:13px}
+.valley .vColorSwatches{display:flex;flex-wrap:wrap;gap:5px}
+.valley #vCharacterPanel .vColorSwatches button{margin:0;width:44px;height:44px;min-height:44px;min-width:44px;border:2px solid #7e918e;border-radius:11px;padding:0}
+.valley #vCharacterPanel .vColorSwatches button[aria-pressed=true]{outline:3px solid #2563eb;outline-offset:1px}
+.valley #vCharacterPanel input[type=color]{width:56px;height:48px;min-height:48px;padding:3px;border-radius:8px;cursor:pointer}
+.valley .vColorField select{grid-column:1/-1}
