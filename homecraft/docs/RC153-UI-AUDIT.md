@@ -32,3 +32,6 @@ Both 11f11ae builds passed unit tests, GLB validation and production web compila
 
 ## RC162 compact home follow-up
 The home now uses a viewport-bounded grid with a compact header, independently scrolling main content and non-overlapping bottom navigation (sidebar on wide screens). Insets are painted into the header/navigation once. Primary create action spans the phone grid; import and backup share the next row. Smaller logos, previews, typography and spacing preserve 48px actionable targets. Overview scrolls the content container. Browser tests cover 320/360/411px portrait, 897px landscape and desktop, with simulated native insets. Physical Android validation remains pending.
+
+## RC162 immersive home follow-up
+Native bridge reports visible bars, physical cutout bounds and mandatory swipe insets separately. The home header can reuse a small centered camera band only if the title and all three 48px controls fit on separate sides; otherwise the entire hard top inset is reserved. Bottom navigation reserves the actual cutout/visible bar plus the swipe inset minus 12px of non-content allowance, with no change to conservative planner/game safe areas. Width mismatch disables inline mode after orientation change. Added unit coverage and browser layout assertions. Device-specific insets and OEM immersive behaviour require physical Android verification.
