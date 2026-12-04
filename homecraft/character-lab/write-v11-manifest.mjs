@@ -1,3 +1,0 @@
-import {readFileSync,writeFileSync} from 'node:fs';import {createHash} from 'node:crypto';
-const dir=new URL('./',import.meta.url),levels=[0,1,2].map(lod=>{const file='rowan-v11-lod'+lod+'.glb',b=readFileSync(new URL(file,dir)),stats=JSON.parse(readFileSync(new URL('model-v11-lod'+lod+'.json',dir)));return {lod,file,sha256:createHash('sha256').update(b).digest('hex'),...stats}});
-writeFileSync(new URL('manifest-v11.json',dir),JSON.stringify({id:'rowan',version:11,status:'engineering-pilot-not-art-approved',source:['build-rowan-v11.mjs','continuous-body-v11.mjs'],license:'Original HC3D procedural model; no third-party model or texture incorporated',units:'metres',up:'+Y',forward:'+Z',rig:'38 joints, V6-compatible',levels},null,2));

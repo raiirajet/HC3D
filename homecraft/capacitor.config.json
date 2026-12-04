@@ -1,8 +1,5 @@
 {
-  "appId": "ch.homecraft.planner",
-  "appName": "HomeCraft 3D",
-  "webDir": "dist",
-  "android": {
-    "adjustMarginsForEdgeToEdge": "disable"
-  }
+  "appId": "ch.homecraft.planner.clean",
+  "appName": "HomeCraft Plan",
+  "webDir": "dist"
 }

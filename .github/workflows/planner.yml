@@ -1,0 +1,53 @@
+name: Planner 1.0 Android
+on:
+  push:
+    branches: ['rebuild/planner-v1', main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: homecraft
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - run: |
+          npx playwright install --with-deps chromium
+          npm run preview -- --port 4173 > /tmp/planner.log 2>&1 &
+          for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node scripts/smoke.mjs
+      - run: npx cap add android
+      - run: npx cap sync android
+      - run: chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+        working-directory: homecraft/android
+      - run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk HomeCraft-Plan-v1-debug.apk
+          unzip -tq HomeCraft-Plan-v1-debug.apk
+          sha256sum HomeCraft-Plan-v1-debug.apk > HomeCraft-Plan-v1-debug.apk.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HomeCraft-Plan-v1-APK
+          path: |
+            homecraft/HomeCraft-Plan-v1-debug.apk
+            homecraft/HomeCraft-Plan-v1-debug.apk.sha256
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HomeCraft-Plan-v1-Web
+          path: homecraft/dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Planner-Smoke
+          path: homecraft/planner-smoke.png

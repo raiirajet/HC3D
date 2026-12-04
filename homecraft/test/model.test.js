@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {snapPoint,validWall,history,empty,sanitize,project} from '../src/model.js';
+const a={x:0,y:0},b={x:4,y:0},walls=[{id:'1',a,b}];
+test('endpoint priority',()=>assert.deepEqual(snapPoint({x:4.08,y:.08},walls,null,60).point,b));
+test('segment projection',()=>assert.deepEqual(snapPoint({x:2,y:.1},walls,null,60).point,{x:2,y:0}));
+test('orthogonal angle',()=>assert.equal(snapPoint({x:3.02,y:.08},[],a,60).point.y,0));
+test('diagonal angle',()=>{const p=snapPoint({x:2,y:2.02},[],a,60).point;assert.ok(Math.abs(p.x-p.y)<1e-9);});
+test('magnet off',()=>assert.deepEqual(snapPoint({x:2.03,y:.1},walls,a,60,false).point,{x:2.03,y:.1}));
+test('grid',()=>assert.deepEqual(snapPoint({x:1.23,y:2.46},[],null,60).point,{x:1.2,y:2.5}));
+test('minimum length',()=>{assert.equal(validWall(a,a),false);assert.equal(validWall(a,b),true);});
+test('undo redo and branch',()=>{const h=history(empty());h.commit({...h.value,walls});h.undo();assert.equal(h.value.walls.length,0);h.redo();assert.equal(h.value.walls.length,1);h.undo();h.commit(empty());assert.equal(h.canRedo,false);});
+test('invalid storage',()=>assert.deepEqual(sanitize({version:0}),empty()));
+test('projection is bounded',()=>assert.deepEqual(project({x:7,y:3},a,b),b));
