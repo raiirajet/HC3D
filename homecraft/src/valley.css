@@ -379,3 +379,68 @@
 .valley-playing .vContextActions button{min-height:44px}
 @media(max-height:480px){.valley-playing .vLifeTop{top:4px;min-height:46px}.valley-playing #vClimateHud,.valley-playing #vMiniWrap{top:56px}.valley-playing #vLifeHud #vNeeds{top:83px}.valley-playing #vMiniWrap{width:100px}.valley-playing #vLifeHud #vNeeds{width:195px}}
 @media(max-width:380px){.valley-playing #vModelState{max-width:88px;overflow:hidden;text-overflow:ellipsis}}
+
+.valley #vMeterSlider{width:100%;min-height:44px;accent-color:#b58026}.vLandPreview{border:1px solid #cbd9cf;border-radius:12px;padding:8px;margin:6px 0;background:#f9fbf6}.vLandPreview svg{width:100%;max-height:190px;display:block;color:#284838}.vLandLegend{display:flex;justify-content:center;gap:12px;font-size:11px;color:#345843}.vLandLegend span:last-child{color:#79520d}.vLandPreview #vFocusQuote{width:100%;min-height:44px;margin-top:6px}.valley #vQuote{white-space:normal;overflow-wrap:anywhere;font-weight:650}
+
+/* RC162: Valley shares the same visible viewport; the parent already reserves safe insets. */
+.valley{top:var(--hc-visible-top,0px);bottom:auto;height:var(--hc-viewport-height,100dvh);max-height:var(--hc-viewport-height,100dvh)}
+.valley-playing #vLifeHud{inset:0}
+
+/* Visual character palette; native color picker remains accessible on mobile. */
+.valley #vProfileFields .vColorField{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) 56px;gap:6px 8px;align-items:center;border:1px solid #91a69a66;border-radius:12px;padding:8px}
+.valley #vProfileFields .vColorField[hidden]{display:none}
+.valley .vColorField>span{grid-column:1/-1;font-weight:700;font-size:13px}
+.valley .vColorSwatches{display:flex;flex-wrap:wrap;gap:5px}
+.valley #vCharacterPanel .vColorSwatches button{margin:0;width:44px;height:44px;min-height:44px;min-width:44px;border:2px solid #7e918e;border-radius:11px;padding:0}
+.valley #vCharacterPanel .vColorSwatches button[aria-pressed=true]{outline:3px solid #2563eb;outline-offset:1px}
+.valley #vCharacterPanel input[type=color]{width:56px;height:48px;min-height:48px;padding:3px;border-radius:8px;cursor:pointer}
+.valley .vColorField select{grid-column:1/-1}
+
+/* RC179–182: dedicated compact placement panel with accessible controls. */
+.valley-furnishing #vEconomyPanel{max-width:min(380px,96vw);max-height:90%;overflow:auto}
+.valley .vPlacementPlan{display:block;width:100%;height:clamp(110px,26vh,220px);background:#e4e6e2;border-radius:8px;touch-action:none;user-select:none}
+.valley .vPlacementFields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.valley .vPlacementFields label{font-size:12px;min-width:0}.valley .vPlacementFields input{width:100%;min-width:0}
+.valley .vPlacementButtons{display:flex;flex-wrap:wrap;gap:5px}.valley .vPlacementButtons button{min-height:48px}
+.valley .vLivePlacement [data-state=blocked]{color:#ff9ba7}.valley .vLivePlacement [data-state=warning]{color:#ffd27a}.valley .vLivePlacement [data-state=clear]{color:#8ce6b5}
+@media(orientation:landscape) and (min-width:650px){.valley-furnishing #vEconomyPanel{left:auto;right:8px;transform:none;width:min(360px,44vw);top:8px;bottom:8px}}
+
+/* Outside taps close panels, but cannot trigger movement or another action. */
+.valley .vPanelBackdrop{position:absolute;inset:0;z-index:7;pointer-events:auto;background:#08111955;touch-action:none}
+.valley .vPanelBackdrop[hidden]{display:none!important}
+.valley #vEconomyPanel,.valley #vCharacterPanel,.valley #vDashboardPanel{z-index:9;max-height:calc(100% - 12px);overscroll-behavior:contain}
+.valley-furnishing .vPanelBackdrop{display:none!important}
+
+/* RC194: a compact game dashboard with a fixed-access header, not large tiles. */
+.valley-playing #vDashboardPanel{inset:8px auto 8px 8px;width:min(520px,calc(100% - 16px));max-height:calc(100% - 16px);padding:8px 10px;border:1px solid var(--hc-border);border-radius:14px;overflow-y:auto}
+.valley #vDashboardPanel .vDashHeader{position:sticky;top:-8px;z-index:2;padding:0 0 4px;margin:0 0 5px;background:var(--hc-surface);border-bottom:1px solid var(--hc-border);gap:5px}
+.valley #vDashboardPanel .vDashHeader h2{font-size:17px;line-height:1.15;margin:0}
+.valley #vDashboardPanel .vDashHeader small{display:none}
+.valley #vDashboardPanel .vDashHeader button{min-height:48px;padding:5px 8px;width:auto}
+.valley #vDashStats{gap:4px;margin:4px 0 7px}
+.valley #vDashStats>div{padding:5px 6px;min-width:0}
+.valley #vDashStats small{font-size:10px}
+.valley #vDashStats strong{font-size:13px;overflow-wrap:anywhere}
+.valley .vDashCategory{margin-bottom:7px}
+.valley .vDashCategory h3{font-size:12px;margin:4px 0 3px}
+.valley-playing .vDashGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+html body .valley .vDashGrid button{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;gap:6px;min-height:48px;padding:5px 6px;text-align:left;border-radius:9px}
+html body .valley .vDashGrid button b{width:28px;height:28px;border-radius:7px}
+html body .valley .vDashGrid button b svg{width:17px;height:17px}
+.valley .vDashGrid button strong{font-size:12px;line-height:1.2;overflow-wrap:anywhere}
+.valley .vDashGrid button small{display:none}
+.valley .vDashGrid button[hidden]{display:none!important}
+.valley-playing #vEconomyPanel,.valley-playing #vCharacterPanel{padding:8px 10px;max-height:calc(100% - 16px);border-radius:14px;scrollbar-width:thin;scroll-padding-top:55px}
+.valley .hcValleyPanelHead{position:sticky;top:-8px;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:6px;background:var(--hc-surface);border-bottom:1px solid var(--hc-border);margin-bottom:5px;min-height:48px}
+.valley .hcValleyPanelHead h3{font-size:16px;line-height:1.2;margin:0;min-width:0;overflow-wrap:anywhere}
+.valley #vCharacterPanel #vCharacterClose,.valley #vEconomyPanel #vEconomyClose{width:48px;height:48px;min-height:48px;margin:0;padding:0;flex:0 0 48px;border-color:transparent;background:transparent}
+.valley #vEconomyInfo{font-size:12px;line-height:1.3;margin:4px 0}
+.valley .hcValleyPanelFoot{margin-top:4px}
+.valley #vDashboardPanel #vDashBuild{min-height:48px}
+.valley #vWishesCard{margin:7px 0}
+@media(orientation:landscape) and (max-height:560px){.valley-playing #vDashboardPanel{width:min(500px,62%);left:8px;right:auto}.valley-playing #vEconomyPanel:not([hidden]),.valley-playing #vCharacterPanel:not([hidden]){left:auto;right:8px;transform:none;width:min(390px,54%)}.valley-furnishing #vEconomyPanel:not([hidden]){width:min(360px,44vw)}}
+
+/* Keep important game controls visible when auxiliary panels scroll. */
+.valley #vEconomyPanel .hcValleyPanelHead,.valley #vCharacterPanel .hcValleyPanelHead{position:sticky;top:-8px;z-index:5}
+.valley #vDashboardPanel .vDashHeader button{flex-shrink:0}
+@media(max-width:360px){.valley #vDashboardPanel .vDashGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.valley #vDashboardPanel .vDashGrid button{grid-template-columns:22px minmax(0,1fr)}.valley #vDashboardPanel .vDashGrid button b{width:22px;height:22px}}

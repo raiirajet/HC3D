@@ -1,0 +1,6 @@
+import {readdir,readFile,writeFile} from 'node:fs/promises';import {join} from 'node:path';import {createHash} from 'node:crypto';import assert from 'node:assert/strict';
+const hash=b=>createHash('sha256').update(b).digest('hex');
+async function files(dir,prefix=''){const out=[];for(const e of await readdir(dir,{withFileTypes:true})){const p=prefix+e.name;if(e.isDirectory())out.push(...await files(join(dir,e.name),p+'/'));else if(p!=='sw.js')out.push('./'+p)}return out}
+const paths=(await files('dist')).sort(),sw=await readFile('dist/sw.js','utf8'),p=JSON.parse(await readFile('package.json'));
+const match=sw.match(/const CACHE='homecraft-([a-f0-9]{16})',ASSETS=(\[[^\n]*?\]);/);assert.ok(match,'Service worker cache manifest missing');assert.deepEqual(JSON.parse(match[2]),paths);
+assert.ok(paths.includes('./index.html'));assert.ok(paths.some(x=>x.startsWith('./assets/')&&x.endsWith('.js')));const digest=createHash('sha256');let bytes=0;for(const path of paths){const b=await readFile(join('dist',path));bytes+=b.length;digest.update(b)}assert.equal(match[1],digest.digest('hex').slice(0,16));await writeFile('rc190-pwa-integrity.json',JSON.stringify({version:p.version,cacheVersion:match[1],files:paths.length,bytes,serviceWorkerSha256:hash(sw),indexSha256:hash(await readFile('dist/index.html')),verified:true},null,2));

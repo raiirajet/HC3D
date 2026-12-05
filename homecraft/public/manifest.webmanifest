@@ -3,9 +3,9 @@
   "short_name": "HomeCraft",
   "start_url": "./",
   "scope": "./",
-  "display": "standalone",
-  "background_color": "#102b2b",
-  "theme_color": "#102b2b",
+  "display": "fullscreen",
+  "background_color": "#0C1016",
+  "theme_color": "#0C1016",
   "icons": [
     {
       "src": "icon-192.png",

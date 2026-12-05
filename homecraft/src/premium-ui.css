@@ -1,0 +1,520 @@
+/* RC153: shared presentation layer, original layout and game actions retained. */
+body {
+ --hc-bg:#F5F6F8;--hc-secondary:#EBEEF2;--hc-surface:#FFFFFF;--hc-raised:#EBEEF2;
+ --hc-text:#18212D;--hc-muted:#626E7E;--hc-meta:#626E7E;--hc-accent:#2563EB;
+ --hc-on-accent:#FFFFFF;--hc-link:#1D4ED8;--hc-success:#13734B;--hc-warning:#8A5700;--hc-error:#B42334;--hc-border:#D4DAE2;
+ --hc-radius:16px;--hc-control-radius:12px;--hc-touch:48px;--hc-fast:100ms;--hc-transition:180ms;
+ --ui-bg:var(--hc-bg);--ui-card:var(--hc-surface);--ui-ink:var(--hc-text);--ui-muted:var(--hc-muted);--ui-border:var(--hc-border);--ui-accent:var(--hc-link);--ui-soft:var(--hc-secondary);--ui-shadow:none;
+ background:var(--hc-bg);color:var(--hc-text);font:15px/1.45 Inter,system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+ color-scheme:light;
+}
+body.dark{
+ --hc-bg:#0C1016;--hc-secondary:#121821;--hc-surface:#1A222D;--hc-raised:#222C39;
+ --hc-text:#F5F7FA;--hc-muted:#A3ADBB;--hc-meta:#8793A3;--hc-accent:#3984F7;
+ --hc-on-accent:#0C1016;--hc-link:#8CBAFF;--hc-success:#34C98A;--hc-warning:#F5B942;--hc-danger:#EF535E;--hc-error:#FF8790;--hc-border:#394657;
+ --ui-bg:var(--hc-bg);--ui-card:var(--hc-surface);--ui-ink:var(--hc-text);--ui-muted:var(--hc-muted);--ui-border:var(--hc-border);--ui-accent:var(--hc-link);--ui-soft:var(--hc-raised);--ui-shadow:none;
+ background:var(--hc-bg);color:var(--hc-text);color-scheme:dark;
+}
+body :is(button,input:not([type=checkbox]):not([type=radio]),select,textarea){font-family:inherit;border-radius:var(--hc-control-radius);color:var(--hc-text);background-color:var(--hc-surface);border-color:var(--hc-border)}
+body button,body select,body input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]){min-height:var(--hc-touch)}
+body button{min-width:var(--hc-touch);transition:background-color var(--hc-fast),border-color var(--hc-fast),opacity var(--hc-fast)}
+body button:active:not(:disabled){opacity:.82}
+body :is(button,input,select,textarea,a):focus-visible{outline:3px solid var(--hc-link)!important;outline-offset:2px}
+body :is(button.primary,.primary,button[aria-pressed=true].active,.hcModeTile){background:var(--hc-accent)!important;color:var(--hc-on-accent)!important;border-color:var(--hc-accent)!important}
+body :is(button.primary,.primary,button.active) .uiIcon{color:inherit}
+body :is(header,.editorStatus){background:var(--hc-secondary);color:var(--hc-text);border-color:var(--hc-border)}
+body header button{background:var(--hc-surface);color:var(--hc-text);border:1px solid var(--hc-border);width:48px}
+body .editor>header button{min-width:48px;width:48px;min-height:48px}
+body .editorStatus .saveIndicator{color:var(--hc-muted)}
+body .editorStatus .saveIndicator[data-state=error],body .storageWarning,body .danger{color:var(--hc-error)}
+body :is(.project,.dialog,.inspector,.menuTile,.contextSummary,.paletteGrid button){background:var(--hc-surface);color:var(--hc-text);border-color:var(--hc-border);box-shadow:none}
+body .project{border-radius:var(--hc-radius)}
+body .dialogHeader{background:var(--hc-surface)}
+body .dialogHeader h2{font-size:21px;font-weight:600}
+body .dialogHeader button{width:48px;border-radius:12px;color:var(--hc-text)}
+body .contextModal .dialog{border-radius:24px 24px 0 0}
+body .editor .bar,body .editor .tools,body .editor .toolDock,body .editor .inspector{background:var(--hc-surface);border-color:var(--hc-border)}
+body .editor .bar button,body .editor .levelSelector select,body .editor .quickStrip button,body .editor .focusControls button,body .editor .draftbar button{min-height:48px;min-width:48px}
+body .editor .proStudioDock .quickStrip{grid-template-columns:repeat(7,minmax(48px,1fr))}
+body .editor .modeSegments button{min-height:48px}
+body .editor :is(.quickStrip,.modeSegments,.levelSelector,.tools){scrollbar-width:thin}
+body .editor .draftbar{background:var(--hc-secondary);color:var(--hc-text)}
+body .editor .draftbar span{color:var(--hc-text)}
+body .editor .draftbar #draftExact{background:var(--hc-surface)}
+body .editor .quickStrip button.active,body .editor .bar button.active,body .editor .toolTabs button.active{color:var(--hc-link);background:var(--hc-raised);border-color:var(--hc-link)}
+body .editor .status{color:var(--hc-text)}
+body .homeToast{background:var(--hc-raised);color:var(--hc-text);border:1px solid var(--hc-border);bottom:calc(78px + var(--safe-bottom))}
+.hcHomeMain{max-width:1100px;padding:16px 16px calc(88px + var(--safe-bottom))}
+.hcHomeHeader{padding:8px 12px}
+.hcHomeMain h2{font-size:22px;font-weight:600;margin:12px 0}
+.hcHomeMain .homeActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.hcHomeMain .homeActions button{white-space:normal;min-width:0;justify-content:center;text-align:center}
+.hcHomeMain #lastProject{grid-column:1/-1;justify-content:flex-start;overflow-wrap:anywhere;text-align:left}
+.hcHomeMain .hcModeTile{min-height:48px!important;border-radius:12px!important;box-shadow:none}
+.hcHomeMain .hcSignatureHero{box-shadow:none}
+.hcHomeMain .hcExampleGrid{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.hcHomeMain .hcExampleCard{border-radius:16px}
+.hcHomeMain .hcProjectCard{display:flex;flex-direction:column;gap:6px;padding:12px;min-width:0}
+.hcProjectCard :is(h3,p){margin:0;overflow-wrap:anywhere}
+.hcProjectCard h3{font-size:17px;font-weight:600}
+.hcProjectMeta,.hcEmpty,.hcMaterialCard small{font-size:12px;color:var(--hc-muted)}
+.hcProjectCard .row{margin-top:6px;gap:4px}
+.hcProjectCard .row button{flex:1;padding-inline:6px}
+.hcPlanThumb,.hcPlanEmpty{display:block;width:100%;aspect-ratio:164/104;border-radius:10px;max-height:150px;background:var(--hc-secondary)}
+.hcPlanEmpty{display:grid;place-items:center;font-size:12px;color:var(--hc-muted)}
+.hcMainNav{position:fixed;z-index:8;left:var(--safe-left);right:var(--safe-right);bottom:var(--safe-bottom);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;padding:4px 6px;background:var(--hc-surface);border-top:1px solid var(--hc-border)}
+.hcMainNav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;padding:4px 0;border:0;font-size:11px;line-height:1.2;color:var(--hc-muted);background:transparent}
+.hcMainNav button .uiIcon{width:21px;height:21px}
+.hcMainNav button:first-child{color:var(--hc-link)}
+.hcProfileActions{display:grid;gap:8px}
+.hcMaterialGrid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}
+.hcMaterialCard{display:flex;flex-direction:column;gap:4px;padding:8px;min-width:0}
+.hcMaterialPreview{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+.hcMaterialFavorite{font-size:12px;white-space:normal}
+html body .valley{background:var(--hc-bg);color:var(--hc-text);font-family:inherit}
+html body .valley :is(.valley-head,.valley-panel,#vDashboardPanel,#vEconomyPanel,#vCharacterPanel,#vPhotoPanel,.vDashGrid button,.vFurnishCard,.valley-stat){background:var(--hc-surface);color:var(--hc-text);border-color:var(--hc-border);box-shadow:none}
+html body .valley :is(label,.valley-note,.valley-stat small,.vDashCategory h3,.vDashGrid button strong,.vDashGrid button small,.vFurnishSection h4,.vFurnishCard strong){color:var(--hc-text)}
+html body .valley :is(button,input,select){background-color:var(--hc-surface);color:var(--hc-text);border-color:var(--hc-border);border-radius:12px;min-height:48px}
+html body .valley :is(.vPrimary,#vDashboard,#vInteract){background:var(--hc-accent);color:var(--hc-on-accent);border-color:var(--hc-accent)}
+html body .valley :is(.vLifeTop,#vClimateHud,#vNeeds,.vContextActions button,#vConversation){background:#121821f5;color:#F5F7FA;box-shadow:none;backdrop-filter:none;border-color:#394657}
+html body .valley #vConversation :is(header,button){background:#222C39;color:#F5F7FA}
+html body .valley #vConversation :is(#vConversationRole,#vConversationStatus,#vConversationLines strong){color:#A3ADBB}
+html body .valley #vJoystick{backdrop-filter:none;background:#121821b8;box-shadow:none}
+html body .valley :is(#vDashboardPanel,#vCharacterPanel,#vEconomyPanel){border-radius:20px;overscroll-behavior:contain}
+html body .valley .vContextActions button{min-height:48px}
+html body .valley .vFurnishCard button,html body .valley .vFurnishCatBtn,html body .valley .vFurnishRowActions button{min-height:48px!important}
+@media(max-width:600px){
+ body .modal:not(.toolPaletteModal){align-items:end;padding:0}
+ body .modal:not(.toolPaletteModal) .dialog{width:100%;max-height:85dvh;border-radius:24px 24px 0 0;padding-bottom:calc(16px + var(--safe-bottom))}
+ body .editor .hcEditorEmblem{display:none}
+ body .editor .bar{gap:2px;padding-block:2px}
+ body .editor .modeSegments{justify-content:flex-start}
+ body .editor .modeSegments button{flex:1 0 48px;min-width:48px}
+ body .editor .levelSelector{overflow-x:auto}
+}
+@media(min-width:1000px){
+ .hcMainNav{left:var(--safe-left);right:auto;top:64px;bottom:var(--safe-bottom);width:112px;grid-template-columns:1fr;grid-auto-rows:64px;align-content:start;border-top:0;border-right:1px solid var(--hc-border);padding:12px}
+ .hcHomeMain{margin-left:max(124px,calc((100% - 1100px)/2));max-width:calc(100% - 136px);padding-bottom:24px}
+}
+@media(prefers-reduced-motion:reduce){body :is(button,.modal,.dialog,.valley,.hcMainNav),body .valley *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+body .editor .proStudioDock #smartMagnet[aria-pressed=true],body .editor .smartStudioDock #smartMagnet[aria-pressed=true],body .paletteTabs button[aria-pressed=true]{background:var(--hc-accent);color:var(--hc-on-accent);border-color:var(--hc-accent);box-shadow:none}
+body .editor .proStudioDock .quickStrip button.active{background:var(--hc-accent);color:var(--hc-on-accent);border-color:var(--hc-accent)}
+body .editor .proStudioDock .quickStrip button.active .uiIcon{color:inherit}
+body .catalogItem .fav{min-height:48px;min-width:48px}
+body .contextActions button{min-height:48px}
+body .hcMainNav button:focus-visible{outline-offset:-3px}
+body .hcHomeMain #hcSavedProjects{scroll-margin-top:12px}
+
+/* RC153 second pass: adaptive inspector actions, previews and game control preferences. */
+.hcMainNav button:first-child{color:var(--hc-muted)}.hcMainNav button[aria-current=page]{color:var(--hc-link);font-weight:650}
+.hcRenderedThumb{object-fit:cover}
+.hcSheetControls{display:flex;gap:4px;margin:0 0 12px;background:var(--hc-surface)}
+.hcSheetControls button{flex:1;padding:4px;font-size:12px}
+.hcSheetControls button[aria-pressed=true]{border-color:var(--hc-link);color:var(--hc-link);background:var(--hc-raised)}
+.hcRoomPreviewFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.hcRoomPreviewFields input{max-width:100%;width:100%}
+.hcFinishPreview{grid-column:1/-1;position:relative;overflow:hidden;height:128px;border-radius:12px;border:1px solid var(--hc-border);background:var(--hc-raised);display:grid;place-items:center}
+.hcFinishSample{width:100%;height:auto;min-height:100%;object-fit:cover;transform:rotate(var(--finish-angle,0deg)) scale(var(--finish-zoom,1));}
+html body .valley .vDashGrid button b{display:grid;place-items:center;background:var(--hc-raised);color:var(--hc-link);border-radius:10px;width:36px;height:36px}
+html body .valley .vDashGrid button b svg{width:22px;height:22px}
+html body .valley #vDashboard{display:flex;align-items:center;gap:5px;white-space:nowrap}
+html body .valley #vDashboard .uiIcon{width:18px;height:18px}
+html body .valley #vJoystick{width:var(--hc-joy-size,108px);height:var(--hc-joy-size,108px);opacity:var(--hc-joy-opacity,.75);flex:none}
+html body .valley #vStick{width:36%;height:36%}
+html body .valley.hc-hide-needs #vLifeHud #vNeeds{display:none}
+html body .valley:not(.hc-show-diagnostics) #vModelState{display:none}
+html body .valley #vMiniWrap{pointer-events:auto}
+html body .valley .hcMapZoom{position:absolute;right:2px;top:2px;width:48px;min-width:48px;min-height:48px;padding:0;display:grid;place-items:center;background:#121821e8;color:#F5F7FA;border:1px solid #8793A3}
+html body .valley.hc-map-expanded #vMiniWrap{width:min(280px,70vw,45dvh);z-index:4}
+.hcHudSettings{padding:12px;border:1px solid var(--hc-border);border-radius:16px;background:var(--hc-surface);color:var(--hc-text);margin:12px 0}
+.hcHudSettings summary{min-height:48px;cursor:pointer;padding:12px 0;font-weight:650}
+html body .valley .hcHudSettings .hcHudCheck{display:flex;align-items:center;gap:8px;min-height:48px}
+html body .valley .hcHudSettings .hcHudCheck input{width:24px;min-height:24px;height:24px;flex:none;margin:0}
+html body .valley .hcHudSettings input[type=range]{accent-color:var(--hc-accent)}
+@media(max-width:760px){
+ body .contextModal .dialog[data-sheet=compact]{max-height:min(42dvh,360px)}
+ body .contextModal .dialog[data-sheet=half]{max-height:58dvh}
+ body .contextModal .dialog[data-sheet=full]{max-height:90dvh}
+ html body .valley .vLifeTop{gap:4px}
+ html body .valley #vDashboard span{font-size:11px}
+}
+@media(min-width:1000px){body .contextModal{justify-items:end;align-items:stretch;padding:8px}body .contextModal .dialog{width:min(380px,40vw);max-height:100%;border-radius:20px}.hcSheetControls{display:none}}
+@media(prefers-reduced-motion:no-preference){body .contextModal .dialog{animation:hc-sheet-enter 180ms ease-out}@keyframes hc-sheet-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}}
+
+body .contextModal .dialog{scrollbar-gutter:stable}
+body .catalogItem>button:first-child{padding-right:50px}
+body .catalogItem .fav{font-size:16px}
+
+/* RC154–156: planner-only controls, compact navigation and project library. */
+.hcProjectFilters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin:8px 0}.hcProjectFilters label{display:grid;gap:4px;font-size:12px}.hcProjectFilters input,.hcProjectFilters select{min-width:0;width:100%}.hcProjectCard[hidden]{display:none!important}.hcProjectCard [data-project-save][data-state=error]{color:var(--hc-error)}.hcProjectCard .row{flex-wrap:wrap}.hcProjectCard [data-project-more]{flex:0 0 48px;padding:0}.hcProjectCard [data-project-more] .uiIcon{width:20px;height:20px}.hcProjectCard [data-open]{font-weight:650}
+body .editor .proStudioDock .quickStrip{display:flex;overflow-x:auto;gap:3px;scroll-snap-type:x proximity;justify-content:flex-start}.editor .proStudioDock .quickStrip button{flex:0 0 max(48px,calc((100% - 18px)/7));width:auto;scroll-snap-align:start;min-width:48px;min-height:48px}.editor .proStudioDock #editQuick[hidden]{display:none!important}
+.hcCameraBar{position:absolute;z-index:4;left:8px;right:8px;bottom:8px;display:flex;justify-content:center;gap:4px;overflow-x:auto;pointer-events:none;scrollbar-width:thin}.hcCameraBar[hidden]{display:none!important}.hcCameraBar button{pointer-events:auto;flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:4px 7px;gap:3px;font-size:11px;background:var(--hc-surface);border:1px solid var(--hc-border);min-height:48px}.hcCameraBar button .uiIcon{width:20px;height:20px}.hcCameraBar button[aria-pressed=true]{color:var(--hc-link);border-color:var(--hc-link)}.editor.focusMode:not(.focusToolsVisible) .hcCameraBar{display:none}.editor.hcModelMode .focusControls{gap:3px}
+body .catalogItem{position:relative}body .catalogItem>button:first-child{padding-right:54px;min-height:110px}body .catalogItem .hcModelPreviewButton{position:absolute;right:3px;bottom:3px;width:48px;height:48px;min-height:48px;padding:0;display:grid;place-items:center}.hcModelPreviewButton svg{width:20px;height:20px}.hcObjectPreview{min-height:160px;display:grid;place-items:center;background:var(--hc-secondary);border-radius:12px;overflow:hidden}.hcObjectPreview img{width:100%;max-width:420px;height:auto;display:block}
+@media(max-width:760px){body .editor .bar{padding-block:2px;gap:2px}.hcCameraBar{justify-content:flex-start}.hcCameraBar button{min-width:48px;padding-inline:5px}.editor .focusControls{gap:2px;right:4px;top:4px}}
+@media(min-width:1100px){.editor:not(.focusMode) .inspector:not(.hidden){position:absolute;right:var(--safe-right);top:calc(108px + var(--safe-top));bottom:calc(76px + var(--safe-bottom));width:320px;max-height:none;z-index:6;align-content:start;box-shadow:none;border:1px solid var(--hc-border);border-radius:16px}.editor:not(.focusMode):has(.inspector:not(.hidden)) .workspace{margin-right:320px}}
+@media(max-height:520px) and (orientation:landscape){.hcCameraBar button span{display:none}.hcCameraBar{bottom:4px}.editor.hcModelMode .hcCameraBar button{min-height:48px}}
+
+.hcMaterialUse{background:var(--hc-raised);color:var(--hc-link);font-size:12px}.hcMaterialCard .hcMaterialUse:focus-visible{outline-offset:0}.hcCameraBar button:focus-visible{outline-offset:-3px}.hcObjectPreview[role=status]{color:var(--hc-muted)}
+@media(max-width:360px){.hcProjectFilters{grid-template-columns:1fr}.hcProjectCard .row button{flex:1 0 44%}}
+
+/* RC162: one actual visible viewport. Safe area is reserved once, not in every toolbar. */
+:root{--hc-viewport-height:100dvh;--hc-visible-top:0px}
+html,body{max-width:100%;margin:0}
+body{min-height:var(--hc-viewport-height)}
+body:has(.editor),html:has(.editor){height:var(--hc-viewport-height);min-height:0;overflow:hidden}
+body:has(.editor) #app{height:var(--hc-viewport-height);min-height:0;overflow:hidden}
+body .editor{height:var(--hc-viewport-height);max-height:var(--hc-viewport-height);min-height:0;position:relative;padding:var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left);overflow:hidden}
+body .editor>header{padding:3px 5px;min-height:54px;flex:0 0 auto;gap:4px}
+body .editor>header h1{min-width:0;flex:1;font-size:clamp(13px,3.8vw,17px)}
+body .editor .editorStatus{padding:3px 7px;min-height:24px;flex:0 0 auto}
+body .editor .editorStatus .status{min-height:0;max-height:2.4em;overflow:auto;overflow-wrap:anywhere}
+body .editor .bar{flex:0 0 auto;min-width:0}
+body .editor .levelSelector,body .editor .modeSegments{min-width:0;max-width:100%;overflow-x:auto;scrollbar-width:thin}
+body .editor .levelSelector>*{flex-shrink:0}
+body .editor .workspace{flex:1 1 0;min-height:72px;min-width:0;overflow:hidden}
+body .editor .plan,body .editor .scene{min-height:0;min-width:0}
+body .editor .inspector{flex:0 1 auto;min-height:0;max-height:min(28dvh,calc(var(--hc-viewport-height) * .28));overflow:auto;overscroll-behavior:contain}
+body .editor .inspector input,body .editor .inspector select,body .editor .inspector button{min-height:48px}
+body .editor .toolDock{flex:0 0 auto;min-width:0}
+body .editor .draftbar{flex:0 0 auto;min-width:0;overflow-x:auto;flex-wrap:nowrap;gap:3px;padding:2px 4px}
+body .editor .draftbar button{flex:0 0 auto;min-width:48px;min-height:48px;padding-inline:5px}
+body .editor .draftbar #draftHint{min-width:100px;flex:1 0 100px;line-height:1.15;max-height:46px;overflow:auto}
+body .editor .draftbar #draftHint small{font-size:11px}
+body .editor .focusControls{max-width:calc(100% - 8px);overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+body .editor .focusControls button{flex:0 0 48px}
+body .editor .storageWarning:not([hidden]){flex:0 1 auto;max-height:54px;overflow:auto;margin:0}
+body .modal{inset:calc(var(--hc-visible-top) + var(--safe-top)) var(--safe-right) auto var(--safe-left);height:max(1px,calc(var(--hc-viewport-height) - var(--safe-top) - var(--safe-bottom)));max-height:calc(var(--hc-viewport-height) - var(--safe-top) - var(--safe-bottom));box-sizing:border-box;overflow:hidden;min-height:0}
+body .modal .dialog{max-height:min(85dvh,100%);min-height:0;min-width:0;max-width:100%;overflow:auto;overscroll-behavior:contain}
+body .modal .dialogHeader{position:sticky;top:0;z-index:3}
+body .modal.toolPaletteModal .dialog{max-height:100%;padding-bottom:12px;overflow:auto}
+body .modal:not(.toolPaletteModal) .dialog{padding-bottom:16px}
+body .contextModal .dialog[data-sheet=compact]{max-height:min(42dvh,360px,100%)}
+body .contextModal .dialog[data-sheet=half]{max-height:min(58dvh,100%)}
+body .contextModal .dialog[data-sheet=full]{max-height:min(90dvh,100%)}
+body .hcMainNav{bottom:max(var(--safe-bottom),calc(100dvh - var(--hc-viewport-height)))}
+html.hc-keyboard-open body .hcMainNav{display:none}
+html.hc-keyboard-open body .modal .dialog{max-height:100%}
+html.hc-keyboard-open body .editor .inspector{max-height:36%;overflow:auto}
+html.hc-keyboard-open body .editor{overflow-y:auto}
+body .editor .sectionPanel{max-height:calc(100% - 4px);overflow:auto}
+body .editor:has(#liveSection) .hcCameraBar{visibility:hidden}
+@media(max-width:600px){body .editor>header .hcEditorEmblem{display:none}body .editor .modeSegments{width:100%}body .editor .levelSelector{width:100%}body .editor .levelSelector select{flex:1 0 100px}body .modal:not(.toolPaletteModal){padding:0}}
+@media(max-height:520px) and (orientation:landscape){
+ body .editor>header{min-height:50px;padding-block:1px}
+ body .editor .bar{flex-wrap:nowrap;gap:3px;padding:1px 4px}
+ body .editor .modeSegments{width:auto;flex:1 1 auto;min-width:0}
+ body .editor .levelSelector{width:auto;flex:0 1 auto;max-width:50%}
+ body .editor .modeSegments button span{display:none}
+ body .editor .toolDock #quickStrip{padding-block:1px;flex-wrap:nowrap}
+ body .editor.hcModelMode #toolTabs,body .editor.hcModelMode #tools{display:none}
+ body .editor.hcModelMode #quickStrip{display:flex;overflow-x:auto}
+ body .editor.hcModelMode #hc3DMore{display:flex;align-items:center;justify-content:center;gap:4px;padding:0 6px}
+ body .editor .inspector:not(.hidden){max-height:25%;overflow:auto}
+ body .editor .draftbar #draftHint{flex-basis:110px}
+ body .editor .hcCameraBar{bottom:4px}
+ body .editor .editorStatus{min-height:20px;padding-block:2px}
+}
+@media(max-height:350px){body .editor{overflow-y:auto}body .editor .workspace{min-height:100px;flex:1 0 100px}body .editor .inspector:not(.hidden){max-height:120px}body .modal .dialog{max-height:100%}}
+@media(min-width:1100px){body .editor:not(.focusMode) .inspector:not(.hidden){right:var(--safe-right);top:calc(108px + var(--safe-top));bottom:calc(76px + var(--safe-bottom));max-height:none}}
+
+/* Keep the editor within the panned visual viewport when text input opens a keyboard.
+   When there is genuinely insufficient space, scroll the editor rather than clipping it. */
+body:has(.editor) #app{position:fixed;inset:var(--hc-visible-top) 0 auto;overflow:hidden}
+body .editor{overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain}
+body .editor .editorStatus{margin-top:0}
+body .editor .draftbar #draftHint{scrollbar-width:thin}
+body .modal .dialog :is(input,select,textarea){scroll-margin-block:58px 16px}
+body .modal .dialogHeader{flex-shrink:0}
+body .modal.toolPaletteModal .paletteResults{min-height:60px;flex:1 1 auto;overflow:auto}
+body .modal.toolPaletteModal :is(.paletteFooter,.paletteSearch,.paletteTabs){flex-shrink:0}
+@media(max-height:450px){body .modal.toolPaletteModal .dialog{display:block}body .modal.toolPaletteModal .paletteResults{max-height:none;overflow:visible}body .modal.toolPaletteModal .paletteFooter{margin-top:8px}}
+
+/* RC162 follow-up: compact home shell. Header, scrolling content and navigation
+   occupy separate grid tracks; safe-area background extends to the screen edge. */
+html:has(#app > .hcHomeMain),body:has(#app > .hcHomeMain){height:var(--hc-viewport-height);min-height:0;padding:0;overflow:hidden;overscroll-behavior:none}
+body #app:has(> .hcHomeMain){position:fixed;inset:var(--hc-visible-top) 0 auto;height:var(--hc-viewport-height);width:100%;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;grid-template-columns:minmax(0,1fr);overflow:hidden}
+body .hcHomeHeader{grid-row:1;grid-column:1;min-width:0;gap:4px;flex-wrap:nowrap;padding:calc(2px + var(--safe-top)) calc(8px + var(--safe-right)) 2px calc(8px + var(--safe-left));border-bottom:1px solid var(--hc-border)}
+body .hcHomeHeader .hcBrandTitle{font-size:clamp(13px,3.8vw,17px);line-height:1.15;gap:5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+body .hcHomeHeader .hcBrandEmblem{width:28px;height:28px}
+body .hcHomeHeader button{flex:0 0 48px;min-width:48px;min-height:48px;width:48px;padding:0;border-radius:10px}
+body .hcHomeHeader button .uiIcon{width:20px;height:20px}
+body .hcHomeMain{grid-row:2;grid-column:1;width:100%;max-width:1100px;min-height:0;min-width:0;height:100%;margin:0 auto;padding:8px calc(12px + var(--safe-right)) 12px calc(12px + var(--safe-left));overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scroll-padding-block:8px;scrollbar-width:thin}
+body .hcHomeMain h2{font-size:clamp(17px,4.5vw,21px);line-height:1.25;margin:8px 0;font-weight:650}
+body .hcHomeMain .saveIndicator{font-size:11px;text-align:right}
+body .hcHomeMain .hcCompactHome{gap:10px;padding:0 2px;margin:0 0 6px;min-height:60px}
+body .hcCompactHome #hcBrandLogo{width:clamp(58px,17vw,82px);height:auto;aspect-ratio:1;object-fit:contain}
+body .hcHomeMain .hcModeTile{padding:6px 9px;gap:6px;font-size:14px;min-width:0;white-space:normal}
+body .hcHomeMain .hcModeIcon .uiIcon{width:20px;height:20px}
+body .hcHomeMain .homeActions{gap:6px;margin:0 0 8px}
+body .hcHomeMain .homeActions button{padding:5px 8px;font-size:13px;min-height:48px;gap:5px}
+body .hcHomeMain .homeActions .uiIcon{width:18px;height:18px}
+body .hcHomeMain .hcSignatureHero{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);margin:8px 0 10px;border-radius:12px}
+body .hcSignatureHero img{width:100%;height:100%;min-height:0;max-height:150px;object-fit:cover}
+body .hcSignatureCopy{min-width:0;padding:7px;gap:5px}
+body .hcSignatureCopy strong{font-size:15px;line-height:1.2}
+body .hcSignatureCopy small{font-size:11px;line-height:1.25}
+body .hcSignatureCopy button{font-size:12px;line-height:1.2;min-height:48px;padding:4px 5px}
+body .hcHomeMain .hcExampleGrid{gap:7px;margin:6px 0 9px}
+body .hcHomeMain .hcExampleCard{border-radius:12px;padding:6px;gap:4px}
+body .hcHomeMain .hcExampleCard svg{display:block;width:100%;height:clamp(68px,22vw,106px)}
+body .hcHomeMain .hcExampleCard strong{font-size:13px;line-height:1.25}
+body .hcHomeMain .hcExampleCard small{font-size:11px;line-height:1.25}
+body .hcMainNav{position:relative;inset:auto;grid-row:3;grid-column:1;min-width:0;width:auto;gap:0;grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:auto;padding:2px calc(4px + var(--safe-right)) calc(2px + var(--safe-bottom)) calc(4px + var(--safe-left));border-right:0;border-top:1px solid var(--hc-border)}
+body .hcMainNav button{min-height:48px;padding:2px 0;gap:2px;font-size:10px;line-height:1.2;overflow-wrap:anywhere}
+body .hcMainNav button .uiIcon{width:20px;height:20px}
+html.hc-keyboard-open body #app:has(> .hcHomeMain){grid-template-rows:auto minmax(0,1fr) 0px}
+@media(max-width:599px){
+ body .hcHomeMain .homeActions #new{grid-column:1/-1}
+ body .hcHomeMain .hcExampleGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(min-width:600px){
+ body .hcHomeMain .homeActions{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(min-width:1000px){
+ body #app:has(> .hcHomeMain){grid-template-rows:auto minmax(0,1fr);grid-template-columns:calc(112px + var(--safe-left)) minmax(0,1fr)}
+ body .hcHomeHeader{grid-column:1/-1}
+ body .hcHomeMain{grid-column:2;padding-left:16px}
+ body .hcMainNav{grid-column:1;grid-row:2;grid-template-columns:1fr;grid-auto-rows:56px;align-content:start;overflow-y:auto;padding:8px 8px calc(8px + var(--safe-bottom)) calc(8px + var(--safe-left));border-top:0;border-right:1px solid var(--hc-border)}
+ html.hc-keyboard-open body #app:has(> .hcHomeMain){grid-template-rows:auto minmax(0,1fr);grid-template-columns:0 minmax(0,1fr)}
+}
+@media(max-height:520px) and (orientation:landscape) and (max-width:999px){
+ body .hcHomeMain .hcCompactHome{min-height:48px}
+ body .hcCompactHome #hcBrandLogo{width:52px}
+ body .hcHomeMain .hcExampleCard svg{height:76px}
+}
+
+/* Immersive home: use real visible bars/cutouts, not a permanently reserved
+   status/nav strip. Touch targets remain 48px; planner insets stay conservative. */
+body .hcHomeHeader{padding-top:calc(2px + var(--hc-home-top,var(--safe-top)))}
+body .hcMainNav{padding-bottom:calc(2px + var(--hc-home-bottom,var(--safe-bottom)))}
+html.hc-home-cutout-inline body .hcHomeHeader{display:grid;grid-template-columns:var(--hc-home-cutout-lane) minmax(0,1fr) repeat(3,48px);min-height:var(--hc-home-header-height,53px);align-items:center}
+html.hc-home-cutout-inline body .hcHomeHeader .hcBrandTitle{grid-column:1}
+html.hc-home-cutout-inline body .hcHomeHeader #privacy{grid-column:3}
+html.hc-home-cutout-inline body .hcHomeHeader #help{grid-column:4}
+html.hc-home-cutout-inline body .hcHomeHeader #theme{grid-column:5}
+@media(min-width:1000px){body .hcMainNav{padding-bottom:calc(8px + var(--hc-home-bottom,var(--safe-bottom)))}}
+
+/* RC162 planner interaction follow-up: close control and compact scrollable inspector. */
+body .editor .inspector #hcInspectorClose{flex:0 0 48px;width:48px;height:48px;min-width:48px;padding:0;display:grid;place-items:center;margin-left:auto}
+body .editor .inspector strong:has(#hcInspectorClose){gap:8px;position:sticky;top:0;background:var(--hc-surface);z-index:2}
+body .editor .inspector:not(.hidden){max-height:min(46dvh,460px);overscroll-behavior:contain}
+@media(max-width:600px){body .editor .inspector:not(.hidden){left:calc(8px + var(--safe-left));right:calc(8px + var(--safe-right));max-width:none;padding:8px;gap:6px}body .editor .inspector label{flex:1 1 92px;min-width:0;max-width:calc(50% - 3px)}body .editor .inspector :is(input,select){width:100%;max-width:100%;min-width:0}}
+@media(max-height:520px) and (orientation:landscape){body .editor .inspector:not(.hidden){max-height:40dvh}}
+@media(min-width:1100px){body .editor:not(.focusMode) .inspector:not(.hidden){max-height:none}}
+
+/* Home header refinement: one quiet surface, clear brand and borderless actions.
+   Keep the RC162 safe-area padding and native cutout grid unchanged.
+   Scope actions through #app to outrank the shared :is(button,input...) rule. */
+body .hcHomeHeader{
+ background:var(--hc-surface);
+ border-bottom:1px solid var(--hc-border);
+ gap:2px;
+ padding-inline:calc(8px + var(--safe-left)) calc(8px + var(--safe-right));
+}
+body .hcHomeHeader .hcBrandTitle{
+ font-family:Arial,Helvetica,sans-serif;
+ font-size:clamp(14px,4vw,19px);
+ font-weight:700;
+ letter-spacing:-.045em;
+ line-height:1.2;
+ gap:7px;
+ color:var(--hc-text);
+}
+body .hcHomeHeader .hcBrandEmblem{width:30px;height:30px}
+body #app > .hcHomeHeader > button{
+ background:transparent;
+ color:var(--hc-muted);
+ border:1px solid transparent;
+ border-radius:50%;
+}
+body #app > .hcHomeHeader > button .uiIcon{width:21px;height:21px;color:inherit}
+body #app > .hcHomeHeader > button:active:not(:disabled){
+ background:var(--hc-raised);color:var(--hc-text);opacity:1;
+}
+body #app > .hcHomeHeader > button:focus-visible{
+ outline-offset:-4px;
+}
+@media(hover:hover) and (pointer:fine){
+ body #app > .hcHomeHeader > button:hover:not(:disabled){background:var(--hc-raised);color:var(--hc-text)}
+}
+@media(max-width:360px){
+ body .hcHomeHeader .hcBrandTitle{font-size:14px;gap:5px}
+ body .hcHomeHeader .hcBrandEmblem{width:26px;height:26px}
+}
+
+/* RC175–178 direct furniture editing. The scene overlay is independent of plan dock. */
+.hc3DEdit{position:absolute;z-index:6;left:8px;right:8px;bottom:66px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none}
+.hc3DEdit[hidden],.hc3DEdit [hidden]{display:none!important}
+.hc3DEdit button,.hc3DEdit input,.hc3DEdit #hc3DResizePanel{pointer-events:auto}
+.hc3DEdit button{min-height:48px;min-width:48px;padding:6px 10px;background:var(--hc-surface);color:var(--hc-text);border:1px solid var(--hc-border);border-radius:10px;font-size:12px;white-space:nowrap}
+.hc3DEdit button[aria-pressed=true]{color:var(--hc-link);border-color:var(--hc-link);background:var(--hc-raised)}
+.hc3DEdit button:disabled{opacity:.5}
+.hc3DEdit #hc3DCommands,.hc3DEdit #hc3DResizePanel{max-width:100%;padding:5px;background:var(--hc-surface);border:1px solid var(--hc-border);border-radius:12px;box-shadow:0 4px 16px #0002}
+.hc3DEditRow{display:flex;gap:4px;flex-wrap:wrap}
+#hc3DEditStatus{font-size:12px;padding:5px;max-width:100%;overflow-wrap:anywhere;color:var(--hc-muted)}
+#hc3DEditStatus[data-state=blocked]{color:#e04b61}#hc3DEditStatus[data-state=warning]{color:#b7791f}#hc3DEditStatus[data-state=clear]{color:#16875d}
+.hc3DFields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.hc3DFields label,.hc3DEdit #hc3DResizePanel>label{font-size:11px;min-width:0}
+.hc3DFields input{width:100%;min-width:0;min-height:40px}
+.hc3DEdit #hc3DResizePanel{width:min(360px,100%);max-height:min(220px,45vh);overflow:auto}
+#hc3DScale{width:100%}.floatingScene .hc3DEdit,.split .hc3DEdit{bottom:5px;left:4px;right:4px}
+.editor.focusMode:not(.focusToolsVisible) .hc3DEdit{bottom:8px}
+@media(max-height:520px){.hc3DEdit{bottom:54px;gap:2px}.hc3DEdit #hc3DResizePanel{max-height:32vh}}
+
+/* RC183–186: responsive split, unified focus and compact current-tool feedback. */
+body .workspace.split{display:flex;gap:0;flex-direction:column}
+body .workspace.split[data-split-axis=horizontal]{flex-direction:row}
+body .workspace.split>#plan{flex:var(--hc-plan-ratio,.5) 1 0;min-height:0;min-width:0}
+body .workspace.split>#scene{flex:calc(1 - var(--hc-plan-ratio,.5)) 1 0;min-height:0;min-width:0}
+body .workspace .hcSplitHandle{position:relative;z-index:7;flex:0 0 12px;min-width:0;min-height:0;width:100%;height:12px;padding:0;border:0;border-radius:0;background:var(--hc-border);touch-action:none;cursor:row-resize;display:grid;place-items:center}
+body .workspace .hcSplitHandle[hidden]{display:none!important}
+body .workspace.split[data-split-axis=horizontal]>.hcSplitHandle{width:12px;height:100%;cursor:col-resize}
+body .workspace .hcSplitHandle span{background:var(--hc-muted);border-radius:5px;width:40px;height:4px;pointer-events:none}
+body .workspace.split[data-split-axis=horizontal]>.hcSplitHandle span{width:4px;height:40px}
+body .workspace .hcSplitHandle:focus-visible{outline:2px solid var(--hc-link);outline-offset:-2px}
+body .editorStatus #hcActiveTool{font-weight:650;font-size:11px;color:var(--hc-link);flex:0 1 auto;max-width:28%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body .contextModal .dialogHeader{touch-action:none;cursor:ns-resize}
+body .contextModal .dialogHeader button{touch-action:manipulation;cursor:pointer}
+body .editor .hc3DEdit button{min-height:48px}
+body .editor .hc3DEdit #hc3DResizePanel{max-height:min(220px,45%)}
+html.hc-keyboard-open body .modal .dialog :is(input,textarea,select){scroll-margin-block:64px 24px}
+@media(max-height:480px){body .editor .hc3DEdit #hc3DResizePanel{max-height:36dvh}body .editorStatus #hcActiveTool{max-width:21%}}
+
+/* RC190: a visible, non-blocking GPU recovery notice. */
+body #scene[data-gpu-state=lost]::after{content:'3D-Grafik pausiert – Wiederherstellung läuft';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:9;max-width:90%;padding:12px 16px;border-radius:10px;background:var(--hc-surface);color:var(--hc-text);font-size:13px;text-align:center;pointer-events:none}
+
+/* RC191–194 compact studio shell: content hierarchy and viewport limits.
+   Retain native safe areas and 48px touch targets. */
+body .hcHomeHeader,body .editor>header{background:var(--hc-surface);border-bottom:1px solid var(--hc-border);align-items:center;flex-wrap:nowrap;box-shadow:none}
+body .hcHomeHeader .hcBrandTitle,body .editor>header h1{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,sans-serif;font-weight:650;letter-spacing:-.035em;line-height:1.15;color:var(--hc-text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body .hcHomeHeader .hcBrandTitle{font-weight:700;font-size:clamp(14px,3.9vw,18px)}
+body .editor>header{gap:1px;padding:2px 4px;min-height:52px}
+body .editor>header h1{font-size:clamp(13px,3.8vw,17px)}
+body .editor>header button{background:transparent;border:1px solid transparent;border-radius:10px;color:var(--hc-muted);padding:0;flex:0 0 48px}
+body .editor>header button#menu{background:var(--hc-raised);color:var(--hc-text);border-color:transparent}
+body .editor>header button:active:not(:disabled){background:var(--hc-raised);color:var(--hc-text)}
+body .editor>header button .uiIcon{width:21px;height:21px}
+body .editor>header button:disabled{opacity:.32}
+body .editor .bar{padding:2px 4px;gap:3px;border-bottom:1px solid var(--hc-border)}
+body .editor .modeSegments button,body .editor .levelSelector button{border-color:transparent;border-radius:9px;background:transparent}
+body .editor .modeSegments button.active{background:var(--hc-raised);color:var(--hc-link);border-color:var(--hc-border)}
+body .editor .quickStrip button{border-radius:9px;padding:3px 4px}
+body .editor .editorStatus{font-size:11px;gap:6px}
+body .editor .inspector:not(.hidden){max-height:min(33dvh,320px);padding:6px;gap:5px}
+body .editor .inspector strong:has(#hcInspectorClose){font-size:13px;line-height:1.2}
+body .modal .dialog,body.dark .modal .dialog{width:min(100%,600px);max-height:min(76dvh,100%);padding:10px 12px 12px;border-radius:16px;scroll-padding-top:58px;scrollbar-width:thin;overscroll-behavior:contain}
+body .modal .dialogHeader{margin:-10px -12px 8px;padding:0 8px 0 12px;top:-10px;min-height:50px;gap:6px;border-radius:16px 16px 0 0;border-bottom:1px solid var(--hc-border)}
+body .modal .dialogHeader h2{font-size:17px;font-weight:650;line-height:1.2;margin:0;min-width:0;overflow-wrap:anywhere}
+body .modal .dialogHeader button{width:48px;height:48px;flex:0 0 48px;background:transparent;border-color:transparent;border-radius:10px}
+body .modal .dialog :is(h3,h4){font-size:14px;line-height:1.25;margin:8px 0 5px}
+body .modal .dialog p{font-size:13px;line-height:1.35;margin:6px 0}
+body .modal .dialog label{font-size:13px}
+body .modal .dialog :is(input,select,textarea){scroll-margin-block:54px 12px}
+body .modal.projectMenu .dialog{width:min(100%,600px);max-height:min(72dvh,100%);display:flex;flex-direction:column;overflow:hidden;gap:4px}
+body .projectMenu .dialogHeader{flex:0 0 auto;position:relative;top:auto;margin-bottom:0}
+.hcMenuControls{flex:0 0 auto;min-width:0}
+body .projectMenu .menuSearch{margin:0 0 4px;padding-inline:8px;border-radius:9px}
+.hcMenuNav{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px}
+.hcMenuNav select{width:100%;min-width:0;font-size:13px;padding-inline:8px}
+.hcMenuNav button{font-size:12px;padding:4px 9px}
+body .projectMenu #menuCount{font-size:11px;color:var(--hc-muted);margin:3px 0}
+body .projectMenu #menuGroups{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 1px 2px}
+body .projectMenu #menuGroups[data-layout=quick]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;align-content:start}
+body .projectMenu #menuGroups[data-layout=quick] .menuGroup:not([hidden]),body .projectMenu #menuGroups[data-layout=quick] .menuTiles{display:contents}
+body .projectMenu #menuGroups[data-layout=quick] h3{display:none}
+body .projectMenu :is(.menuGroup,.menuTile)[hidden]{display:none!important}
+body .projectMenu .menuGroup{margin:6px 0 10px}
+body .projectMenu .menuGroup h3{font-size:13px;gap:5px;margin:2px 0 4px}
+body .projectMenu .menuGroupIcon{width:24px;height:24px;border-radius:6px}
+body .projectMenu .menuTiles{gap:4px}
+body .projectMenu .menuTile{min-height:48px;padding:5px 6px;gap:6px;border-radius:9px;min-width:0}
+body .projectMenu .tileIcon{min-width:26px;width:26px;height:26px;border-radius:7px}
+body .projectMenu .tileIcon .uiIcon{width:17px;height:17px}
+body .projectMenu .tileText{min-width:0}
+body .projectMenu .tileText strong{font-size:12px;line-height:1.18;overflow-wrap:anywhere}
+body .projectMenu .tileText small{font-size:10px;line-height:1.2}
+body .projectMenu #menuGroups[data-layout=quick] .tileText small{display:none}
+body .projectMenu .menuTile>.uiIcon{display:none}
+body .projectMenu .menuFoot{flex:0 0 auto;color:var(--hc-muted);font-size:10px;margin:2px 0 0}
+body .modal.contextModal .dialog[data-sheet=compact]{max-height:min(48dvh,360px,100%)}
+body .modal.contextModal .dialog[data-sheet=half]{max-height:min(64dvh,100%)}
+body .modal.contextModal .dialog[data-sheet=full]{max-height:min(92dvh,100%)}
+body .contextSummary{padding:4px 6px;gap:6px;margin-bottom:5px;background:transparent;border:0}
+body .contextSummary .contextGlyph{width:30px;height:30px;border-radius:7px}
+body .contextSummary .contextGlyph .uiIcon{width:18px;height:18px}
+body .contextSummary small{display:none}
+body .contextSummary strong{font-size:13px}
+body .hcSheetControls{margin:0 0 4px;gap:3px}
+body .hcSheetControls button{min-height:48px;padding:3px;font-size:11px}
+body .contextActions{gap:4px}
+body .contextActions button{min-height:48px;padding:5px 7px;font-size:12px;line-height:1.2;gap:6px}
+body .modal.toolPaletteModal .dialog{max-height:min(76dvh,100%);display:flex;flex-direction:column;gap:4px;overflow:hidden}
+body .modal.toolPaletteModal .dialogHeader{position:relative;top:auto;margin-bottom:0}
+body .toolPaletteModal .paletteResults{min-height:0;flex:1 1 auto;overflow-y:auto}
+body .toolPaletteModal .paletteGrid{gap:4px}
+body .toolPaletteModal .paletteGrid button{min-height:48px;padding:5px;gap:5px}
+body .toolPaletteModal .paletteGrid button small{display:none}
+body .toolPaletteModal .paletteFooter{gap:4px}
+body .toolPaletteModal .paletteFooter button{font-size:12px;min-width:0;padding:4px 7px}
+@media(max-width:600px){
+ body .modal:not(.toolPaletteModal) .dialog,body .modal.toolPaletteModal .dialog{border-radius:16px 16px 0 0}
+ body .editor>header .hcEditorEmblem{display:none}
+ body .editor>header h1{min-width:0}
+}
+@media(orientation:landscape) and (max-height:560px){
+ body .modal.projectMenu,body .modal.toolPaletteModal,body .modal.contextModal{align-items:center;justify-content:flex-end;padding:4px}
+ body .modal.projectMenu .dialog,body .modal.toolPaletteModal .dialog,body .modal.contextModal .dialog{width:min(460px,56vw);max-height:100%;border-radius:14px}
+ body .modal.contextModal .dialog[data-sheet=compact]{max-height:min(94%,340px)}
+ body .modal.contextModal .dialog[data-sheet=half]{max-height:96%}
+ body .modal.contextModal .dialog[data-sheet=full]{max-height:100%}
+ body .modal .dialog{max-height:94%}
+ body .editor .inspector:not(.hidden){max-height:29dvh}
+ body .projectMenu .menuFoot{display:none}
+ body .toolPaletteModal .paletteFooter{margin-top:0}
+ body .toolPaletteModal .paletteGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-height:340px), (max-width:320px){
+ body .modal.projectMenu .dialog,body .modal.toolPaletteModal .dialog,body .modal .dialog{max-height:100%}
+ body .modal.projectMenu .dialog,body .modal.toolPaletteModal .dialog{overflow:auto}
+ body .modal.projectMenu #menuGroups,body .modal.toolPaletteModal .paletteResults{overflow:visible;flex:none}
+}
+html.hc-keyboard-open body .modal .dialog{max-height:100%}
+@media(min-width:1100px){body .editor:not(.focusMode) .inspector:not(.hidden){max-height:none}}
+
+/* RC195 final compact-menu layout: make compact a real, reversible size
+   rather than an incidental result of how much content is present. */
+body .modal.projectMenu .dialog{--hc-menu-max:58dvh;max-height:min(var(--hc-menu-max),100%)}
+body .modal.projectMenu .dialog[data-menu-size=full]{--hc-menu-max:94dvh;max-height:min(var(--hc-menu-max),100%)}
+body .projectMenu .dialogHeader #hcMenuExpand{margin-left:auto;color:var(--hc-muted)}
+body .projectMenu .dialogHeader #hcMenuExpand[aria-pressed=true]{color:var(--hc-link);background:var(--hc-raised)}
+body .projectMenu .dialogHeader #hcMenuExpand .uiIcon{width:19px;height:19px}
+body .projectMenu .dialogHeader h2{flex:1 1 auto}
+body .projectMenu .menuFoot{display:none}
+body .projectMenu .menuTile:focus-visible,body .toolPaletteModal .paletteGrid button:focus-visible{outline-offset:-3px}
+body .contextModal .dialog[data-sheet=compact] .contextSummary{display:none}
+body .contextModal .dialog[data-sheet=compact] .hcSheetControls{position:sticky;top:40px;z-index:2;background:var(--hc-surface);padding-bottom:3px}
+body .contextModal .dialog[data-sheet=compact]{max-height:min(48dvh,360px,100%)}
+body .contextModal .dialog[data-sheet=compact] .contextActions button{white-space:normal;min-width:0}
+body .editor .modeSegments button{gap:4px;justify-content:center;padding-inline:7px}
+body .editor .levelSelector select{border-radius:9px;padding-inline:8px;font-size:13px}
+body .editor>header #name{flex:1 1 0}
+@media(orientation:portrait){
+ body .modal.projectMenu,body .modal.toolPaletteModal{align-items:end;justify-items:center;padding:0}
+ body .modal.projectMenu .dialog,body .modal.toolPaletteModal .dialog{border-radius:16px 16px 0 0}
+}
+@media(orientation:landscape) and (max-height:560px){
+ body .modal.projectMenu .dialog[data-menu-size=compact]{width:min(420px,44vw);max-height:calc(100% - 2px)}
+ body .modal.projectMenu .dialog[data-menu-size=full]{width:min(700px,78vw);max-height:100%}
+ body .modal.projectMenu{justify-items:end}
+ body .modal.contextModal .dialog[data-sheet=compact]{max-height:min(96%,340px)}
+ body .projectMenu .hcMenuControls{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
+ body .projectMenu .menuSearch{margin:0}
+ body .projectMenu #menuCount{margin:0}
+ body .projectMenu .dialogHeader{min-height:48px}
+}
+@media(max-height:340px),(max-width:320px){
+ body .modal.projectMenu .dialog[data-menu-size=compact],body .modal.projectMenu .dialog[data-menu-size=full]{max-height:100%;overflow:auto}
+ body .projectMenu .dialogHeader{position:sticky;top:-10px;z-index:3}
+}
+html.hc-keyboard-open body .modal.projectMenu .dialog[data-menu-size]{max-height:100%}
