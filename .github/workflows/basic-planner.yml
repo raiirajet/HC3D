@@ -46,7 +46,9 @@ jobs:
       - name: Install Android launcher icons
         run: python3 scripts/icons.py android
       - name: Assemble debug APK
+        shell: bash
         run: |
+          set -o pipefail
           cd android
           chmod +x gradlew
           for attempt in 1 2 3; do
