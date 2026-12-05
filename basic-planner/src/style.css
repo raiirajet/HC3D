@@ -34,3 +34,6 @@
 
 /* Final review: room names and responsive inspector, with consistent touch targets. */
 .roomName{font-size:12px;font-weight:650;fill:#33475c;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:3px}#saveRoomName{width:100%;margin-top:6px}.floorDialog .panelhead{position:sticky;top:0}.viewbar{flex-shrink:0}dialog{max-height:min(85dvh,calc(100dvh - 24px));overscroll-behavior:contain}#properties{overscroll-behavior:contain} @media(orientation:landscape) and (max-height:560px){.editor>header,.viewbar{padding-block:0}#tools button{min-height:48px}.floorDialog{width:min(520px,92vw);max-height:92dvh}} @media(max-width:360px){.viewbar{gap:2px;padding-inline:3px}.segments button{min-width:48px}.viewbar #floorMenu{min-width:48px;padding-inline:3px}}
+
+/* Stability pass: visible focus and compact portrait controls. */
+button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #2563eb;outline-offset:-2px}.floorViews select{min-width:0}.statusbar{flex-shrink:0}.statusbar #status{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}.statusbar button{flex-shrink:0}.floorDialog input[type=range]{touch-action:pan-y}

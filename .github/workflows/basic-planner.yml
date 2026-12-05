@@ -43,6 +43,7 @@ jobs:
           npm run preview -- --port 4173 > /tmp/basic-preview.log 2>&1 &
           for i in {1..30}; do curl -fsS http://localhost:4173 >/dev/null && break; sleep 1; done
           node scripts/smoke.mjs
+          node scripts/review.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: HomeCraft-Basic-PWA
@@ -81,5 +82,7 @@ jobs:
         if: always()
         with:
           name: Basic-Planner-Screenshots
-          path: basic-planner/basic-*.png
+          path: |
+            basic-planner/basic-*.png
+            basic-planner/basic-plan-export.pdf
           if-no-files-found: warn
