@@ -9,6 +9,12 @@ for(const [width,height,top,bottom,left,right] of [[320,568,24,24,0,0],[360,640,
  assert.ok(Math.abs(layout.app.height-height)<=2,JSON.stringify(layout));
  assert.ok(layout.header.top>=-1&&layout.header.bottom<=layout.main.top+1,JSON.stringify(layout));
  assert.ok(layout.main.height>0&&layout.main.bottom<=height+1);
+ const headerActions=await page.locator('.hcHomeHeader button').evaluateAll(nodes=>nodes.map(n=>{const r=n.getBoundingClientRect();return {left:r.left,right:r.right,top:r.top,bottom:r.bottom,width:r.width,height:r.height,label:n.getAttribute('aria-label'),border:getComputedStyle(n).borderTopColor}}));
+ assert.equal(headerActions.length,3);
+ assert.ok(headerActions.every(b=>b.width>=48&&b.height>=48&&b.left>=left-1&&b.right<=width-right+1&&b.top>=top-1&&b.bottom<=layout.header.bottom+1&&b.label&&b.border==='rgba(0, 0, 0, 0)'),JSON.stringify(headerActions));
+ assert.ok(headerActions.every((b,i)=>i===0||b.left>=headerActions[i-1].right-1));
+ assert.equal(await page.locator('.hcBrandTitle').evaluate(n=>getComputedStyle(n).fontWeight),'700');
+
  if(width<1000){assert.ok(layout.main.bottom<=layout.nav.top+1,JSON.stringify(layout));assert.ok(Math.abs(layout.nav.bottom-height)<=2,JSON.stringify(layout))}
  else assert.ok(layout.nav.right<=layout.main.left+1,JSON.stringify(layout));
  assert.ok(layout.buttons.every(b=>b.height>=48&&b.bottom<=height-bottom+1&&b.left>=left-1&&b.right<=width-right+1),JSON.stringify(layout));

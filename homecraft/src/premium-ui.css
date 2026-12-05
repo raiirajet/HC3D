@@ -302,3 +302,42 @@ body .editor .inspector:not(.hidden){max-height:min(46dvh,460px);overscroll-beha
 @media(max-width:600px){body .editor .inspector:not(.hidden){left:calc(8px + var(--safe-left));right:calc(8px + var(--safe-right));max-width:none;padding:8px;gap:6px}body .editor .inspector label{flex:1 1 92px;min-width:0;max-width:calc(50% - 3px)}body .editor .inspector :is(input,select){width:100%;max-width:100%;min-width:0}}
 @media(max-height:520px) and (orientation:landscape){body .editor .inspector:not(.hidden){max-height:40dvh}}
 @media(min-width:1100px){body .editor:not(.focusMode) .inspector:not(.hidden){max-height:none}}
+
+/* Home header refinement: one quiet surface, clear brand and borderless actions.
+   Keep the RC162 safe-area padding and native cutout grid unchanged. */
+body .hcHomeHeader{
+ background:var(--hc-surface);
+ border-bottom:1px solid var(--hc-border);
+ gap:2px;
+ padding-inline:calc(8px + var(--safe-left)) calc(8px + var(--safe-right));
+}
+body .hcHomeHeader .hcBrandTitle{
+ font-family:Arial,Helvetica,sans-serif;
+ font-size:clamp(14px,4vw,19px);
+ font-weight:700;
+ letter-spacing:-.045em;
+ line-height:1.2;
+ gap:7px;
+ color:var(--hc-text);
+}
+body .hcHomeHeader .hcBrandEmblem{width:30px;height:30px}
+body .hcHomeHeader button{
+ background:transparent;
+ color:var(--hc-muted);
+ border:1px solid transparent;
+ border-radius:50%;
+}
+body .hcHomeHeader button .uiIcon{width:21px;height:21px;color:inherit}
+body .hcHomeHeader button:active:not(:disabled){
+ background:var(--hc-raised);color:var(--hc-text);opacity:1;
+}
+body .hcHomeHeader button:focus-visible{
+ outline-offset:-4px;
+}
+@media(hover:hover) and (pointer:fine){
+ body .hcHomeHeader button:hover:not(:disabled){background:var(--hc-raised);color:var(--hc-text)}
+}
+@media(max-width:360px){
+ body .hcHomeHeader .hcBrandTitle{font-size:14px;gap:5px}
+ body .hcHomeHeader .hcBrandEmblem{width:26px;height:26px}
+}
