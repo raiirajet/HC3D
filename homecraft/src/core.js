@@ -244,7 +244,7 @@ export function stairPortal(link,p,top){const steps=stairSteps(link.object,link.
 export function addRoofPatch(p,levelId,points,color='#59616b'){if(!p.levels.some(l=>l.id===levelId)||!polygonValid(points)||points.some(q=>!Number.isFinite(q.z)||q.z<0||q.z>30)||!/^#[0-9a-f]{6}$/i.test(color))throw Error('Ungültige Dachfläche');const patch={id:uid(),levelId,points:copy(points),color};(p.roofPatches??=[]).push(patch);return patch}
 export function terrainHeight(surface,q){return surface.elevation+(surface.slopeX||0)*(q.x-surface.points[0].x)+(surface.slopeY||0)*(q.y-surface.points[0].y)}
 export const furnishingStyles=[{id:'scandi',name:'Skandinavisch',floor:'wood-1',wall:'#eeeae0',color:'#c4b29c'},{id:'industrial',name:'Industrial',floor:'concrete-3',wall:'#a9a6a0',color:'#525c60'},{id:'japandi',name:'Japandi',floor:'wood-2',wall:'#ded5c7',color:'#9a8e76'},{id:'modern',name:'Modern',floor:'tile-1',wall:'#f4f3ee',color:'#879a92'},{id:'chalet',name:'Chalet',floor:'wood-4',wall:'#e0d2bc',color:'#a57b58'}];
-export function furnishRoom(l,r,kind,style='scandi'){const st=furnishingStyles.find(s=>s.id===style)||furnishingStyles[0],sets={living:['sofa','coffee','tv','armchair','plant'],bedroom:['bed','wardrobe','dresser','lamp'],office:['desk','officeChair','bookcase','plant'],dining:['table','chair','chair','chair','chair','cabinet'],bath:['toilet','basin','shower'],kitchen:['kitchen','sink','fridge','island']},list=sets[kind];if(!list)throw Error('Unbekannter Raumtyp');const xs=r.points.map(q=>q.x),ys=r.points.map(q=>q.y),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys),out=[],spacing=Math.max(.25,Math.sqrt((maxX-minX)*(maxY-minY)/4000));for(const k of list){const base=object(k,{x:0,y:0});base.color=st.color;const fits=o=>polygonInside(r.points,footprint(o))&&(o.elevation||0)+o.height<=r.clearHeight+1e-6&&![...l.objects,...out].some(a=>!a.hidden&&overlap(a,o))&&!l.walls.some(w=>w.openings.some(a=>a.type==='door'&&dist({x:w.a.x+(w.b.x-w.a.x)*a.t/dist(w.a,w.b),y:w.a.y+(w.b.y-w.a.y)*a.t/dist(w.a,w.b)},o)<Math.max(o.width,o.depth)/2+.6));let placed=false;for(const o of wallFurniturePositions(l,base,r)){if(fits(o)){out.push(o);placed=true;break}}if(placed)continue;for(const angle of [0,90,180,270]){if(placed)break;for(let y=minY+.25;y<maxY&&!placed;y+=spacing)for(let x=minX+.25;x<maxX&&!placed;x+=spacing){const o={...base,x,y,rotation:angle};if(fits(o)){out.push(o);placed=true}}}}return {objects:out,missing:list.length-out.length,floor:st.floor,wall:st.wall}}
+export function furnishRoom(l,r,kind,style='scandi'){const st=furnishingStyles.find(s=>s.id===style)||furnishingStyles[0],sets={living:['sofa','coffee','tv','armchair','plant'],bedroom:['bed','wardrobe','dresser','lamp'],office:['desk','officeChair','bookcase','plant'],dining:['table','chair','chair','chair','chair','cabinet'],bath:['toilet','basin','shower'],kitchen:['kitchen','sink','fridge','island']},list=sets[kind];if(!list)throw Error('Unbekannter Raumtyp');const xs=r.points.map(q=>q.x),ys=r.points.map(q=>q.y),minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys),out=[],spacing=Math.max(.25,Math.sqrt((maxX-minX)*(maxY-minY)/4000));for(const k of list){const base=object(k,{x:0,y:0});base.color=st.color;const draft={...l,objects:[...l.objects,...out]},ctx=furnitureCollisionContext(draft,{roomList:[r]}),fits=o=>furniturePlacementReport(draft,o,{room:r,requireRoom:true,context:ctx,includeWarnings:false}).ok;let placed=false;for(const o of wallFurniturePositions(l,base,r)){if(fits(o)){out.push(o);placed=true;break}}if(placed)continue;for(const angle of [0,90,180,270]){if(placed)break;for(let y=minY+.25;y<maxY&&!placed;y+=spacing)for(let x=minX+.25;x<maxX&&!placed;x+=spacing){const o={...base,x,y,rotation:angle};if(fits(o)){out.push(o);placed=true}}}}return {objects:out,missing:list.length-out.length,floor:st.floor,wall:st.wall}}
 
 const roomTypes=[['living','Wohnzimmer',6,4.5],['bedroom','Schlafzimmer',4.5,4],['office','Büro',4,3.5],['dining','Esszimmer',5,4],['bath','Badezimmer',3.5,3],['kitchen','Küche',5,3.8]];
 export const roomTemplates=roomTypes.flatMap(([kind,name,w,d])=>furnishingStyles.map(style=>({id:'room-'+kind+'-'+style.id,name:name+' · '+style.name,kind,style:style.id,w,d})));
@@ -266,7 +266,7 @@ export const landscapeFinish=id=>({gravel:'gravel-1',tile:'photo-paving',asphalt
 
 export function lineAngle(a,b){return (Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI+360)%360}
 export function cornerAngle(a,b,c){const u={x:a.x-b.x,y:a.y-b.y},v={x:c.x-b.x,y:c.y-b.y},d=Math.hypot(u.x,u.y)*Math.hypot(v.x,v.y);return d>1e-9?Math.acos(Math.max(-1,Math.min(1,(u.x*v.x+u.y*v.y)/d)))*180/Math.PI:null}
-export const displayDefaults={grid:true,wallMeasures:true,angles:true,roomNames:true,roomAreas:true,objectNames:true,objectMeasures:false,openingMeasures:false,notes:true,dimensions:true,landLabels:true,parcelMeasures:true,doorArcs:true,ghost:true,objects:true,landscape:true,technical:true,roofPatches:true,blueprint:true,magnet:true,furnitureWall:true,magnifier:true,handles:true,terrainLabels:true,setbackLines:true};
+export const displayDefaults={grid:true,wallMeasures:true,angles:true,roomNames:true,roomAreas:true,objectNames:true,objectMeasures:false,openingMeasures:false,notes:true,dimensions:true,landLabels:true,parcelMeasures:true,doorArcs:true,ghost:true,objects:true,landscape:true,technical:true,roofPatches:true,blueprint:true,magnet:true,furnitureWall:true,furnitureCollision:true,magnifier:true,handles:true,terrainLabels:true,setbackLines:true};
 export function displaySettings(value){return Object.fromEntries(Object.entries(displayDefaults).map(([k,v])=>[k,typeof value?.[k]==='boolean'?value[k]:v]))}
 export function elementDimensions(level,selection,project){const {type,id,parent}=selection;let a=[];if(type==='wall'){const w=level.walls.find(w=>w.id===id);if(w)a=[[w.a,w.b]]}else if(type==='opening'){const w=level.walls.find(w=>w.id===parent),o=w?.openings.find(o=>o.id===id);if(o){const length=dist(w.a,w.b),at=t=>({x:w.a.x+(w.b.x-w.a.x)*t/length,y:w.a.y+(w.b.y-w.a.y)*t/length});a=[[at(o.t-o.width/2),at(o.t+o.width/2)]]}}else if(type==='object'){const o=level.objects.find(o=>o.id===id);if(o){const q=footprint(o);a=[[q[0],q[1]],[q[1],q[2]]]}}else{const q=type==='room'?rooms(level).find(r=>r.id===id)?.points:type==='landscape'?project.landscape?.find(r=>r.id===id)?.points:type==='parcel'?project.parcel?.points:type==='roofpatch'?project.roofPatches?.find(r=>r.id===id)?.points:type==='route'?level.routes?.find(r=>r.id===id)?.points:null;if(q)a=q.slice(0,type==='route'?-1:undefined).map((p,i)=>[p,q[(i+1)%q.length]])}return a}
 
@@ -277,23 +277,116 @@ export function magnetPoint(l,p,raw,threshold,{excludePoint,excludeObject,exclud
 export function magnetObject(l,p,o,raw,threshold){const probe={...o,...raw},points=[{x:raw.x,y:raw.y},...footprint(probe)];let x=0,y=0,bx=threshold,by=threshold,gx=null,gy=null;for(const q of points){const hit=magnetPoint(l,p,q,threshold,{excludeObject:o.id});if(!hit)continue;for(const g of hit.guides){const delta=g.value-q[g.axis];if(g.axis==='x'&&Math.abs(delta)<bx){x=delta;bx=Math.abs(delta);gx=g}if(g.axis==='y'&&Math.abs(delta)<by){y=delta;by=Math.abs(delta);gy=g}}}return {point:{x:raw.x+x,y:raw.y+y},guides:[gx,gy].filter(Boolean)}}
 // A snapped candidate must fit the room and avoid other solid furniture.
 // Free manual placement is deliberately retained; full blocking checks follow RC167.
-export function furnitureWallFits(l,o,r=null){
- if(r&&(!polygonInside(r.points,footprint(o))||(o.elevation||0)+o.height>r.clearHeight+1e-6))return false;
- if(l.objects.some(a=>a.id!==o.id&&!a.hidden&&a.kind!=='rug'&&o.kind!=='rug'&&overlap(a,o)))return false;
+// RC167–170 shared collision queries. All dimensions in metres, angles in plan degrees.
+// Conservative oriented bounding boxes, exact vertical intervals, finite door sectors.
+const COLLISION_EXCLUDED=new Set(['pool','path','patio','retainingWall','fence','hedge','tree','pine','pergola','balcony','step','pipe']);
+const NON_SOLID_PARTS=new Set(['balconyDeck','coveredTerrace','landing','cantilever','facadePanel']);
+export function isPlacementFurniture(o){return !!o&&!o.hidden&&!isBuildingPart(o)&&!isStair(o)&&!COLLISION_EXCLUDED.has(o.kind)&&o.category!=='Garten'&&o.category!=='Bau'}
+function collisionSolid(o){return !o.hidden&&!NON_SOLID_PARTS.has(o.kind)&&!['path','patio','pool'].includes(o.kind)}
+function thinRug(o){return o.kind==='rug'&&o.height<=.06&&Math.abs(o.elevation||0)<.02}
+function compatibleOverlap(a,b){return (thinRug(a)&&(b.elevation||0)>=-.001&&!thinRug(b))||(thinRug(b)&&(a.elevation||0)>=-.001&&!thinRug(a))}
+function verticalHit(a,b){return Math.min((a.elevation||0)+a.height,(b.elevation||0)+b.height)-Math.max(a.elevation||0,b.elevation||0)>1e-6}
+function polyOverlap(a,b){for(const poly of [a,b])for(let i=0;i<poly.length;i++){const u=poly[i],v=poly[(i+1)%poly.length],dx=v.x-u.x,dy=v.y-u.y,len=Math.hypot(dx,dy);if(len<1e-9)continue;const axis={x:-dy/len,y:dx/len};const p=a.map(q=>q.x*axis.x+q.y*axis.y),q=b.map(q=>q.x*axis.x+q.y*axis.y);if(Math.max(...p)<=Math.min(...q)+1e-6||Math.max(...q)<=Math.min(...p)+1e-6)return false}return true}
+function collisionBounds(poly){return {x0:Math.min(...poly.map(q=>q.x)),x1:Math.max(...poly.map(q=>q.x)),y0:Math.min(...poly.map(q=>q.y)),y1:Math.max(...poly.map(q=>q.y))}}
+function boundsMeet(a,b){return a.x0<b.x1-1e-6&&a.x1>b.x0+1e-6&&a.y0<b.y1-1e-6&&a.y1>b.y0+1e-6}
+function collisionZone(poly,elevation,height,code,targetId,message,severity='error'){return {poly,bounds:collisionBounds(poly),elevation,height,code,targetId,message,severity}}
+export function furnitureCollisionContext(l,{roomList=rooms(l)}={}){
+ const zones=[];
  for(const w of l.walls){
-  const len=dist(w.a,w.b);if(len<.05)continue;
-  const ux=(w.b.x-w.a.x)/len,uy=(w.b.y-w.a.y)/len;
-  const solid={x:(w.a.x+w.b.x)/2,y:(w.a.y+w.b.y)/2,width:len,depth:w.thickness,height:w.height,elevation:0,rotation:Math.atan2(uy,ux)*180/Math.PI};
-  if(overlap(solid,o))return false;
+  const length=dist(w.a,w.b);if(length<.05)continue;
+  const ux=(w.b.x-w.a.x)/length,uy=(w.b.y-w.a.y)/length,at=(x,y)=>({x:w.a.x+ux*x-uy*y,y:w.a.y+uy*x+ux*y});
+  const rect=(x0,x1,y0,y1)=>[at(x0,y0),at(x1,y0),at(x1,y1),at(x0,y1)];
+  const d=w.thickness/2;
+  for(const c of wallCells(w))zones.push(collisionZone(rect(c.x-c.width/2,c.x+c.width/2,-d,d),c.y-c.height/2,c.height,'wall',w.id,'Möbel schneidet eine Wand.'));
+  for(const a of w.openings){
+   const lo=a.t-a.width/2,hi=a.t+a.width/2;
+   zones.push(collisionZone(rect(lo,hi,-d,d),a.bottom,a.height,a.type==='door'?'door':'window',a.id,a.type==='door'?'Türöffnung blockiert.':'Fensteröffnung blockiert.'));
+   if(a.type==='door'){
+    const reach=.55;
+    zones.push(collisionZone(rect(lo,hi,-d-reach,d+reach),a.bottom,a.height,'door-access',a.id,'Durchgang vor der Tür freihalten.'));
+    if(!['sliding','garage'].includes(a.style)){
+     const count=a.style==='double'?2:1,leaf=a.width/count,side=a.swing==='out'?-1:1;
+     for(let i=0;i<count;i++){
+      const right=count===2?i===1:a.hinge==='right',sign=right?-1:1,x=right?hi:lo;
+      // Circumscribed chords conservatively cover a 90-degree sweep.
+      const n=16,radius=leaf/Math.cos(Math.PI/(4*n)),poly=[at(x,0)];
+      for(let j=0;j<=n;j++){const t=j*Math.PI/(2*n);poly.push(at(x+sign*radius*Math.cos(t),side*radius*Math.sin(t)))}
+      zones.push(collisionZone(poly,a.bottom,a.height,'door-swing',a.id,'Türschwenkbereich blockiert.'));
+     }
+    }
+   }else zones.push(collisionZone(rect(lo,hi,-d-.35,d+.35),a.bottom,a.height,'window-access',a.id,'Zugang zum Fenster prüfen.','warning'));
+  }
  }
- return true;
+ const objects=l.objects.filter(collisionSolid).map(o=>({o,poly:footprint(o),bounds:collisionBounds(footprint(o))}));
+ return {roomList,zones,objects};
 }
+export function furniturePlacementIssues(l,o,{room=null,requireRoom=false,ignoreIds=[],context=null,includeWarnings=true}={}){
+ if(!isPlacementFurniture(o))return [];
+ if(![o.x,o.y,o.width,o.depth,o.height,o.rotation,o.elevation??0].every(Number.isFinite)||Math.min(o.width,o.depth,o.height)<=0)return [{code:'invalid',targetId:'',message:'Ungültige Möbelgeometrie.',severity:'error'}];
+ const c=context||furnitureCollisionContext(l),poly=footprint(o),bounds=collisionBounds(poly),r=room||c.roomList.find(q=>contains(q.points,o)),issues=[],seen=new Set(),skip=new Set([o.id,...ignoreIds]);
+ const put=(code,targetId,message,severity='error')=>{const key=code+':'+targetId;if(!seen.has(key)&&(includeWarnings||severity==='error')){seen.add(key);issues.push({code,targetId,message,severity})}};
+ if(requireRoom&&!r)put('room','','Möbel muss in einem geschlossenen Raum stehen.');
+ if(r&&!polygonInside(r.points,poly))put('room',r.id,'Möbel ragt über die Raumgrenze.');
+ if((o.elevation||0)<-1e-6)put('floor','','Möbel liegt unter dem Boden.');
+ if(r&&(o.elevation||0)+o.height>r.clearHeight+1e-6)put('height',r.id,'Möbel überschreitet die lichte Raumhöhe.');
+ for(const z of c.zones){
+  if(thinRug(o)&&['door-access','door-swing'].includes(z.code))continue;
+  if(verticalHit(o,z)&&boundsMeet(bounds,z.bounds)&&polyOverlap(poly,z.poly))put(z.code,z.targetId,z.message,z.severity);
+ }
+ for(const a of c.objects){
+  if(skip.has(a.o.id)||compatibleOverlap(a.o,o))continue;
+  if(verticalHit(o,a.o)&&boundsMeet(bounds,a.bounds)&&polyOverlap(poly,a.poly))put('object',a.o.id,'Überschneidung mit '+(a.o.name||'einem Objekt')+'.');
+ }
+ // Service clearance is advisory (not a building-code or reachability certification).
+ if(includeWarnings&&r){
+  const front=furnitureProfile(o),clearance=o.kitchen?.clearance??o.bathroom?.clearance??(['wardrobe','cabinet','dresser','fridge','kitFridge','kitTall','kitBase','kitDrawer','kitDish','kitOven','kitSink','kitCook','sanVanity','sanDouble','sanWC','toilet'].includes(o.kind)?.6:0);
+  if(front.mode!=='free'&&clearance>0){
+   const angle=o.rotation*Math.PI/180,sign=o.mirrorY?-1:1,shift=sign*(o.depth+clearance)/2,z={...o,x:o.x-Math.sin(angle)*shift,y:o.y+Math.cos(angle)*shift,depth:clearance,height:Math.min(o.height,1)},fp=footprint(z),bb=collisionBounds(fp);
+   if(!polygonInside(r.points,fp)||c.objects.some(a=>!skip.has(a.o.id)&&!thinRug(a.o)&&verticalHit(z,a.o)&&boundsMeet(bb,a.bounds)&&polyOverlap(fp,a.poly)))put('service',o.id,'Bedienfläche vor dem Möbel prüfen.','warning');
+  }
+ }
+ return issues;
+}
+export function furniturePlacementReport(l,o,options={}){const issues=furniturePlacementIssues(l,o,options);return {ok:!issues.some(q=>q.severity==='error'),issues}}
+export function movedFurnitureCandidates(o,items,hit){const dx=hit.point.x-o.x,dy=hit.point.y-o.y;return items.map(a=>({...a,x:a.x+dx,y:a.y+dy,rotation:items.length===1?hit.rotation:a.rotation}))}
+export function furnitureMoveReport(l,o,items,hit){const ctx=furnitureCollisionContext(l),ids=items.map(a=>a.id),issues=[];for(const a of movedFurnitureCandidates(o,items,hit)){const old=items.find(b=>b.id===a.id),oldRoom=ctx.roomList.find(r=>contains(r.points,old));issues.push(...furniturePlacementIssues(l,a,{context:ctx,ignoreIds:ids,requireRoom:!!oldRoom&&l.z>0}))}return {ok:!issues.some(q=>q.severity==='error'),issues}}
+const poseKey=o=>JSON.stringify([o.kind,o.x,o.y,o.width,o.depth,o.height,o.rotation,o.elevation||0,!!o.mirrorX,!!o.mirrorY,!!o.hidden]);
+// Check only changed furniture. Legacy projects remain loadable and unchanged conflicts
+// do not prevent unrelated edits. New levels, walls and openings have their own audit.
+export function newFurnitureConflicts(before,after){
+ const result=[];
+ for(const l of after.levels){
+  const old=before.levels.find(q=>q.id===l.id);if(!old)continue;
+  const oldById=new Map(old.objects.map(o=>[o.id,o])),changed=l.objects.filter(o=>isPlacementFurniture(o)&&(!oldById.has(o.id)||poseKey(oldById.get(o.id))!==poseKey(o)));
+  if(!changed.length)continue;
+  const ctx=furnitureCollisionContext(l),oldCtx=furnitureCollisionContext(old);
+  for(const o of changed){
+   const a=oldById.get(o.id),previous=new Set(a?furniturePlacementIssues(old,a,{context:oldCtx,includeWarnings:false}).map(q=>q.code+':'+q.targetId):[]);
+   for(const q of furniturePlacementIssues(l,o,{context:ctx,includeWarnings:false}))if(!previous.has(q.code+':'+q.targetId)){result.push({...q,objectId:o.id,name:o.name,levelId:l.id});if(result.length>=100)return result}
+  }
+ }
+ return result;
+}
+export function furnitureConflictAudit(l,limit=100000){
+ const ctx=furnitureCollisionContext(l),issues=[],seen=new Set();let checked=0,limited=false;
+ for(const o of l.objects.filter(isPlacementFurniture)){
+  const cost=ctx.objects.length+ctx.zones.length;
+  if(checked+cost>limit){limited=true;break}checked+=cost;
+  for(const q of furniturePlacementIssues(l,o,{context:ctx})){
+   const key=q.code==='object'?[q.code,...[o.id,q.targetId].sort()].join(':'):q.code+':'+o.id+':'+q.targetId;
+   if(seen.has(key))continue;seen.add(key);issues.push({...q,objectId:o.id,name:o.name});
+   if(issues.length>=500)return {issues,limited:true};
+  }
+ }
+ return {issues,limited};
+}
+export function furnitureWallFits(l,o,r=null,context=null){return furniturePlacementReport(l,o,{room:r,context,includeWarnings:false}).ok}
 export function smartFurniturePlacement(l,p,o,raw,threshold,{wallSnap=true,wallThreshold=threshold,previous=null,group=[]}={}){
  const others=group.length>1?{...l,objects:l.objects.filter(a=>!group.some(b=>a.id===b.id))}:l;
  const profile=furnitureProfile(o);
  if(wallSnap&&group.length<=1&&profile.mode!=='free'){
-  const rr=l.walls.length<=300?rooms(l):[],room=rr.find(r=>contains(r.points,raw));
-  const hit=snapFurnitureWall(l,o,raw,wallThreshold,{previous,accept:c=>furnitureWallFits(l,c,room)});
+  const ctx=furnitureCollisionContext(l),room=ctx.roomList.find(r=>contains(r.points,raw));
+  const hit=snapFurnitureWall(l,o,raw,wallThreshold,{previous,accept:c=>furnitureWallFits(l,c,room,ctx)});
   if(hit)return {point:{x:hit.x,y:hit.y},rotation:hit.rotation,guides:[hit.guide],wallId:hit.wallId,side:hit.side};
   // Do not fall back to snapping a cabinet back through a wall's centreline.
   return {point:{...raw},rotation:o.rotation,guides:[]};
