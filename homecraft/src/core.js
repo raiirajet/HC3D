@@ -288,12 +288,12 @@ export function furnitureWallFits(l,o,r=null){
  }
  return true;
 }
-export function smartFurniturePlacement(l,p,o,raw,threshold,{wallSnap=true,previous=null,group=[]}={}){
+export function smartFurniturePlacement(l,p,o,raw,threshold,{wallSnap=true,wallThreshold=threshold,previous=null,group=[]}={}){
  const others=group.length>1?{...l,objects:l.objects.filter(a=>!group.some(b=>a.id===b.id))}:l;
  const profile=furnitureProfile(o);
  if(wallSnap&&group.length<=1&&profile.mode!=='free'){
   const rr=l.walls.length<=300?rooms(l):[],room=rr.find(r=>contains(r.points,raw));
-  const hit=snapFurnitureWall(l,o,raw,threshold,{previous,accept:c=>furnitureWallFits(l,c,room)});
+  const hit=snapFurnitureWall(l,o,raw,wallThreshold,{previous,accept:c=>furnitureWallFits(l,c,room)});
   if(hit)return {point:{x:hit.x,y:hit.y},rotation:hit.rotation,guides:[hit.guide],wallId:hit.wallId,side:hit.side};
   // Do not fall back to snapping a cabinet back through a wall's centreline.
   return {point:{...raw},rotation:o.rotation,guides:[]};
