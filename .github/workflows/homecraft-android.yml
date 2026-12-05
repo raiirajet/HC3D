@@ -73,7 +73,7 @@ jobs:
           node scripts/v19-light-lab.mjs
       - uses: actions/upload-artifact@v4
         with:
-          name: HomeCraft-RC162-PWA
+          name: HomeCraft-RC166-PWA
           path: homecraft/dist
       - run: npx cap add android
       - run: npx cap sync android
@@ -99,11 +99,11 @@ jobs:
           python3 scripts/verify-brand-apk.py
           python3 -c "import zipfile,json,hashlib; z=zipfile.ZipFile('HomeCraft-3D-debug.apk'); p='assets/public/quaternius/'; m=json.loads(z.read(p+'manifest.json')); assert len(m['files'])==2; assert all(hashlib.sha256(z.read(p+f['path'])).hexdigest()==f['sha256'] for f in m['files']); print('Original Quaternius GLBs packaged')"
           python3 -c "import zipfile,json,hashlib; z=zipfile.ZipFile('HomeCraft-3D-debug.apk'); p='assets/public/materials/photo/'; m=json.loads(z.read(p+'manifest.json')); assert len(m['files'])==102; assert all(hashlib.sha256(z.read(p+f['path'])).hexdigest()==f['sha256'] for f in m['files']); print('CC0 photo textures packaged and verified')"
-      - name: RC162 release evidence
+      - name: RC166 release evidence
         run: node scripts/rc162-release-report.mjs
       - uses: actions/upload-artifact@v4
         with:
-          name: HomeCraft-RC162-APK
+          name: HomeCraft-RC166-APK
           path: |
             homecraft/HomeCraft-3D-debug.apk
             homecraft/HomeCraft-3D-debug.apk.sha256
@@ -111,7 +111,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: HomeCraft-RC162-Development
+          name: HomeCraft-RC166-Development
           path: |
             homecraft/nature-v17-export
             homecraft/architecture-v18-export
