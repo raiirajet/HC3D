@@ -1,3 +1,5 @@
+import {livePlacement} from './valley-living.js';
+import {footprint} from './core.js';
 import {photoFor,photoPath} from './photo-materials.js';
 import {isQuaternius} from './characters/quaternius-spec.js';
 import {importQuaternius} from './characters/quaternius-assets.js';
@@ -119,7 +121,7 @@ export async function openValleyMode(app,onBack,{designs=[],preferredDesignId=nu
  function openStarter(){if(!dashboardOpen||lifeSaving||lastHud?.driving||lastHud?.action||starterClaimed(s.ledger))return;const h=lastHud,o=starterOptions(s,inventory(s),h.car,h.family||{members:[]});closeDashboard();stopInput();economyOpen=true;world.pauseLife(true);$('vEconomyTitle').textContent='Dein Willkommenspaket';$('vEconomyInfo').textContent='Einmal pro Spielstand · kostenlos · +5’000 HC · bis zu 4 Proviant und 2 Kaffee. '+(o.car?'Valley City mit vollem Tank am eigenen Stellplatz. ':'Dein bestehendes Auto bleibt erhalten. ')+(o.pet?'Wähle ein Haustier.':'Dein Haushalt hat bereits drei Haustiere.');const list=$('vEconomyActions');list.replaceChildren();const field=(label,node)=>{const l=document.createElement('label');l.textContent=label;l.append(node);list.append(l);return node},pet=document.createElement('select');pet.add(new Option('Katze','cat'));pet.add(new Option('Hund','dog'));field('Haustier',pet);const name=field('Tiername',document.createElement('input'));name.value='Milo';name.maxLength=32;pet.disabled=name.disabled=!o.pet;const friend=document.createElement('select');for(const r of RESIDENTS)friend.add(new Option(r.name+' · '+r.job,r.id));field('Erste Bekanntschaft (mindestens 25 Punkte)',friend);const b=document.createElement('button');b.textContent='Kostenlos erhalten';b.className='vPrimary';b.onclick=()=>{if(!name.value.trim())return;const a={pet:pet.value,name:name.value.trim(),friend:friend.value};closeEconomy();checkpointLife(null,null,null,null,a)};list.append(b);$('vEconomyPanel').hidden=false;lifeHud(lastHud)}
  $('vStarter').onclick=openStarter;$('vStartGift').onclick=()=>{$('vStartLife').click();if(playing){openDashboard();openStarter()}};
  $('vEconomyDashboard').onclick=()=>{closeEconomy();openDashboard()};
- function closeEconomy(){if(!economyOpen)return;economyOpen=false;$('vEconomyPanel').hidden=true;world?.pauseLife(false);if(lastHud)lifeHud(lastHud)}
+ function closeEconomy(){if(!economyOpen)return;world?.endFurnishPreview();root.classList.remove('valley-furnishing');economyOpen=false;$('vEconomyPanel').hidden=true;world?.pauseLife(false);if(lastHud)lifeHud(lastHud)}
  
  
  const FURNITURE_CATALOG = [
@@ -152,8 +154,42 @@ export async function openValleyMode(app,onBack,{designs=[],preferredDesignId=nu
   {kind:'mirror', name:'Wandspiegel', icon:'🪞', cat:'bath'}
  ];
 
- function openFurnish(){
-  if(!playing||lifeSaving||profileOpen||economyOpen||lastHud?.action||s.mode!=='life'||!s.building)return;
+ function openLivePlacement(floor,original,action,price=0){
+  if(!economyOpen||lifeSaving||!world.beginFurnishPreview(floor.id))return;
+  root.classList.add('valley-furnishing');const list=$('vEconomyActions');list.replaceChildren();$('vEconomyTitle').textContent=original.name+' · Platzierung';
+  $('vEconomyInfo').textContent=action==='add'?'Erst platzieren, dann '+fmt(price)+' HC bezahlen.':'Möbel verschieben · kostenlos.';
+  let o={...original},magnet=true,last=null,drag=null;
+  const section=document.createElement('section');section.className='vFurnishSection vLivePlacement';list.append(section);
+  const pts=floor.walls.flatMap(w=>[w.a,w.b]),x0=Math.min(...pts.map(q=>q.x))-.4,y0=Math.min(...pts.map(q=>q.y))-.4,w=Math.max(1,Math.max(...pts.map(q=>q.x))-x0+.4),h=Math.max(1,Math.max(...pts.map(q=>q.y))-y0+.4);
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('viewBox',[x0,y0,w,h].join(' '));svg.setAttribute('aria-label','Grundriss: Möbel antippen und ziehen');svg.classList.add('vPlacementPlan');section.append(svg);
+  const ns='http://www.w3.org/2000/svg',shape=(tag,attrs)=>{const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,String(v));return e};
+  const fields=document.createElement('div');fields.className='vPlacementFields';section.append(fields);
+  const field=(name,key)=>{const l=document.createElement('label');l.textContent=name;const e=document.createElement('input');e.type='number';e.step=key==='rotation'?'5':'.05';e.setAttribute('aria-label',name);l.append(e);fields.append(l);return e};const x=field('X (m)','x'),y=field('Y (m)','y'),rot=field('Drehung °','rotation');
+  const options=document.createElement('label'),check=document.createElement('input');check.type='checkbox';check.checked=true;options.append(check,document.createTextNode(' Wandmagnet & automatische Drehung'));section.append(options);
+  const msg=document.createElement('p');msg.setAttribute('role','status');section.append(msg);
+  const row=document.createElement('div');row.className='vPlacementButtons';section.append(row);
+  const button=(name,fn,primary=false)=>{const b=document.createElement('button');b.type='button';b.textContent=name;if(primary)b.className='vPrimary';b.onclick=fn;row.append(b);return b};
+  const apply=button(action==='add'?'Kaufen · '+fmt(price)+' HC':'Position speichern',async()=>{if(!last?.report.ok||lifeSaving)return;const change={action,levelId:floor.id,object:last.candidate};closeEconomy();await checkpointLife(action==='add'?'furnBuy_'+original.kind:null,null,null,null,null,null,change)},true);
+  button('90° drehen',()=>{o.rotation=(o.rotation+90)%360;magnet=false;check.checked=false;update(o)});
+  button('Abbrechen',()=>{closeEconomy();openFurnish(floor.id)});
+  function update(point){
+   try{last=livePlacement(s,floor.id,o,point,{magnet,previous:last?.hit,player:lastHud?.state});o={...last.candidate};x.value=Number(o.x.toFixed(3));y.value=Number(o.y.toFixed(3));rot.value=Number(o.rotation.toFixed(2));const color=last.report.ok?(last.report.issues.length?'#c08c28':'#1ca577'):'#dd4c64';svg.replaceChildren(shape('rect',{x:x0,y:y0,width:w,height:h,fill:'#e4e6e2'}));
+    for(const a of floor.walls)svg.append(shape('line',{x1:a.a.x,y1:a.a.y,x2:a.b.x,y2:a.b.y,stroke:'#46575a','stroke-width':a.thickness}));
+    for(const a of floor.walls)for(const z of a.openings){const len=Math.hypot(a.b.x-a.a.x,a.b.y-a.a.y),at=t=>({x:a.a.x+(a.b.x-a.a.x)*t/len,y:a.a.y+(a.b.y-a.a.y)*t/len}),u=at(z.t-z.width/2),v=at(z.t+z.width/2);svg.append(shape('line',{x1:u.x,y1:u.y,x2:v.x,y2:v.y,stroke:z.type==='door'?'#efe5ce':'#9bcedb','stroke-width':a.thickness+.015}))}
+    for(const a of floor.objects.filter(a=>!a.hidden&&a.id!==o.id))svg.append(shape('polygon',{points:footprint(a).map(q=>q.x+','+q.y).join(' '),fill:'#9ba7a7',stroke:'#667878','stroke-width':.025}));
+    svg.append(shape('polygon',{points:footprint(o).map(q=>q.x+','+q.y).join(' '),fill:color,'fill-opacity':.55,stroke:color,'stroke-width':.06}));const a=o.rotation*Math.PI/180,sign=o.mirrorY?-1:1;svg.append(shape('line',{x1:o.x,y1:o.y,x2:o.x-Math.sin(a)*sign*o.depth*.65,y2:o.y+Math.cos(a)*sign*o.depth*.65,stroke:'#245eba','stroke-width':.065}));
+    msg.textContent=last.report.issues[0]?.message||'Platz frei';msg.dataset.state=last.report.ok?(last.report.issues.length?'warning':'clear'):'blocked';apply.disabled=!last.report.ok||(action==='add'&&s.balance<price);world.previewLiveFurniture(o,last.report,action==='move');
+   }catch(e){last=null;apply.disabled=true;msg.textContent=e.message}
+  }
+  function fromSvg(e){const m=svg.getScreenCTM();if(!m)return null;const q=svg.createSVGPoint();q.x=e.clientX;q.y=e.clientY;const p=q.matrixTransform(m.inverse());return {x:p.x,y:p.y}}
+  svg.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();svg.setPointerCapture(e.pointerId);drag=e.pointerId;const q=fromSvg(e);if(q)update(q)};svg.onpointermove=e=>{if(drag===e.pointerId){const q=fromSvg(e);if(q)update(q)}};svg.onpointerup=svg.onpointercancel=()=>{drag=null};
+  const numeric=()=>{if(![x,y,rot].every(e=>e.value!==''&&Number.isFinite(e.valueAsNumber))){apply.disabled=true;return}o.rotation=((rot.valueAsNumber%360)+360)%360;update({x:x.valueAsNumber,y:y.valueAsNumber})};x.onchange=y.onchange=rot.onchange=numeric;check.onchange=()=>{magnet=check.checked;update(o)};
+  // World canvas raycast works while the placement panel is open; the SVG is the touch fallback.
+  const canvas=root.querySelector('#vScene canvas');if(canvas){const onWorld=e=>{if(!root.classList.contains('valley-furnishing')||!section.isConnected){canvas.removeEventListener('pointerdown',onWorld,true);canvas.removeEventListener('pointermove',onWorld,true);return}if(e.type==='pointerdown'){if(e.button!==0)return;drag=e.pointerId;try{canvas.setPointerCapture(e.pointerId)}catch{}}else if(drag!==e.pointerId||!e.buttons)return;e.preventDefault();e.stopImmediatePropagation();const q=world.furnishPoint(e.clientX,e.clientY);if(q)update(q)};canvas.addEventListener('pointerdown',onWorld,true);canvas.addEventListener('pointermove',onWorld,true)}
+  update(o);
+ }
+ function openFurnish(levelId=null){
+  if(!playing||lifeSaving||profileOpen||economyOpen||lastHud?.action||lastHud?.driving||s.mode!=='life'||!s.building)return;
   stopInput();
   economyOpen=true;
   world.pauseLife(true);
@@ -161,7 +197,8 @@ export async function openValleyMode(app,onBack,{designs=[],preferredDesignId=nu
   $('vEconomyInfo').textContent='Guthaben: '+fmt(s.balance)+' HC · Neue Möbel kaufen, drehen oder für 70% verkaufen.';
   const list=$('vEconomyActions');
   list.replaceChildren();
-  const b=s.building, p=b.design.source, floor=p.levels.find(l=>l.id===lastHud?.state?.level)||p.levels[0], objs=floor.objects||[];
+  const b=s.building, p=b.design.source, floor=p.levels.find(l=>l.id===(typeof levelId==='string'?levelId:lastHud?.state?.level))||p.levels[0], objs=floor.objects||[];
+  const floorSelect=document.createElement('select');floorSelect.setAttribute('aria-label','Geschoss wählen');for(const l of p.levels)floorSelect.add(new Option(l.name,l.id));floorSelect.value=floor.id;floorSelect.onchange=()=>{closeEconomy();openFurnish(floorSelect.value)};list.append(floorSelect);
   $('vEconomyInfo').textContent+=' · Geschoss: '+floor.name;
 
   const rr=rooms(floor);
@@ -187,7 +224,7 @@ export async function openValleyMode(app,onBack,{designs=[],preferredDesignId=nu
    sec.innerHTML='<h4>🏠 Im Haus vorhanden ('+objs.length+')</h4>';
    const objList=document.createElement('div');
    objList.className='vFurnishExistingList';
-   for(const o of objs.filter(o=>Object.hasOwn(FURNITURE_PRICES,o.kind)&&!o.locked).slice(-50)){
+   for(const o of objs.filter(o=>Object.hasOwn(FURNITURE_PRICES,o.kind)&&!o.locked&&!o.hidden)){
     const item=FURNITURE_CATALOG.find(c=>c.kind===o.kind)||{name:o.name||o.kind,icon:'🛋️'};
     const row=document.createElement('div');
     row.className='vResidentRow vFurnishRow';
@@ -196,9 +233,9 @@ export async function openValleyMode(app,onBack,{designs=[],preferredDesignId=nu
     const btnWrap=document.createElement('div');
     btnWrap.className='vFurnishRowActions';
     const rotBtn=document.createElement('button');
-    rotBtn.textContent='Drehen 90°';
+    rotBtn.textContent='Platzieren / drehen';
     rotBtn.type='button';
-    rotBtn.onclick=()=>{const updated={...o,rotation:((o.rotation||0)+90)%360},room=rooms(floor).find(r=>contains(r.points,updated));if(!furnitureFits(floor,room,updated)){ $('vEconomyInfo').textContent='Drehung nicht möglich: Raumgrenze, Tür oder Möbel blockiert.';return}closeEconomy();checkpointLife(null,null,null,null,null,null,{action:'move',object:updated,levelId:floor.id});};
+    rotBtn.onclick=()=>openLivePlacement(floor,o,'move');
     const price=FURNITURE_PRICES[o.kind]||100;
     const refund=Math.round(price*0.7);
     const sellBtn=document.createElement('button');
@@ -239,11 +276,10 @@ export async function openValleyMode(app,onBack,{designs=[],preferredDesignId=nu
     const bBtn=document.createElement('button');
     bBtn.type='button';
     bBtn.className='vPrimary';
-    bBtn.textContent='Kaufen';
+    bBtn.textContent='Platzieren & kaufen';
     bBtn.disabled=s.balance<price||!Object.hasOwn(FURNITURE_PRICES,item.kind);
     bBtn.onclick=()=>{
-     if(!confirm(item.name+' für '+price+' HC kaufen und im Haus platzieren?'))return;
-     const newObj=findFurniturePosition(floor,item.kind);if(!newObj){$('vEconomyInfo').textContent='Keine freie, erreichbare Stellfläche für '+item.name+'. Kein Kauf durchgeführt.';return}closeEconomy();checkpointLife('furnBuy_'+item.kind,null,null,null,null,null,{action:'add',object:newObj,levelId:floor.id});
+     const r=rr[0],center=r?r.points.reduce((q,v)=>({x:q.x+v.x/r.points.length,y:q.y+v.y/r.points.length}),{x:0,y:0}):null;if(!center){$('vEconomyInfo').textContent='Kein geschlossener Raum auf diesem Geschoss.';return}const newObj=findFurniturePosition(floor,item.kind)||createProjectObject(item.kind,center);openLivePlacement(floor,newObj,'add',price);
     };
     card.append(title,priceTag,bBtn);
     grid.append(card);

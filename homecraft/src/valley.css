@@ -395,3 +395,12 @@
 .valley #vCharacterPanel .vColorSwatches button[aria-pressed=true]{outline:3px solid #2563eb;outline-offset:1px}
 .valley #vCharacterPanel input[type=color]{width:56px;height:48px;min-height:48px;padding:3px;border-radius:8px;cursor:pointer}
 .valley .vColorField select{grid-column:1/-1}
+
+/* RC179–182: dedicated compact placement panel with accessible controls. */
+.valley-furnishing #vEconomyPanel{max-width:min(380px,96vw);max-height:90%;overflow:auto}
+.valley .vPlacementPlan{display:block;width:100%;height:clamp(110px,26vh,220px);background:#e4e6e2;border-radius:8px;touch-action:none;user-select:none}
+.valley .vPlacementFields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.valley .vPlacementFields label{font-size:12px;min-width:0}.valley .vPlacementFields input{width:100%;min-width:0}
+.valley .vPlacementButtons{display:flex;flex-wrap:wrap;gap:5px}.valley .vPlacementButtons button{min-height:48px}
+.valley .vLivePlacement [data-state=blocked]{color:#ff9ba7}.valley .vLivePlacement [data-state=warning]{color:#ffd27a}.valley .vLivePlacement [data-state=clear]{color:#8ce6b5}
+@media(orientation:landscape) and (min-width:650px){.valley-furnishing #vEconomyPanel{left:auto;right:8px;transform:none;width:min(360px,44vw);top:8px;bottom:8px}}
