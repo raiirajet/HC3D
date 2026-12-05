@@ -383,3 +383,101 @@ html.hc-keyboard-open body .modal .dialog :is(input,textarea,select){scroll-marg
 
 /* RC190: a visible, non-blocking GPU recovery notice. */
 body #scene[data-gpu-state=lost]::after{content:'3D-Grafik pausiert – Wiederherstellung läuft';position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:9;max-width:90%;padding:12px 16px;border-radius:10px;background:var(--hc-surface);color:var(--hc-text);font-size:13px;text-align:center;pointer-events:none}
+
+/* RC191–194 compact studio shell: content hierarchy and viewport limits.
+   Retain native safe areas and 48px touch targets. */
+body .hcHomeHeader,body .editor>header{background:var(--hc-surface);border-bottom:1px solid var(--hc-border);align-items:center;flex-wrap:nowrap;box-shadow:none}
+body .hcHomeHeader .hcBrandTitle,body .editor>header h1{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,sans-serif;font-weight:650;letter-spacing:-.035em;line-height:1.15;color:var(--hc-text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body .hcHomeHeader .hcBrandTitle{font-weight:700;font-size:clamp(14px,3.9vw,18px)}
+body .editor>header{gap:1px;padding:2px 4px;min-height:52px}
+body .editor>header h1{font-size:clamp(13px,3.8vw,17px)}
+body .editor>header button{background:transparent;border:1px solid transparent;border-radius:10px;color:var(--hc-muted);padding:0;flex:0 0 48px}
+body .editor>header button#menu{background:var(--hc-raised);color:var(--hc-text);border-color:transparent}
+body .editor>header button:active:not(:disabled){background:var(--hc-raised);color:var(--hc-text)}
+body .editor>header button .uiIcon{width:21px;height:21px}
+body .editor>header button:disabled{opacity:.32}
+body .editor .bar{padding:2px 4px;gap:3px;border-bottom:1px solid var(--hc-border)}
+body .editor .modeSegments button,body .editor .levelSelector button{border-color:transparent;border-radius:9px;background:transparent}
+body .editor .modeSegments button.active{background:var(--hc-raised);color:var(--hc-link);border-color:var(--hc-border)}
+body .editor .quickStrip button{border-radius:9px;padding:3px 4px}
+body .editor .editorStatus{font-size:11px;gap:6px}
+body .editor .inspector:not(.hidden){max-height:min(33dvh,320px);padding:6px;gap:5px}
+body .editor .inspector strong:has(#hcInspectorClose){font-size:13px;line-height:1.2}
+body .modal .dialog,body.dark .modal .dialog{width:min(100%,600px);max-height:min(76dvh,100%);padding:10px 12px 12px;border-radius:16px;scroll-padding-top:58px;scrollbar-width:thin;overscroll-behavior:contain}
+body .modal .dialogHeader{margin:-10px -12px 8px;padding:0 8px 0 12px;top:-10px;min-height:50px;gap:6px;border-radius:16px 16px 0 0;border-bottom:1px solid var(--hc-border)}
+body .modal .dialogHeader h2{font-size:17px;font-weight:650;line-height:1.2;margin:0;min-width:0;overflow-wrap:anywhere}
+body .modal .dialogHeader button{width:48px;height:48px;flex:0 0 48px;background:transparent;border-color:transparent;border-radius:10px}
+body .modal .dialog :is(h3,h4){font-size:14px;line-height:1.25;margin:8px 0 5px}
+body .modal .dialog p{font-size:13px;line-height:1.35;margin:6px 0}
+body .modal .dialog label{font-size:13px}
+body .modal .dialog :is(input,select,textarea){scroll-margin-block:54px 12px}
+body .modal.projectMenu .dialog{width:min(100%,600px);max-height:min(72dvh,100%);display:flex;flex-direction:column;overflow:hidden;gap:4px}
+body .projectMenu .dialogHeader{flex:0 0 auto;position:relative;top:auto;margin-bottom:0}
+.hcMenuControls{flex:0 0 auto;min-width:0}
+body .projectMenu .menuSearch{margin:0 0 4px;padding-inline:8px;border-radius:9px}
+.hcMenuNav{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px}
+.hcMenuNav select{width:100%;min-width:0;font-size:13px;padding-inline:8px}
+.hcMenuNav button{font-size:12px;padding:4px 9px}
+body .projectMenu #menuCount{font-size:11px;color:var(--hc-muted);margin:3px 0}
+body .projectMenu #menuGroups{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:0 1px 2px}
+body .projectMenu #menuGroups[data-layout=quick]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;align-content:start}
+body .projectMenu #menuGroups[data-layout=quick] .menuGroup:not([hidden]),body .projectMenu #menuGroups[data-layout=quick] .menuTiles{display:contents}
+body .projectMenu #menuGroups[data-layout=quick] h3{display:none}
+body .projectMenu :is(.menuGroup,.menuTile)[hidden]{display:none!important}
+body .projectMenu .menuGroup{margin:6px 0 10px}
+body .projectMenu .menuGroup h3{font-size:13px;gap:5px;margin:2px 0 4px}
+body .projectMenu .menuGroupIcon{width:24px;height:24px;border-radius:6px}
+body .projectMenu .menuTiles{gap:4px}
+body .projectMenu .menuTile{min-height:48px;padding:5px 6px;gap:6px;border-radius:9px;min-width:0}
+body .projectMenu .tileIcon{min-width:26px;width:26px;height:26px;border-radius:7px}
+body .projectMenu .tileIcon .uiIcon{width:17px;height:17px}
+body .projectMenu .tileText{min-width:0}
+body .projectMenu .tileText strong{font-size:12px;line-height:1.18;overflow-wrap:anywhere}
+body .projectMenu .tileText small{font-size:10px;line-height:1.2}
+body .projectMenu #menuGroups[data-layout=quick] .tileText small{display:none}
+body .projectMenu .menuTile>.uiIcon{display:none}
+body .projectMenu .menuFoot{flex:0 0 auto;color:var(--hc-muted);font-size:10px;margin:2px 0 0}
+body .modal.contextModal .dialog[data-sheet=compact]{max-height:min(48dvh,360px,100%)}
+body .modal.contextModal .dialog[data-sheet=half]{max-height:min(64dvh,100%)}
+body .modal.contextModal .dialog[data-sheet=full]{max-height:min(92dvh,100%)}
+body .contextSummary{padding:4px 6px;gap:6px;margin-bottom:5px;background:transparent;border:0}
+body .contextSummary .contextGlyph{width:30px;height:30px;border-radius:7px}
+body .contextSummary .contextGlyph .uiIcon{width:18px;height:18px}
+body .contextSummary small{display:none}
+body .contextSummary strong{font-size:13px}
+body .hcSheetControls{margin:0 0 4px;gap:3px}
+body .hcSheetControls button{min-height:48px;padding:3px;font-size:11px}
+body .contextActions{gap:4px}
+body .contextActions button{min-height:48px;padding:5px 7px;font-size:12px;line-height:1.2;gap:6px}
+body .modal.toolPaletteModal .dialog{max-height:min(76dvh,100%);display:flex;flex-direction:column;gap:4px;overflow:hidden}
+body .modal.toolPaletteModal .dialogHeader{position:relative;top:auto;margin-bottom:0}
+body .toolPaletteModal .paletteResults{min-height:0;flex:1 1 auto;overflow-y:auto}
+body .toolPaletteModal .paletteGrid{gap:4px}
+body .toolPaletteModal .paletteGrid button{min-height:48px;padding:5px;gap:5px}
+body .toolPaletteModal .paletteGrid button small{display:none}
+body .toolPaletteModal .paletteFooter{gap:4px}
+body .toolPaletteModal .paletteFooter button{font-size:12px;min-width:0;padding:4px 7px}
+@media(max-width:600px){
+ body .modal:not(.toolPaletteModal) .dialog,body .modal.toolPaletteModal .dialog{border-radius:16px 16px 0 0}
+ body .editor>header .hcEditorEmblem{display:none}
+ body .editor>header h1{min-width:0}
+}
+@media(orientation:landscape) and (max-height:560px){
+ body .modal.projectMenu,body .modal.toolPaletteModal,body .modal.contextModal{align-items:center;justify-content:flex-end;padding:4px}
+ body .modal.projectMenu .dialog,body .modal.toolPaletteModal .dialog,body .modal.contextModal .dialog{width:min(460px,56vw);max-height:100%;border-radius:14px}
+ body .modal.contextModal .dialog[data-sheet=compact]{max-height:min(94%,340px)}
+ body .modal.contextModal .dialog[data-sheet=half]{max-height:96%}
+ body .modal.contextModal .dialog[data-sheet=full]{max-height:100%}
+ body .modal .dialog{max-height:94%}
+ body .editor .inspector:not(.hidden){max-height:29dvh}
+ body .projectMenu .menuFoot{display:none}
+ body .toolPaletteModal .paletteFooter{margin-top:0}
+ body .toolPaletteModal .paletteGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-height:340px), (max-width:320px){
+ body .modal.projectMenu .dialog,body .modal.toolPaletteModal .dialog,body .modal .dialog{max-height:100%}
+ body .modal.projectMenu .dialog,body .modal.toolPaletteModal .dialog{overflow:auto}
+ body .modal.projectMenu #menuGroups,body .modal.toolPaletteModal .paletteResults{overflow:visible;flex:none}
+}
+html.hc-keyboard-open body .modal .dialog{max-height:100%}
+@media(min-width:1100px){body .editor:not(.focusMode) .inspector:not(.hidden){max-height:none}}
