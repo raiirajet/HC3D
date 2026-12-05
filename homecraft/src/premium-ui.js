@@ -22,7 +22,7 @@ export function bindPremiumDialog(modal){
  const previous=document.activeElement,section=modal.querySelector('[role="dialog"]'),close=modal.querySelector('[data-close]');
  if(!section||!close)return;dialogBindings.set(modal,true);
  const focusable=()=>[...section.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href],[tabindex="0"]')].filter(e=>e.getClientRects().length&&e.tabIndex>=0);
- const app=document.getElementById('app'),wasInert=app?.inert;if(app)app.inert=true;
+ const app=document.getElementById('app');if(app)app.inert=true;
  let backdrop=null,eligible=false;
  modal.addEventListener('pointerdown',e=>{eligible=false;backdrop=e.target===modal&&e.button===0&&e.isPrimary!==false?{id:e.pointerId,x:e.clientX,y:e.clientY}:null});
  modal.addEventListener('pointercancel',()=>{backdrop=null;eligible=false});

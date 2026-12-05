@@ -58,7 +58,7 @@ jobs:
       - name: V18 architecture GLB export and validation
         run: npm run architecture:export
       - name: HomeCraft production web bundle
-        run: npm run build:prepared && npm run verify:procedural
+        run: npm run build:prepared && npm run verify:procedural && node scripts/rc190-pwa-integrity.mjs
       - name: Browser 2D and WebGL smoke test
         run: |
           npx playwright install --with-deps chromium
@@ -75,7 +75,7 @@ jobs:
           node scripts/v19-light-lab.mjs
       - uses: actions/upload-artifact@v4
         with:
-          name: HomeCraft-RC186-PWA
+          name: HomeCraft-RC190-PWA
           path: homecraft/dist
       - run: npx cap add android
       - run: npx cap sync android
@@ -101,11 +101,11 @@ jobs:
           python3 scripts/verify-brand-apk.py
           python3 -c "import zipfile,json,hashlib; z=zipfile.ZipFile('HomeCraft-3D-debug.apk'); p='assets/public/quaternius/'; m=json.loads(z.read(p+'manifest.json')); assert len(m['files'])==2; assert all(hashlib.sha256(z.read(p+f['path'])).hexdigest()==f['sha256'] for f in m['files']); print('Original Quaternius GLBs packaged')"
           python3 -c "import zipfile,json,hashlib; z=zipfile.ZipFile('HomeCraft-3D-debug.apk'); p='assets/public/materials/photo/'; m=json.loads(z.read(p+'manifest.json')); assert len(m['files'])==102; assert all(hashlib.sha256(z.read(p+f['path'])).hexdigest()==f['sha256'] for f in m['files']); print('CC0 photo textures packaged and verified')"
-      - name: RC186 release evidence
+      - name: RC190 release evidence
         run: node scripts/rc162-release-report.mjs
       - uses: actions/upload-artifact@v4
         with:
-          name: HomeCraft-RC186-APK
+          name: HomeCraft-RC190-APK
           path: |
             homecraft/HomeCraft-3D-debug.apk
             homecraft/HomeCraft-3D-debug.apk.sha256
@@ -113,7 +113,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: HomeCraft-RC186-Development
+          name: HomeCraft-RC190-Development
           path: |
             homecraft/nature-v17-export
             homecraft/architecture-v18-export
@@ -162,7 +162,8 @@ jobs:
             homecraft/v20-browser-performance.json
             homecraft/character-lab/RC96.md
             homecraft/character-lab/device-acceptance-v20.md
-            homecraft/rc162-release-report.json
+            homecraft/rc190-release-report.json
+            homecraft/rc190-pwa-integrity.json
             homecraft/character-lab/RC97.md
             homecraft/character-lab/RC98.md
             homecraft/character-lab/RC103.md

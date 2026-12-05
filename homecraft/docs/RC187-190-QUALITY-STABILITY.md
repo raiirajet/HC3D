@@ -1,0 +1,5 @@
+# RC187–190 Quality and Stability
+- RC187: existing unit/GLB/web build regression checks retained; teardown of planner gestures and split observer when vault locks; GPU context state in planner; retain prior scene on failed rebuild.
+- RC188: bounded framebuffer resolution, deduplicated preview geometry, stable Valley resize without resetting adaptive quality, dispose material arrays and furniture ghost, bounded undo history.
+- RC189: atomic preceding project checkpoint in IndexedDB, same revision transaction; <=8 MiB estimated previous payload; no checkpoint across encryption mode/key-salt change; recovery as copies, explicit startup restoration for readable previous plaintext, explicit passphrase recovery for encrypted current envelope. No silent overwrite. Not a substitute for external backups; localStorage fallback has no checkpoint. Valley existing transactional save checks retained.
+- RC190: exact PWA service-worker asset list and content hash verification, artifact checks retained, release report includes PWA evidence and commit. APK remains debug signed and physical Android validation is required. No automatic merge or release approval.
