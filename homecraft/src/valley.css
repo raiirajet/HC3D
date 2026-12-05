@@ -404,3 +404,9 @@
 .valley .vPlacementButtons{display:flex;flex-wrap:wrap;gap:5px}.valley .vPlacementButtons button{min-height:48px}
 .valley .vLivePlacement [data-state=blocked]{color:#ff9ba7}.valley .vLivePlacement [data-state=warning]{color:#ffd27a}.valley .vLivePlacement [data-state=clear]{color:#8ce6b5}
 @media(orientation:landscape) and (min-width:650px){.valley-furnishing #vEconomyPanel{left:auto;right:8px;transform:none;width:min(360px,44vw);top:8px;bottom:8px}}
+
+/* Outside taps close panels, but cannot trigger movement or another action. */
+.valley .vPanelBackdrop{position:absolute;inset:0;z-index:7;pointer-events:auto;background:#08111955;touch-action:none}
+.valley .vPanelBackdrop[hidden]{display:none!important}
+.valley #vEconomyPanel,.valley #vCharacterPanel,.valley #vDashboardPanel{z-index:9;max-height:calc(100% - 12px);overscroll-behavior:contain}
+.valley-furnishing .vPanelBackdrop{display:none!important}

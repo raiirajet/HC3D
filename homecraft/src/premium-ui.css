@@ -361,3 +361,22 @@ body #app > .hcHomeHeader > button:focus-visible{
 #hc3DScale{width:100%}.floatingScene .hc3DEdit,.split .hc3DEdit{bottom:5px;left:4px;right:4px}
 .editor.focusMode:not(.focusToolsVisible) .hc3DEdit{bottom:8px}
 @media(max-height:520px){.hc3DEdit{bottom:54px;gap:2px}.hc3DEdit #hc3DResizePanel{max-height:32vh}}
+
+/* RC183–186: responsive split, unified focus and compact current-tool feedback. */
+body .workspace.split{display:flex;gap:0;flex-direction:column}
+body .workspace.split[data-split-axis=horizontal]{flex-direction:row}
+body .workspace.split>#plan{flex:var(--hc-plan-ratio,.5) 1 0;min-height:0;min-width:0}
+body .workspace.split>#scene{flex:calc(1 - var(--hc-plan-ratio,.5)) 1 0;min-height:0;min-width:0}
+body .workspace .hcSplitHandle{position:relative;z-index:7;flex:0 0 12px;min-width:0;min-height:0;width:100%;height:12px;padding:0;border:0;border-radius:0;background:var(--hc-border);touch-action:none;cursor:row-resize;display:grid;place-items:center}
+body .workspace .hcSplitHandle[hidden]{display:none!important}
+body .workspace.split[data-split-axis=horizontal]>.hcSplitHandle{width:12px;height:100%;cursor:col-resize}
+body .workspace .hcSplitHandle span{background:var(--hc-muted);border-radius:5px;width:40px;height:4px;pointer-events:none}
+body .workspace.split[data-split-axis=horizontal]>.hcSplitHandle span{width:4px;height:40px}
+body .workspace .hcSplitHandle:focus-visible{outline:2px solid var(--hc-link);outline-offset:-2px}
+body .editorStatus #hcActiveTool{font-weight:650;font-size:11px;color:var(--hc-link);flex:0 1 auto;max-width:28%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body .contextModal .dialogHeader{touch-action:none;cursor:ns-resize}
+body .contextModal .dialogHeader button{touch-action:manipulation;cursor:pointer}
+body .editor .hc3DEdit button{min-height:48px}
+body .editor .hc3DEdit #hc3DResizePanel{max-height:min(220px,45%)}
+html.hc-keyboard-open body .modal .dialog :is(input,textarea,select){scroll-margin-block:64px 24px}
+@media(max-height:480px){body .editor .hc3DEdit #hc3DResizePanel{max-height:36dvh}body .editorStatus #hcActiveTool{max-width:21%}}

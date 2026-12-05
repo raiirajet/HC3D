@@ -28,22 +28,22 @@ export function householdMemberSchedule(save, member, index, minute, seed=1){
  if(b&&(beds.length||seats.length||dining.length)){
   if(minute>=1320||minute<420){
    if(beds.length){
-    const bed=beds[index%beds.length],t=furnitureTarget({b,state:{height:0}},bed);
+    const bed=beds[index%beds.length],t=furnitureTarget({b,p,state:{height:l.z,level:l.id}},bed);
     if(t)return isPet?{x:t.x+(index%2?.6:-.6),z:t.z+.6,height:0,rotation:t.rotation,action:null,moving:false,indoor:true,petSleeping:true}:{x:t.x,z:t.z,height:t.height,rotation:t.rotation,action:'Schlafen',moving:false,indoor:true};
    }
   }else if(minute>=420&&minute<570){
    if(dining.length){
-    const spot=dining[index%dining.length],t=furnitureTarget({b,state:{height:0}},spot);
+    const spot=dining[index%dining.length],t=furnitureTarget({b,p,state:{height:l.z,level:l.id}},spot);
     if(t)return {x:t.x,z:t.z,height:t.height,rotation:t.rotation,action:isPet?null:'Essen',moving:false,indoor:true};
    }
   }else if(minute>=1080&&minute<1320){
    if(seats.length){
-    const seat=seats[index%seats.length],t=furnitureTarget({b,state:{height:0}},seat);
+    const seat=seats[index%seats.length],t=furnitureTarget({b,p,state:{height:l.z,level:l.id}},seat);
     if(t)return {x:t.x,z:t.z,height:t.height,rotation:t.rotation,action:isPet?null:'Entspannen',moving:false,indoor:true};
    }
   }else{
    if(seats.length&&((Math.floor(minute/60)+index)%2===0)){
-    const seat=seats[index%seats.length],t=furnitureTarget({b,state:{height:0}},seat);
+    const seat=seats[index%seats.length],t=furnitureTarget({b,p,state:{height:l.z,level:l.id}},seat);
     if(t)return {x:t.x,z:t.z,height:t.height,rotation:t.rotation,action:isPet?null:'Entspannen',moving:false,indoor:true};
    }
   }

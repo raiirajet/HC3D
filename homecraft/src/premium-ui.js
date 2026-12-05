@@ -1,3 +1,4 @@
+import {tapMatches,splitAxis,splitRatio} from './professional-ux.js';
 // Presentation-only helpers: never mutate the plan or save schema.
 const thumbnails=new Map();
 export function clearProjectThumbnails(){thumbnails.clear()}
@@ -14,22 +15,35 @@ export function projectDate(value){return Number.isFinite(value)&&Math.abs(value
 export function homeNavigation(icon){return '<nav class="hcMainNav" aria-label="Hauptnavigation">'+[['overview','home','Übersicht'],['projects','file','Projekte'],['build','wall','Bauen'],['world','landscape','Spielwelt'],['profile','user','Profil']].map(([id,glyph,label])=>'<button type="button" data-home-nav="'+id+'" aria-current="'+(id==='overview'?'page':'false')+'">'+icon(glyph)+'<span>'+label+'</span></button>').join('')+'</nav>'}
 export const materialGroups=['Parkett & Holz','Laminat','Fliesen','Teppich','Naturstein','Beton','Fassaden','Dach','Gras','Kies','Asphalt','Wandfarben','Weitere'];
 export function materialGroup(m){const s=(m.id+' '+m.name).toLowerCase();for(const [group,re] of [['Laminat',/laminat|laminate/],['Parkett & Holz',/oak|walnut|wood|parquet|parkett|eiche|nussbaum|holz|plank/],['Fliesen',/tile|fliese|ceramic/],['Teppich',/carpet|teppich/],['Dach',/roof|dach|schiefer|slate/],['Gras',/grass|rasen|wiese/],['Kies',/gravel|kies/],['Asphalt',/asphalt/],['Beton',/concrete|beton/],['Fassaden',/brick|fassade|ziegel/],['Wandfarben',/paint|farbe|plaster|putz/],['Naturstein',/stone|marmor|marble|granite|stein/]])if(re.test(s))return group;return 'Weitere'}
+const dialogBindings=new WeakMap();
+function dialogTop(){return [...document.querySelectorAll('.modal')].at(-1)}
 export function bindPremiumDialog(modal){
+ if(dialogBindings.has(modal))return;
  const previous=document.activeElement,section=modal.querySelector('[role="dialog"]'),close=modal.querySelector('[data-close]');
- if(!section||!close)return;
+ if(!section||!close)return;dialogBindings.set(modal,true);
  const focusable=()=>[...section.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),a[href],[tabindex="0"]')].filter(e=>e.getClientRects().length&&e.tabIndex>=0);
- // A real backdrop tap closes only the top dialog. A drag starting in a form
- // never counts as a dismissal; the underlying editor must not receive the tap.
- let backdrop=null;
- modal.addEventListener('pointerdown',e=>{backdrop=e.target===modal&&e.button===0?{id:e.pointerId,x:e.clientX,y:e.clientY}:null});
- modal.addEventListener('pointercancel',()=>backdrop=null);
- modal.addEventListener('pointerup',e=>{if(e.target!==modal||e.pointerId!==backdrop?.id)backdrop=null});
- modal.addEventListener('click',e=>{const a=backdrop;backdrop=null;if(e.target!==modal||[...document.querySelectorAll('.modal')].at(-1)!==modal)return;if(a&&Math.hypot(e.clientX-a.x,e.clientY-a.y)<=10){e.preventDefault();e.stopPropagation();close.click()}});
- // Only trap the top dialog; existing direct removal and Android back remain compatible.
- modal.addEventListener('keydown',e=>{if([...document.querySelectorAll('.modal')].at(-1)!==modal)return;if(e.key==='Escape'){e.preventDefault();close.click()}else if(e.key==='Tab'){const list=focusable(),first=list[0],last=list.at(-1);if(!first)return;if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
- close.addEventListener('click',()=>{if(previous?.isConnected)previous.focus({preventScroll:true})});
- // Focus on open without invoking the mobile keyboard.
+ const app=document.getElementById('app'),wasInert=app?.inert;if(app)app.inert=true;
+ let backdrop=null,eligible=false;
+ modal.addEventListener('pointerdown',e=>{eligible=false;backdrop=e.target===modal&&e.button===0&&e.isPrimary!==false?{id:e.pointerId,x:e.clientX,y:e.clientY}:null});
+ modal.addEventListener('pointercancel',()=>{backdrop=null;eligible=false});
+ modal.addEventListener('pointerup',e=>{eligible=e.target===modal&&tapMatches(backdrop,{id:e.pointerId,x:e.clientX,y:e.clientY});backdrop=null});
+ modal.addEventListener('click',e=>{if(e.target!==modal)return;e.stopImmediatePropagation();if(dialogTop()===modal&&eligible){eligible=false;e.preventDefault();close.click()}else eligible=false});
+ modal.addEventListener('keydown',e=>{if(dialogTop()!==modal)return;if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close.click()}else if(e.key==='Tab'){const list=focusable(),first=list[0],last=list.at(-1);if(!first){e.preventDefault();return}if(e.shiftKey&&(document.activeElement===first||!section.contains(document.activeElement))){e.preventDefault();last.focus()}else if(!e.shiftKey&&(document.activeElement===last||!section.contains(document.activeElement))){e.preventDefault();first.focus()}}});
+ // Most existing editors remove dialogs directly on Apply. Observe actual removal,
+ // so those paths and nested dialogs restore focus just like the close button.
+ const observer=new MutationObserver(()=>{if(modal.isConnected)return;observer.disconnect();const top=dialogTop();if(app&&!top)app.inert=false;if(previous?.isConnected&&(!top||top.contains(previous)))previous.focus({preventScroll:true});else if(top&&!top.contains(document.activeElement))top.querySelector('[data-close]')?.focus({preventScroll:true})});observer.observe(document.body,{childList:true});
  close.focus({preventScroll:true});
+}
+export function bindAdaptiveSplit(workspace,{onResize=()=>{},storage=globalThis.localStorage}={}){
+ const bar=document.createElement('button');bar.type='button';bar.id='hcSplitHandle';bar.className='hcSplitHandle';bar.setAttribute('role','separator');bar.setAttribute('aria-label','Grösse der 2D- und 3D-Ansicht ändern');bar.hidden=true;bar.innerHTML='<span></span>';workspace.querySelector('#plan').after(bar);
+ let preferred=.5,axis='vertical',drag=null;try{const n=Number(storage.getItem('homecraft.splitRatio'));if(n>0&&n<1)preferred=n}catch{}
+ const refresh=()=>{const active=workspace.classList.contains('split'),w=workspace.clientWidth,h=workspace.clientHeight;bar.hidden=!active;axis=splitAxis(w,h);workspace.dataset.splitAxis=axis;const v=splitRatio(preferred,w,h,axis);workspace.style.setProperty('--hc-plan-ratio',String(v));bar.setAttribute('aria-orientation',axis==='horizontal'?'vertical':'horizontal');bar.setAttribute('aria-valuemin','0');bar.setAttribute('aria-valuemax','100');bar.setAttribute('aria-valuenow',String(Math.round(v*100)));bar.setAttribute('aria-valuetext',Math.round(v*100)+' Prozent Grundriss');if(active)onResize()};
+ const set=v=>{preferred=splitRatio(v,workspace.clientWidth,workspace.clientHeight,axis);refresh();try{storage.setItem('homecraft.splitRatio',String(preferred))}catch{}};
+ bar.onpointerdown=e=>{if(e.button!==0)return;e.preventDefault();drag={id:e.pointerId,axis};bar.setPointerCapture(e.pointerId)};
+ bar.onpointermove=e=>{if(drag?.id!==e.pointerId||drag.axis!==axis)return;const r=workspace.getBoundingClientRect();set(axis==='horizontal'?(e.clientX-r.left)/r.width:(e.clientY-r.top)/r.height)};
+ bar.onpointerup=bar.onpointercancel=bar.onlostpointercapture=()=>drag=null;
+ bar.ondblclick=()=>set(.5);bar.onkeydown=e=>{const delta={ArrowLeft:-.05,ArrowUp:-.05,ArrowRight:.05,ArrowDown:.05}[e.key];if(delta){e.preventDefault();set(preferred+delta)}else if(e.key==='Home'||e.key==='End'){e.preventDefault();set(e.key==='Home'?0:1)}};
+ const ro=new ResizeObserver(refresh);ro.observe(workspace);return {refresh,destroy:()=>ro.disconnect()};
 }
 
 const SHEET_STATES=['compact','half','full'];
@@ -38,7 +52,7 @@ export function bindContextSheet(modal){
  const section=modal.querySelector('.dialog'),header=section?.querySelector('.dialogHeader');if(!header)return;
  const controls=document.createElement('div');controls.className='hcSheetControls';controls.setAttribute('role','group');controls.setAttribute('aria-label','Menühöhe');
  const set=state=>{section.dataset.sheet=state;for(const b of controls.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.sheetSize===state))};
- for(const [state,label] of [['compact','Kompakt'],['half','Halb'],['full','Voll']]){const b=document.createElement('button');b.type='button';b.dataset.sheetSize=state;b.textContent=label;b.onclick=()=>set(state);controls.append(b)}header.after(controls);set('half');
+ for(const [state,label] of [['compact','Kompakt'],['half','Halb'],['full','Voll']]){const b=document.createElement('button');b.type='button';b.dataset.sheetSize=state;b.textContent=label;b.onclick=()=>set(state);controls.append(b)}header.after(controls);set('half');let drag=null;header.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('button,input,select'))return;drag={id:e.pointerId,y:e.clientY};header.setPointerCapture(e.pointerId)});header.addEventListener('pointerup',e=>{if(drag?.id===e.pointerId&&Math.abs(e.clientY-drag.y)>35)set(sheetStep(section.dataset.sheet,e.clientY<drag.y?1:-1));drag=null});header.addEventListener('pointercancel',()=>drag=null);header.addEventListener('lostpointercapture',()=>drag=null);
 }
 const RECENT_KEY='homecraft.materialRecent';
 export function recentMaterials(storage=globalThis.localStorage){try{const a=JSON.parse(storage.getItem(RECENT_KEY)||'[]');return Array.isArray(a)?a.filter(v=>typeof v==='string').slice(0,12):[]}catch{return []}}

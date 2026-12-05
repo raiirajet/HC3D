@@ -29,7 +29,7 @@ export function viewportMetrics({layoutHeight,visualHeight,scale=1,imeOverlap=0,
  const height=Math.max(1,Math.floor(Math.min(visual,h-ime)));
  return {height,keyboard:!!keyboard||h-height>120};
 }
-let rawInsets={},initialized=false,raf=0;
+let rawInsets={},initialized=false,raf=0,lastKeyboard=false;
 // Ordinary orientation changes must not freeze a stale pixel height from visualViewport.
 export function viewportStyle(metrics,{editable=false,nativeKeyboard=false,offsetTop=0,scale=1}={}){
  const keyboard=!!nativeKeyboard||(editable&&metrics.keyboard);
@@ -44,7 +44,7 @@ function updateHomeChrome(root){
  root.style.setProperty('--hc-home-header-height',c.headerHeight+'px');
  root.classList.toggle('hc-home-cutout-inline',c.inline);
 }
-function updateViewport(){const vv=window.visualViewport,active=document.activeElement,editable=!!active?.matches('textarea,[contenteditable="true"],input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=button]):not([type=submit]):not([type=file])'),metrics=viewportMetrics({layoutHeight:window.innerHeight,visualHeight:vv?.height,scale:vv?.scale??1,imeOverlap:rawInsets.imeOverlap,keyboard:rawInsets.keyboard});const style=viewportStyle(metrics,{editable,nativeKeyboard:!!rawInsets.keyboard,offsetTop:vv?.offsetTop,scale:vv?.scale??1}),root=document.documentElement;root.style.setProperty('--hc-viewport-height',style.height);root.classList.toggle('hc-keyboard-open',style.keyboard);root.style.setProperty('--hc-visible-top',style.top);updateHomeChrome(root);}
+function updateViewport(){const vv=window.visualViewport,active=document.activeElement,editable=!!active?.matches('textarea,[contenteditable="true"],input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=button]):not([type=submit]):not([type=file])'),metrics=viewportMetrics({layoutHeight:window.innerHeight,visualHeight:vv?.height,scale:vv?.scale??1,imeOverlap:rawInsets.imeOverlap,keyboard:rawInsets.keyboard});const style=viewportStyle(metrics,{editable,nativeKeyboard:!!rawInsets.keyboard,offsetTop:vv?.offsetTop,scale:vv?.scale??1}),root=document.documentElement;root.style.setProperty('--hc-viewport-height',style.height);root.classList.toggle('hc-keyboard-open',style.keyboard);root.style.setProperty('--hc-visible-top',style.top);root.dataset.hcOrientation=window.innerWidth>window.innerHeight?'landscape':'portrait';if(style.keyboard&&!lastKeyboard&&editable)requestAnimationFrame(()=>{if(document.activeElement===active)active.scrollIntoView({block:'nearest',inline:'nearest',behavior:'instant'})});lastKeyboard=style.keyboard;updateHomeChrome(root);}
 function schedule(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;updateViewport()})}
 function apply(raw){rawInsets=raw||{};const s=safeInsets(rawInsets);for(const [k,v] of Object.entries(s))document.documentElement.style.setProperty('--hc-native-'+k,v+'px');schedule()}
 export function initGameDisplay(){if(initialized)return;initialized=true;updateViewport();window.addEventListener('resize',updateViewport);window.visualViewport?.addEventListener('resize',updateViewport);window.visualViewport?.addEventListener('scroll',schedule);document.addEventListener('focusin',schedule);document.addEventListener('focusout',schedule);if(!native)return;display.addListener('insetsChanged',apply).catch(console.warn);const sync=()=>display.insets().then(apply).catch(()=>{});window.addEventListener('resize',sync);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});sync()}
