@@ -68,6 +68,7 @@ jobs:
           node scripts/rc162-fullscreen-smoke.mjs
           node scripts/rc178-direct-edit-smoke.mjs
           node scripts/rc186-ux-smoke.mjs
+          node scripts/rc190-storage-smoke.mjs
           node scripts/browser-smoke.mjs
           node scripts/release-smoke.mjs
           node scripts/v15-turntable.mjs
@@ -122,6 +123,7 @@ jobs:
             homecraft/rc162-ui-*.png
             homecraft/rc178-direct-3d.png
             homecraft/rc186-ux.png
+            homecraft/rc190-recovery.png
             homecraft/planner-materials-*.png
             homecraft/signature-*.png
             homecraft/homecraft-smoke.png
