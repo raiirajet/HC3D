@@ -10,3 +10,6 @@
 .drawingSettings{display:grid;gap:8px;border-top:1px solid var(--border);margin-top:12px;padding-top:10px}.checkSetting{display:flex;align-items:center;gap:8px;min-height:44px;font-size:13px}.checkSetting input{width:22px;height:22px;min-height:0;flex:0 0 22px;accent-color:var(--accent)}
 @media(max-width:360px){.statusbar #dimensions span,.statusbar #magnet span{display:none}}
 @media(orientation:landscape) and (max-height:560px){.statusbar button{min-height:48px}.statusbar{min-height:48px}#magnifier{width:108px}#magnifier svg{width:104px;height:104px}}
+
+/* V0.1.3: secondary wall commands stay collapsed. */
+.wallMore{margin:7px 0 0;border-top:1px solid var(--border);padding-top:3px}.wallMore summary{min-height:44px;display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;color:#53677a}.wallMore summary::before{content:'›';font-size:20px;line-height:1}.wallMore[open] summary::before{transform:rotate(90deg)}.wallActions{display:grid;grid-template-columns:1fr 1fr;gap:4px}.wallActions button{font-size:12px;padding:5px;white-space:normal}

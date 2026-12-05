@@ -50,8 +50,67 @@ export function snapDetail(p:Point,walls:Wall[],scale:number,magnet=true,start?:
 export function snap(p:Point,walls:Wall[],scale:number,magnet=true,start?:Point):Point{return snapDetail(p,walls,scale,magnet,start).point}
 export function resizeWall(w:Wall,length:number,angle:number):Wall{const a=angle*Math.PI/180;return {...w,b:{x:w.a.x+Math.cos(a)*length,y:w.a.y+Math.sin(a)*length}}}
 export const degrees=(a:Point,b:Point)=>(Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI+360)%360;
-export function appendWalls(p:Plan,ws:Wall[]):Plan{const result=copy(p);for(const w of ws){if(distance(w.a,w.b)<.05)continue;if(result.walls.some(q=>(distance(q.a,w.a)<.001&&distance(q.b,w.b)<.001)||(distance(q.a,w.b)<.001&&distance(q.b,w.a)<.001)))continue;result.walls.push(w)}return validate(result)}
-export function moveWall(p:Plan,id:string,dx:number,dy:number):Plan{const result=copy(p),w=result.walls.find(w=>w.id===id);if(w){for(const q of [w.a,w.b]){q.x+=dx;q.y+=dy}}return validate(result)}
+// All topology tolerances are in metres. Do not silently edit existing imported walls.
+const JOIN_EPS=1e-5, cross2=(a:Point,b:Point)=>a.x*b.y-a.y*b.x;
+const sub2=(a:Point,b:Point):Point=>({x:a.x-b.x,y:a.y-b.y});
+const add2=(a:Point,b:Point):Point=>({x:a.x+b.x,y:a.y+b.y});
+const mul2=(a:Point,t:number):Point=>({x:a.x*t,y:a.y*t});
+const dot2=(a:Point,b:Point)=>a.x*b.x+a.y*b.y;
+const unit2=(a:Point):Point=>mul2(a,1/(Math.hypot(a.x,a.y)||1));
+const normal2=(a:Point):Point=>({x:-a.y,y:a.x});
+const mix2=(a:Point,b:Point,t:number):Point=>add2(a,mul2(sub2(b,a),t));
+const param=(p:Point,w:Wall)=>dot2(sub2(p,w.a),sub2(w.b,w.a))/(distance(w.a,w.b)**2||1);
+const onWall=(p:Point,w:Wall)=>distance(p,projectPoint(p,w.a,w.b))<=JOIN_EPS;
+const insideWall=(p:Point,w:Wall)=>onWall(p,w)&&distance(p,w.a)>JOIN_EPS&&distance(p,w.b)>JOIN_EPS;
+function lineIntersection(a:Point,u:Point,b:Point,v:Point):Point|null{const den=cross2(u,v);if(Math.abs(den)<1e-9)return null;return add2(a,mul2(u,cross2(sub2(b,a),v)/den))}
+function segmentIntersection(a:Wall,b:Wall):Point|null{const p=lineIntersection(a.a,sub2(a.b,a.a),b.a,sub2(b.b,b.a));return p&&onWall(p,a)&&onWall(p,b)?p:null}
+function coveredInterval(a:Wall,b:Wall):[number,number]|null{const u=unit2(sub2(a.b,a.a));if(Math.abs(cross2(u,sub2(b.a,a.a)))>JOIN_EPS||Math.abs(cross2(u,sub2(b.b,a.a)))>JOIN_EPS)return null;const x=param(b.a,a),y=param(b.b,a),lo=Math.max(0,Math.min(x,y)),hi=Math.min(1,Math.max(x,y));return (hi-lo)*distance(a.a,a.b)>JOIN_EPS?[lo,hi]:null}
+export function appendWalls(p:Plan,ws:Wall[]):Plan{const result=copy(p);for(const w of ws){if(distance(w.a,w.b)<.05)continue;validate({...result,walls:[w],measures:[]});let ranges:[number,number][]=[[0,1]];for(const q of result.walls){const hit=coveredInterval(w,q);if(!hit)continue;const [lo,hi]=hit;ranges=ranges.flatMap(([a,b]):[number,number][]=>{if(hi<=a||lo>=b)return [[a,b]];const pieces:[number,number][]=[];if(lo>a)pieces.push([a,lo]);if(hi<b)pieces.push([hi,b]);return pieces})}
+ let first=true;for(const [a,b] of ranges){const x=mix2(w.a,w.b,a),y=mix2(w.a,w.b,b);if(distance(x,y)<.05)continue;result.walls.push({...w,id:first?w.id:uid(),a:x,b:y});first=false}}
+ return validate(result)}
+// Same footprint for SVG and Three.js. Free ends are flush; two-way corner
+// junctions use matching mitres even at unequal thickness. Acute/multiway
+// nodes use bounded caps instead of arbitrarily long mitres.
+export function wallFootprint(w:Wall,walls:Wall[]):Point[]{
+ const len=distance(w.a,w.b),u=unit2(sub2(w.b,w.a)),h=w.thickness/2;
+ function cap(p:Point,dir:Point):[Point,Point]{
+   const n=normal2(dir),left=add2(p,mul2(n,h)),right=add2(p,mul2(n,-h));
+   const neighbours=walls.filter(q=>q.id!==w.id&&(distance(p,q.a)<=JOIN_EPS||distance(p,q.b)<=JOIN_EPS));
+   if(neighbours.length===1){const q=neighbours[0],v=unit2(sub2(distance(p,q.a)<=JOIN_EPS?q.b:q.a,p)),other=q.thickness/2,nn=normal2(v);
+     const l=lineIntersection(left,dir,add2(p,mul2(nn,-other)),v),r=lineIntersection(right,dir,add2(p,mul2(nn,other)),v);
+     const limit=Math.min(len*.45,Math.max(h,other)*4);
+     if(l&&r&&Math.abs(dot2(sub2(l,p),dir))<=limit&&Math.abs(dot2(sub2(r,p),dir))<=limit)return [l,r];
+     if(dot2(dir,v)<-.999)return [left,right];
+   }
+   // A branch ending in another wall's interior needs no axial overhang.
+   if(walls.some(q=>q.id!==w.id&&insideWall(p,q)))return [left,right];
+   if(neighbours.length){const e=Math.min(len*.45,Math.max(...neighbours.map(q=>q.thickness/2)));return [add2(left,mul2(dir,-e)),add2(right,mul2(dir,-e))]}
+   return [left,right]
+ }
+ const [al,ar]=cap(w.a,u),[bl,br]=cap(w.b,mul2(u,-1));return [al,ar,bl,br]
+}
+export function editConnectedWall(p:Plan,id:string,next:Wall):Plan{
+ const old=p.walls.find(w=>w.id===id);if(!old||next.id!==id)throw Error('Wand nicht gefunden');
+ const result=copy(p),changedIds=new Set([id]);
+ const moved=(q:Point)=>distance(q,old.a)<=JOIN_EPS?copy(next.a):distance(q,old.b)<=JOIN_EPS?copy(next.b):insideWall(q,old)?mix2(next.a,next.b,param(q,old)):copy(q);
+ for(const w of result.walls){if(w.id===id){Object.assign(w,copy(next));continue}const before=p.walls.find(q=>q.id===w.id)!;w.a=moved(before.a);w.b=moved(before.b);if(distance(w.a,before.a)>JOIN_EPS||distance(w.b,before.b)>JOIN_EPS)changedIds.add(w.id)}
+ const edited=validate(result);
+ // An existing T-junction anchored to an unedited host must not detach.
+ // Moving along the host is allowed; moving off it requires an explicit split.
+ for(const q of p.walls){if(q.id===id)continue;const after=edited.walls.find(w=>w.id===q.id)!;
+   for(const k of ['a','b'] as const)if(insideWall(old[k],q)&&!onWall(next[k],after))throw Error('T-Anschluss bleibt verbunden. Wand zuerst teilen oder entlang der Anschlusswand verschieben.');
+   const x=segmentIntersection(old,q);if(x&&insideWall(x,old)&&insideWall(x,q)&&!segmentIntersection(next,after))throw Error('Kreuzung darf nicht getrennt werden.');
+ }
+ // Check every altered wall against its neighbours; legacy overlaps are left alone.
+ for(let i=0;i<edited.walls.length;i++)for(let j=i+1;j<edited.walls.length;j++){const a=edited.walls[i],b=edited.walls[j];if(!changedIds.has(a.id)&&!changedIds.has(b.id))continue;const interval=coveredInterval(a,b);if(!interval)continue;const oa=p.walls.find(w=>w.id===a.id)!,ob=p.walls.find(w=>w.id===b.id)!,was=coveredInterval(oa,ob);if(!was||(interval[1]-interval[0])*distance(a.a,a.b)>(was[1]-was[0])*distance(oa.a,oa.b)+JOIN_EPS)throw Error('Wände dürfen sich nicht auf derselben Linie überlappen.')}
+ return edited
+}
+export function moveWall(p:Plan,id:string,dx:number,dy:number):Plan{const w=p.walls.find(w=>w.id===id);return w?editConnectedWall(p,id,{...w,a:add2(w.a,{x:dx,y:dy}),b:add2(w.b,{x:dx,y:dy})}):copy(p)}
+export function snapWallMove(p:Plan,id:string,dx:number,dy:number,scale:number,magnet:boolean):{dx:number;dy:number;snap?:SnapResult}{if(!magnet)return {dx,dy};const w=p.walls.find(w=>w.id===id);if(!w)return {dx,dy};const others=p.walls.filter(q=>q.id!==id&&!onWall(w.a,q)&&!onWall(w.b,q)&&!onWall(q.a,w)&&!onWall(q.b,w));let best:{dx:number;dy:number;snap?:SnapResult}={dx,dy},d=Infinity;for(const a of [w.a,w.b]){const q=add2(a,{x:dx,y:dy}),s=snapDetail(q,others,scale,true);if(s.kind!=='endpoint'&&s.kind!=='wall')continue;const err=distance(q,s.point);if(err<d){d=err;best={dx:dx+s.point.x-q.x,dy:dy+s.point.y-q.y,snap:s}}}return best}
+export function trimCandidate(p:Plan,id:string):Wall|null{const w=p.walls.find(q=>q.id===id);if(!w)return null;const cuts:number[]=[];for(const q of p.walls){if(q.id===id)continue;const hit=segmentIntersection(w,q);if(hit)cuts.push(param(hit,w));else for(const a of [q.a,q.b])if(onWall(a,w))cuts.push(param(a,w))}
+ if(cuts.length<2)return null;const lo=Math.max(0,Math.min(...cuts)),hi=Math.min(1,Math.max(...cuts)),len=distance(w.a,w.b);if((hi-lo)*len<.05)return null;const a=lo*len>JOIN_EPS&&lo*len<=.5?mix2(w.a,w.b,lo):w.a,b=(1-hi)*len>JOIN_EPS&&(1-hi)*len<=.5?mix2(w.a,w.b,hi):w.b;return distance(a,w.a)>JOIN_EPS||distance(b,w.b)>JOIN_EPS?{...w,a,b}:null}
+export function trimWall(p:Plan,id:string):Plan{const w=trimCandidate(p,id);if(!w)return copy(p);const q=copy(p);q.walls=q.walls.map(x=>x.id===id?w:x);return validate(q)}
+export function splitWall(p:Plan,id:string,at=.5):Plan{const w=p.walls.find(q=>q.id===id);if(!w)throw Error('Wand nicht gefunden');if(!Number.isFinite(at)||at<=0||at>=1)throw Error('Ungültiger Teilungspunkt');const center=mix2(w.a,w.b,at);if(distance(w.a,center)<.05||distance(w.b,center)<.05)throw Error('Teilwand zu kurz');const q=copy(p),i=q.walls.findIndex(x=>x.id===id);q.walls.splice(i,1,{...w,b:center},{...w,id:uid(),a:center});return validate(q)}
 export function polygonArea(poly:Point[]):number{return poly.reduce((s,a,i)=>{const b=poly[(i+1)%poly.length];return s+a.x*b.y-b.x*a.y},0)/2}
 // Split segments at intersections and T-junctions. Walk bounded faces using ordered half-edges.
 export function rooms(walls:Wall[]):Point[][]{const eps=1e-6, cross=(a:Point,b:Point)=>a.x*b.y-a.y*b.x,sub=(a:Point,b:Point)=>({x:a.x-b.x,y:a.y-b.y}),cuts=walls.map(()=>[0,1]);for(let i=0;i<walls.length;i++)for(let j=i+1;j<walls.length;j++){const a=walls[i],b=walls[j],r=sub(a.b,a.a),s=sub(b.b,b.a),d=sub(b.a,a.a),den=cross(r,s);if(Math.abs(den)>eps){const t=cross(d,s)/den,u=cross(d,r)/den;if(t>=-eps&&t<=1+eps&&u>=-eps&&u<=1+eps){cuts[i].push(Math.max(0,Math.min(1,t)));cuts[j].push(Math.max(0,Math.min(1,u)))}}else if(Math.abs(cross(d,r))<eps){for(const p of [b.a,b.b]){const t=((p.x-a.a.x)*r.x+(p.y-a.a.y)*r.y)/(r.x*r.x+r.y*r.y);if(t>eps&&t<1-eps)cuts[i].push(t)}for(const p of [a.a,a.b]){const u=((p.x-b.a.x)*s.x+(p.y-b.a.y)*s.y)/(s.x*s.x+s.y*s.y);if(u>eps&&u<1-eps)cuts[j].push(u)}}}
