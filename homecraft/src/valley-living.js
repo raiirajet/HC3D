@@ -1,5 +1,5 @@
 // RC179–182: shared planner geometry for the live furniture editor.
-import {snap,rooms,contains,smartFurniturePlacement,furniturePlacementReport,walkTarget,footprint,stairLinks,voidState} from './core.js';
+import {snap,rooms,contains,polygonInside,smartFurniturePlacement,furniturePlacementReport,walkTarget,footprint,stairLinks,voidState} from './core.js';
 import {rotatedPoint} from './valley-house.js';
 export function livePlanPoint(b,x,z){const a=rotatedPoint(x-b.transform.x,z-b.transform.z,(360-b.transform.rotation)%360);return {x:a.x+b.design.origin.x,y:a.z+b.design.origin.z}}
 export function liveWorldPoint(b,x,y){const a=rotatedPoint(x-b.design.origin.x,y-b.design.origin.z,b.transform.rotation);return {x:a.x+b.transform.x,z:a.z+b.transform.z}}
@@ -9,6 +9,7 @@ export function livePlacement(save,levelId,o,point,{magnet=true,previous=null,pl
  const p=save.building.design.source,l=p.levels.find(q=>q.id===levelId);if(!l||!o||o.locked||o.hidden)throw Error('Möbel oder Geschoss nicht verfügbar.');
  const raw=snap(point,p.grid),hit=magnet?smartFurniturePlacement(l,p,o,raw,.2,{wallSnap:true,wallThreshold:.25,previous}):{point:raw,rotation:o.rotation,guides:[]};
  const candidate={...o,...hit.point,rotation:hit.rotation},room=rooms(l).find(r=>contains(r.points,candidate)),report=furniturePlacementReport(l,candidate,{room,requireRoom:true});
+ if((!room||!polygonInside(room.points,footprint(candidate)))&&!report.issues.some(q=>q.code==='room'))report.issues.push({code:'room',severity:'error',message:'Möbel muss vollständig in einem Raum stehen.'});
  if(playerOverlapsFurniture(save.building,l,candidate,player))report.issues.push({code:'player',severity:'error',message:'Spielfigur steht auf dieser Fläche.'});
  report.ok=!report.issues.some(q=>q.severity==='error');return {candidate,hit,report};
 }
