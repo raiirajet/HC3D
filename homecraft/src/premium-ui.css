@@ -481,3 +481,40 @@ body .toolPaletteModal .paletteFooter button{font-size:12px;min-width:0;padding:
 }
 html.hc-keyboard-open body .modal .dialog{max-height:100%}
 @media(min-width:1100px){body .editor:not(.focusMode) .inspector:not(.hidden){max-height:none}}
+
+/* RC195 final compact-menu layout: make compact a real, reversible size
+   rather than an incidental result of how much content is present. */
+body .modal.projectMenu .dialog{--hc-menu-max:58dvh;max-height:min(var(--hc-menu-max),100%)}
+body .modal.projectMenu .dialog[data-menu-size=full]{--hc-menu-max:94dvh;max-height:min(var(--hc-menu-max),100%)}
+body .projectMenu .dialogHeader #hcMenuExpand{margin-left:auto;color:var(--hc-muted)}
+body .projectMenu .dialogHeader #hcMenuExpand[aria-pressed=true]{color:var(--hc-link);background:var(--hc-raised)}
+body .projectMenu .dialogHeader #hcMenuExpand .uiIcon{width:19px;height:19px}
+body .projectMenu .dialogHeader h2{flex:1 1 auto}
+body .projectMenu .menuFoot{display:none}
+body .projectMenu .menuTile:focus-visible,body .toolPaletteModal .paletteGrid button:focus-visible{outline-offset:-3px}
+body .contextModal .dialog[data-sheet=compact] .contextSummary{display:none}
+body .contextModal .dialog[data-sheet=compact] .hcSheetControls{position:sticky;top:40px;z-index:2;background:var(--hc-surface);padding-bottom:3px}
+body .contextModal .dialog[data-sheet=compact]{max-height:min(48dvh,360px,100%)}
+body .contextModal .dialog[data-sheet=compact] .contextActions button{white-space:normal;min-width:0}
+body .editor .modeSegments button{gap:4px;justify-content:center;padding-inline:7px}
+body .editor .levelSelector select{border-radius:9px;padding-inline:8px;font-size:13px}
+body .editor>header #name{flex:1 1 0}
+@media(orientation:portrait){
+ body .modal.projectMenu,body .modal.toolPaletteModal{align-items:end;justify-items:center;padding:0}
+ body .modal.projectMenu .dialog,body .modal.toolPaletteModal .dialog{border-radius:16px 16px 0 0}
+}
+@media(orientation:landscape) and (max-height:560px){
+ body .modal.projectMenu .dialog[data-menu-size=compact]{width:min(420px,44vw);max-height:calc(100% - 2px)}
+ body .modal.projectMenu .dialog[data-menu-size=full]{width:min(700px,78vw);max-height:100%}
+ body .modal.projectMenu{justify-items:end}
+ body .modal.contextModal .dialog[data-sheet=compact]{max-height:min(96%,340px)}
+ body .projectMenu .hcMenuControls{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
+ body .projectMenu .menuSearch{margin:0}
+ body .projectMenu #menuCount{margin:0}
+ body .projectMenu .dialogHeader{min-height:48px}
+}
+@media(max-height:340px),(max-width:320px){
+ body .modal.projectMenu .dialog[data-menu-size=compact],body .modal.projectMenu .dialog[data-menu-size=full]{max-height:100%;overflow:auto}
+ body .projectMenu .dialogHeader{position:sticky;top:-10px;z-index:3}
+}
+html.hc-keyboard-open body .modal.projectMenu .dialog[data-menu-size]{max-height:100%}

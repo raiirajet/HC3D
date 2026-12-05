@@ -439,3 +439,8 @@ html body .valley .vDashGrid button b svg{width:17px;height:17px}
 .valley #vDashboardPanel #vDashBuild{min-height:48px}
 .valley #vWishesCard{margin:7px 0}
 @media(orientation:landscape) and (max-height:560px){.valley-playing #vDashboardPanel{width:min(500px,62%);left:8px;right:auto}.valley-playing #vEconomyPanel:not([hidden]),.valley-playing #vCharacterPanel:not([hidden]){left:auto;right:8px;transform:none;width:min(390px,54%)}.valley-furnishing #vEconomyPanel:not([hidden]){width:min(360px,44vw)}}
+
+/* Keep important game controls visible when auxiliary panels scroll. */
+.valley #vEconomyPanel .hcValleyPanelHead,.valley #vCharacterPanel .hcValleyPanelHead{position:sticky;top:-8px;z-index:5}
+.valley #vDashboardPanel .vDashHeader button{flex-shrink:0}
+@media(max-width:360px){.valley #vDashboardPanel .vDashGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.valley #vDashboardPanel .vDashGrid button{grid-template-columns:22px minmax(0,1fr)}.valley #vDashboardPanel .vDashGrid button b{width:22px;height:22px}}
