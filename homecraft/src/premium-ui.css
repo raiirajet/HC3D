@@ -304,7 +304,8 @@ body .editor .inspector:not(.hidden){max-height:min(46dvh,460px);overscroll-beha
 @media(min-width:1100px){body .editor:not(.focusMode) .inspector:not(.hidden){max-height:none}}
 
 /* Home header refinement: one quiet surface, clear brand and borderless actions.
-   Keep the RC162 safe-area padding and native cutout grid unchanged. */
+   Keep the RC162 safe-area padding and native cutout grid unchanged.
+   Scope actions through #app to outrank the shared :is(button,input...) rule. */
 body .hcHomeHeader{
  background:var(--hc-surface);
  border-bottom:1px solid var(--hc-border);
@@ -321,21 +322,21 @@ body .hcHomeHeader .hcBrandTitle{
  color:var(--hc-text);
 }
 body .hcHomeHeader .hcBrandEmblem{width:30px;height:30px}
-body .hcHomeHeader button{
+body #app > .hcHomeHeader > button{
  background:transparent;
  color:var(--hc-muted);
  border:1px solid transparent;
  border-radius:50%;
 }
-body .hcHomeHeader button .uiIcon{width:21px;height:21px;color:inherit}
-body .hcHomeHeader button:active:not(:disabled){
+body #app > .hcHomeHeader > button .uiIcon{width:21px;height:21px;color:inherit}
+body #app > .hcHomeHeader > button:active:not(:disabled){
  background:var(--hc-raised);color:var(--hc-text);opacity:1;
 }
-body .hcHomeHeader button:focus-visible{
+body #app > .hcHomeHeader > button:focus-visible{
  outline-offset:-4px;
 }
 @media(hover:hover) and (pointer:fine){
- body .hcHomeHeader button:hover:not(:disabled){background:var(--hc-raised);color:var(--hc-text)}
+ body #app > .hcHomeHeader > button:hover:not(:disabled){background:var(--hc-raised);color:var(--hc-text)}
 }
 @media(max-width:360px){
  body .hcHomeHeader .hcBrandTitle{font-size:14px;gap:5px}
