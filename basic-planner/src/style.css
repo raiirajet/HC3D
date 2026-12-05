@@ -31,3 +31,6 @@
 
 /* Storey reference and section controls */
 .referenceLabel{font-size:11px;fill:#647c9a;pointer-events:none;paint-order:stroke;stroke:#f7f9fb;stroke-width:3px}.floorViews strong{display:block;font-size:12px;color:#526679;margin-top:8px}.floorViews output{float:right;font-variant-numeric:tabular-nums}.floorViews input[type=range]{width:100%;min-height:44px;accent-color:#2563eb;padding:0}.floorViews select{min-height:44px;width:100%;font:inherit;border:1px solid var(--border);border-radius:8px;background:white;color:#253749;padding:5px}
+
+/* Final review: room names and responsive inspector, with consistent touch targets. */
+.roomName{font-size:12px;font-weight:650;fill:#33475c;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:3px}#saveRoomName{width:100%;margin-top:6px}.floorDialog .panelhead{position:sticky;top:0}.viewbar{flex-shrink:0}dialog{max-height:min(85dvh,calc(100dvh - 24px));overscroll-behavior:contain}#properties{overscroll-behavior:contain} @media(orientation:landscape) and (max-height:560px){.editor>header,.viewbar{padding-block:0}#tools button{min-height:48px}.floorDialog{width:min(520px,92vw);max-height:92dvh}} @media(max-width:360px){.viewbar{gap:2px;padding-inline:3px}.segments button{min-width:48px}.viewbar #floorMenu{min-width:48px;padding-inline:3px}}
