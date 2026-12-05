@@ -342,3 +342,22 @@ body #app > .hcHomeHeader > button:focus-visible{
  body .hcHomeHeader .hcBrandTitle{font-size:14px;gap:5px}
  body .hcHomeHeader .hcBrandEmblem{width:26px;height:26px}
 }
+
+/* RC175–178 direct furniture editing. The scene overlay is independent of plan dock. */
+.hc3DEdit{position:absolute;z-index:6;left:8px;right:8px;bottom:66px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;pointer-events:none}
+.hc3DEdit[hidden],.hc3DEdit [hidden]{display:none!important}
+.hc3DEdit button,.hc3DEdit input,.hc3DEdit #hc3DResizePanel{pointer-events:auto}
+.hc3DEdit button{min-height:48px;min-width:48px;padding:6px 10px;background:var(--hc-surface);color:var(--hc-text);border:1px solid var(--hc-border);border-radius:10px;font-size:12px;white-space:nowrap}
+.hc3DEdit button[aria-pressed=true]{color:var(--hc-link);border-color:var(--hc-link);background:var(--hc-raised)}
+.hc3DEdit button:disabled{opacity:.5}
+.hc3DEdit #hc3DCommands,.hc3DEdit #hc3DResizePanel{max-width:100%;padding:5px;background:var(--hc-surface);border:1px solid var(--hc-border);border-radius:12px;box-shadow:0 4px 16px #0002}
+.hc3DEditRow{display:flex;gap:4px;flex-wrap:wrap}
+#hc3DEditStatus{font-size:12px;padding:5px;max-width:100%;overflow-wrap:anywhere;color:var(--hc-muted)}
+#hc3DEditStatus[data-state=blocked]{color:#e04b61}#hc3DEditStatus[data-state=warning]{color:#b7791f}#hc3DEditStatus[data-state=clear]{color:#16875d}
+.hc3DFields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.hc3DFields label,.hc3DEdit #hc3DResizePanel>label{font-size:11px;min-width:0}
+.hc3DFields input{width:100%;min-width:0;min-height:40px}
+.hc3DEdit #hc3DResizePanel{width:min(360px,100%);max-height:min(220px,45vh);overflow:auto}
+#hc3DScale{width:100%}.floatingScene .hc3DEdit,.split .hc3DEdit{bottom:5px;left:4px;right:4px}
+.editor.focusMode:not(.focusToolsVisible) .hc3DEdit{bottom:8px}
+@media(max-height:520px){.hc3DEdit{bottom:54px;gap:2px}.hc3DEdit #hc3DResizePanel{max-height:32vh}}
