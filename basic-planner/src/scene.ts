@@ -1,8 +1,9 @@
 import * as T from 'three';
 import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
-import {wallParts,floorList,floorElevations,type Plan,type Point} from './model.ts';
+import {wallParts,floorList,floorElevations,stairOutline,type Plan,type Point} from './model.ts';
 import {slabPolygons} from './slabs.ts';
 import {openingMesh} from './opening-view.ts';
+import {stairMesh} from './stair-view.ts';
 export class Scene{
  renderer:T.WebGLRenderer;scene=new T.Scene();camera=new T.PerspectiveCamera(42,1,.05,2000);controls:OrbitControls;group=new T.Group();observer:ResizeObserver;frame=0;lost=false;disposed=false;dirty=true;sun=new T.DirectionalLight('#fff5e8',2.5);showAll=false;ceiling=false;cut=false;private last:Plan|null=null;private wallGroups:T.Group[]=[];private cap:T.Group|null=null;private activeIndex=0;
  constructor(public host:HTMLElement){
@@ -20,8 +21,8 @@ export class Scene{
  update(p:Plan){this.last=p;this.clear();this.activeIndex=p.storeys?.active??0;const fs=floorList(p),elev=floorElevations(p);const wm=new T.MeshStandardMaterial({color:'#f8f5ee',roughness:.88}),sm=new T.MeshStandardMaterial({color:'#c6cdd1',roughness:.84});
  for(const f of fs){if(!this.showAll&&f.index!==this.activeIndex)continue;const fg=new T.Group();fg.name='floor-'+f.index;fg.position.y=this.showAll?elev.get(f.index)!:0;this.group.add(fg);
  for(const w of f.walls){const wg=new T.Group();wg.userData={wall:w,level:f.index};for(const part of wallParts(w,f.walls))wg.add(this.solid([part.polygon],part.top-part.bottom,part.bottom,wm));for(const o of w.openings||[])wg.add(openingMesh(w,o));fg.add(wg);this.wallGroups.push(wg)}
- let slabs:Point[][][]=[];try{slabs=slabPolygons(f.walls)}catch(e){console.warn('Bodenplatte nicht berechenbar',e)}for(const rings of slabs)fg.add(this.solid(rings,f.slab,-f.slab,sm));
- if(f.index===(this.showAll?fs.at(-1)!.index:this.activeIndex)){this.cap=new T.Group();for(const rings of slabs)this.cap.add(this.solid(rings,f.slab,f.height,sm));this.cap.visible=this.ceiling;fg.add(this.cap)}
+ let slabs:Point[][][]=[];try{slabs=slabPolygons(f.walls,(p.stairs||[]).filter(s=>s.floor+1===f.index).map(s=>stairOutline(p,s)))}catch(e){console.warn('Bodenplatte nicht berechenbar',e)}for(const rings of slabs)fg.add(this.solid(rings,f.slab,-f.slab,sm));for(const stair of (p.stairs||[]).filter(s=>s.floor===f.index))fg.add(stairMesh(p,stair));
+ if(f.index===(this.showAll?fs.at(-1)!.index:this.activeIndex)){this.cap=new T.Group();const upper=fs.find(q=>q.index===f.index+1),capSlabs=slabPolygons(f.walls,(p.stairs||[]).filter(s=>s.floor===f.index).map(s=>stairOutline(p,s)));for(const rings of capSlabs)this.cap.add(this.solid(rings,upper?.slab??f.slab,f.height,sm));this.cap.visible=this.ceiling;fg.add(this.cap)}
  }const box=new T.Box3().setFromObject(this.group);if(!box.isEmpty()){const c=box.getCenter(new T.Vector3()),size=Math.max(4,box.getSize(new T.Vector3()).length());this.sun.target.position.copy(c);this.sun.position.copy(c).add(new T.Vector3(size*.7,size*1.4,size*.65));const sc=this.sun.shadow.camera;sc.left=-size;sc.right=size;sc.top=size;sc.bottom=-size;sc.near=.1;sc.far=size*4;sc.updateProjectionMatrix()}
  this.applyCut();this.renderer.shadowMap.needsUpdate=true;this.dirty=true;this.host.dataset.floors=String(this.group.children.length)
  }
