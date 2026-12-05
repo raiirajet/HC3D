@@ -61,7 +61,7 @@ export function tJunctionRepairs(l,tolerance,used=[]){
 }
 export function validateWallLayoutChanges(before,after){
  const old=new Map(before.walls.map(w=>[w.id,w]));
- const changed=after.walls.filter(w=>{const a=old.get(w.id);return !a||dist(a.a,w.a)>EPS||dist(a.b,w.b)>EPS});
+ const changed=after.walls.filter(w=>{const a=old.get(w.id);return !a||dist(a.a,w.a)>EPS||dist(a.b,w.b)>EPS});if(!changed.length)return;
  for(const w of changed){
   if(dist(w.a,w.b)<.05)throw Error('Wand wäre kürzer als 5 cm');
   const draft={...w,openings:[]};for(const o of w.openings)addOpening(draft,o.t,o.type,o.width,o.height,o.bottom);
