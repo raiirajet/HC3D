@@ -57,6 +57,15 @@ jobs:
       - name: Install Android launcher icons
         if: (github.event_name == 'workflow_dispatch' && inputs.build_apk) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[apk]'))
         run: python3 scripts/icons.py android
+      - name: Cache Android Gradle dependencies
+        if: (github.event_name == 'workflow_dispatch' && inputs.build_apk) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[apk]'))
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: hc-basic-gradle-v1-${{ runner.os }}-${{ hashFiles('basic-planner/package.json', 'basic-planner/android/gradle/wrapper/gradle-wrapper.properties', 'basic-planner/android/build.gradle') }}
+          restore-keys: hc-basic-gradle-v1-${{ runner.os }}-
       - name: Assemble debug APK
         if: (github.event_name == 'workflow_dispatch' && inputs.build_apk) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[apk]'))
         shell: bash
@@ -64,11 +73,24 @@ jobs:
           set -o pipefail
           cd android
           chmod +x gradlew
+          # Only Maven Central is redirected; Google Android Maven and plugin repositories stay unchanged.
+          repositories=(
+            "https://maven-central.storage-download.googleapis.com/maven2/"
+            "https://repo.maven.apache.org/maven2/"
+            "https://repo1.maven.org/maven2/"
+          )
+          built=false
           for attempt in 1 2 3; do
-            if ./gradlew assembleDebug --no-daemon 2>&1 | tee /tmp/basic-gradle.log; then break; fi
-            if [ "$attempt" -eq 3 ] || ! grep -Eq '429|Too Many Requests|503 Service Unavailable' /tmp/basic-gradle.log; then exit 1; fi
+            export HC_MAVEN_CENTRAL="${repositories[$((attempt - 1))]}"
+            echo "Gradle attempt $attempt, Maven Central: $HC_MAVEN_CENTRAL"
+            if ./gradlew -I ../scripts/maven-central.init.gradle assembleDebug --no-daemon --max-workers=2 2>&1 | tee /tmp/basic-gradle.log; then
+              built=true
+              break
+            fi
+            if [ "$attempt" -eq 3 ] || ! grep -Eqi '429|Too Many Requests|503|502|504|timed out|Connection reset|Could not (GET|HEAD|get resource|find|resolve)|UnknownHostException' /tmp/basic-gradle.log; then exit 1; fi
             sleep $((attempt * 20))
           done
+          test "$built" = true
           cd ..
           cp android/app/build/outputs/apk/debug/app-debug.apk HomeCraft-Basic.apk
           unzip -tq HomeCraft-Basic.apk

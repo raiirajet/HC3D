@@ -1,0 +1,32 @@
+// CI-only Maven Central endpoint selection. Do not rewrite Google Maven,
+// Gradle Plugin Portal, local repositories or third-party Maven hosts.
+import org.gradle.api.artifacts.repositories.MavenArtifactRepository
+
+def alternate = System.getenv('HC_MAVEN_CENTRAL')
+def allowed = [
+    'https://maven-central.storage-download.googleapis.com/maven2/',
+    'https://repo.maven.apache.org/maven2/',
+    'https://repo1.maven.org/maven2/'
+]
+if (!allowed.contains(alternate)) {
+    throw new GradleException('Unexpected Maven Central endpoint')
+}
+def centralHosts = ['repo.maven.apache.org', 'repo1.maven.org']
+def configureRepositories = { repositories ->
+    repositories.withType(MavenArtifactRepository).all { repo ->
+        def address = repo.url
+        if (address != null && address.scheme == 'https' &&
+                centralHosts.contains(address.host) &&
+                address.path.replaceAll('/+$', '') == '/maven2') {
+            repo.setUrl(URI.create(alternate))
+        }
+    }
+}
+gradle.beforeSettings { settings ->
+    configureRepositories(settings.pluginManagement.repositories)
+    configureRepositories(settings.dependencyResolutionManagement.repositories)
+}
+gradle.beforeProject { project ->
+    configureRepositories(project.buildscript.repositories)
+    configureRepositories(project.repositories)
+}
