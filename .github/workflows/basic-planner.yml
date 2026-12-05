@@ -26,6 +26,10 @@ jobs:
           java-version: '21'
       - run: npm install --no-audit --no-fund
       - run: npm test
+      - name: Generate app icon assets
+        run: |
+          python3 -m pip install --user --break-system-packages Pillow==11.1.0
+          python3 scripts/icons.py web
       - run: npm run build
       - name: Browser regression
         run: |
@@ -39,6 +43,8 @@ jobs:
           path: basic-planner/dist
       - run: npx cap add android
       - run: npx cap sync android
+      - name: Install Android launcher icons
+        run: python3 scripts/icons.py android
       - name: Assemble debug APK
         run: |
           cd android
