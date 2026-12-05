@@ -37,3 +37,6 @@
 
 /* Stability pass: visible focus and compact portrait controls. */
 button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid #2563eb;outline-offset:-2px}.floorViews select{min-width:0}.statusbar{flex-shrink:0}.statusbar #status{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}.statusbar button{flex-shrink:0}.floorDialog input[type=range]{touch-action:pan-y}
+
+/* Final polish: stable touch controls and readable reduced-width layout. */
+#scene canvas{outline:none}.buildGrid button:hover{border-color:#a9bdd1}.buildGrid button:active,#tools button:active{background:#e2ecf7}dialog input,dialog select{font-size:14px}.roomName{font-weight:700}.statusbar #status{min-width:0}@media(max-width:360px){.statusbar button{padding-inline:3px}.statusbar #exactMode{min-width:45px}.statusbar #wallDefault{min-width:45px}}

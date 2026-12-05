@@ -26,7 +26,7 @@ jobs:
         with:
           node-version: '22'
       - uses: actions/setup-java@v4
-        if: github.event_name == 'workflow_dispatch' && inputs.build_apk
+        if: (github.event_name == 'workflow_dispatch' && inputs.build_apk) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[apk]'))
         with:
           distribution: temurin
           java-version: '21'
@@ -44,19 +44,20 @@ jobs:
           for i in {1..30}; do curl -fsS http://localhost:4173 >/dev/null && break; sleep 1; done
           node scripts/smoke.mjs
           node scripts/review.mjs
+          node scripts/stress.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: HomeCraft-Basic-PWA
           path: basic-planner/dist
       - run: npx cap add android
-        if: github.event_name == 'workflow_dispatch' && inputs.build_apk
+        if: (github.event_name == 'workflow_dispatch' && inputs.build_apk) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[apk]'))
       - run: npx cap sync android
-        if: github.event_name == 'workflow_dispatch' && inputs.build_apk
+        if: (github.event_name == 'workflow_dispatch' && inputs.build_apk) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[apk]'))
       - name: Install Android launcher icons
-        if: github.event_name == 'workflow_dispatch' && inputs.build_apk
+        if: (github.event_name == 'workflow_dispatch' && inputs.build_apk) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[apk]'))
         run: python3 scripts/icons.py android
       - name: Assemble debug APK
-        if: github.event_name == 'workflow_dispatch' && inputs.build_apk
+        if: (github.event_name == 'workflow_dispatch' && inputs.build_apk) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[apk]'))
         shell: bash
         run: |
           set -o pipefail
@@ -70,9 +71,12 @@ jobs:
           cd ..
           cp android/app/build/outputs/apk/debug/app-debug.apk HomeCraft-Basic.apk
           unzip -tq HomeCraft-Basic.apk
+          SIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner -type f | sort -V | tail -1)
+          test -x "$SIGNER"
+          "$SIGNER" verify --verbose HomeCraft-Basic.apk
           sha256sum HomeCraft-Basic.apk > HomeCraft-Basic.apk.sha256
       - uses: actions/upload-artifact@v4
-        if: github.event_name == 'workflow_dispatch' && inputs.build_apk
+        if: (github.event_name == 'workflow_dispatch' && inputs.build_apk) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[apk]'))
         with:
           name: HomeCraft-Basic-APK
           path: |
