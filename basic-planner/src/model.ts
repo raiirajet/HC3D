@@ -39,7 +39,7 @@ export function newStair(p:Plan,kind:StairKind,at:Point):Stair{const f=p.storeys
 export function wall(a:Point,b:Point,thickness=.2,height=2.5):Wall{return {id:uid(),a:copy(a),b:copy(b),thickness,height}}
 export function rectangle(a:Point,b:Point,thickness=.2,height=2.5):Wall[]{if(Math.abs(a.x-b.x)<.1||Math.abs(a.y-b.y)<.1)return [];const c={x:b.x,y:a.y},d={x:a.x,y:b.y};return [wall(a,c,thickness,height),wall(c,b,thickness,height),wall(b,d,thickness,height),wall(d,a,thickness,height)]}
 export function projectPoint(p:Point,a:Point,b:Point):Point{const dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy||1)));return{x:a.x+t*dx,y:a.y+t*dy}}
-export type SnapResult={point:Point;kind:'free'|'grid'|'endpoint'|'wall'|'parallel'|'perpendicular'|'angle'|'alignment';guide?:Point;reference?:Wall;axis?:'x'|'y'};
+export type SnapResult={point:Point;kind:'free'|'grid'|'endpoint'|'wall'|'parallel'|'perpendicular'|'angle'|'alignment';guide?:Point;reference?:Wall;axis?:'x'|'y';referenceFloor?:number};
 const rad=(a:Point,b:Point)=>Math.atan2(b.y-a.y,b.x-a.x);
 const norm=(a:number)=>Math.atan2(Math.sin(a),Math.cos(a));
 export function snapDetail(p:Point,walls:Wall[],scale:number,magnet=true,start?:Point,gridStep=.1):SnapResult{
@@ -75,6 +75,19 @@ export function snapDetail(p:Point,walls:Wall[],scale:number,magnet=true,start?:
  for(const w of walls)for(const q of [w.a,w.b]){if(Math.abs(p.x-q.x)<dx){dx=Math.abs(p.x-q.x);x=q.x;gx=q}if(Math.abs(p.y-q.y)<dy){dy=Math.abs(p.y-q.y);y=q.y;gy=q}}
  return {point:{x,y},kind:gx||gy?'alignment':'grid',guide:gx||gy,axis:gx?'x':gy?'y':undefined};
 }
+// Reference walls never participate in the active floor's topology.
+export function referenceFloor(p:Plan){return floorList(p).find(f=>f.index===(p.storeys?.active??0)-1)}
+export function floorSnap(p:Plan,at:Point,scale:number,magnet=true,start?:Point,grid=.1,enabled=true):SnapResult{
+ const current=snapDetail(at,p.walls,scale,magnet,start,grid);
+ if(!magnet||!enabled||current.kind==='endpoint'||current.kind==='wall')return current;
+ const ref=referenceFloor(p);if(!ref?.walls.length)return current;
+ const other=snapDetail(at,ref.walls,scale,true,start,grid);
+ if(other.kind==='endpoint'||other.kind==='wall')return {...other,referenceFloor:ref.index};
+ if(current.kind==='parallel'||current.kind==='perpendicular'||current.kind==='alignment')return current;
+ if(other.kind==='parallel'||other.kind==='perpendicular'||other.kind==='alignment')return {...other,referenceFloor:ref.index};
+ return current
+}
+export function explosionElevation(p:Plan,index:number,gap:number){const e=floorElevations(p).get(index);if(e===undefined)throw Error('Geschoss fehlt');return e+index*Math.max(0,Math.min(3,gap))}
 export function snap(p:Point,walls:Wall[],scale:number,magnet=true,start?:Point):Point{return snapDetail(p,walls,scale,magnet,start).point}
 export function resizeWall(w:Wall,length:number,angle:number):Wall{const a=angle*Math.PI/180;return {...w,b:{x:w.a.x+Math.cos(a)*length,y:w.a.y+Math.sin(a)*length}}}
 export const degrees=(a:Point,b:Point)=>(Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI+360)%360;
