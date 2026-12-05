@@ -16,3 +16,7 @@
 
 /* V0.1.4: quiet dimensions and a single persistent measurement basis. */
 .areaKind{font-size:10px;fill:#8494a4;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:white;stroke-width:2px}.drawingSettings select{font:inherit;font-size:14px;width:100%;min-height:48px;padding:8px;border:1px solid var(--border);border-radius:8px;color:#253749;background:white}
+
+/* V0.1.5–6: precision tools stay contextual; enlarged canvas retains the tool dock. */
+.wallLock{font-size:10px;text-anchor:middle;fill:white;pointer-events:none}.scaleMark text{font-size:10px;fill:#546577}.numericDialog{display:grid;gap:8px}.numericDialog:not([open]){display:none}.numericDialog #numericError{color:#b42334;font-size:12px;margin:0}.numericDialog #numericError:empty{display:none}.statusbar #exactMode{font-size:12px;font-weight:600}.statusbar #wallDefault{min-width:48px}.statusbar #status{min-width:0}.focusDrawing>header,.focusDrawing>.viewbar,.focusDrawing>.statusbar{display:none}.focusDrawing #exitFocus{position:absolute;top:8px;right:8px;z-index:7;box-shadow:0 2px 8px #0002;padding:0}.focusDrawing #workspace{flex:1}.focusDrawing #tools{flex-shrink:0}
+@media(orientation:landscape) and (max-height:560px){.editor.focusDrawing{grid-template-rows:minmax(0,1fr)}.focusDrawing #workspace,.focusDrawing #tools{grid-row:1}}@media(max-width:430px){.statusbar #magnet span,.statusbar #dimensions span{display:none}}

@@ -1,5 +1,5 @@
 export type Point={x:number;y:number};
-export type Wall={id:string;a:Point;b:Point;thickness:number;height:number};
+export type Wall={id:string;a:Point;b:Point;thickness:number;height:number;locked?:boolean};
 export type Measure={id:string;a:Point;b:Point};
 export type Plan={schema:1;id:string;name:string;walls:Wall[];measures:Measure[];updated:number};
 export const uid=()=>crypto.randomUUID();
@@ -8,14 +8,15 @@ export const copy=<T>(v:T):T=>structuredClone(v);
 export const blank=(name='Mein Grundriss'):Plan=>({schema:1,id:uid(),name,walls:[],measures:[],updated:Date.now()});
 const finite=(n:unknown):n is number=>typeof n==='number'&&Number.isFinite(n);
 export function point(v:unknown):Point{const q=v as Point;if(!q||!finite(q.x)||!finite(q.y)||Math.abs(q.x)>500||Math.abs(q.y)>500)throw Error('Ungültige Koordinaten');return {x:q.x,y:q.y}}
-export function validate(raw:unknown):Plan{const p=raw as Plan;if(!p||p.schema!==1||typeof p.id!=='string'||!p.id||typeof p.name!=='string'||!p.name.trim()||p.name.length>100||!Array.isArray(p.walls)||p.walls.length>1000||!Array.isArray(p.measures)||p.measures.length>1000)throw Error('Ungültiges Projekt');const ids=new Set<string>();const ident=(id:string)=>{if(typeof id!=='string'||!id||ids.has(id))throw Error('Ungültige Element-ID');ids.add(id);return id};return {schema:1,id:p.id,name:p.name.trim(),updated:finite(p.updated)?p.updated:Date.now(),walls:p.walls.map(w=>{const a=point(w.a),b=point(w.b);if(distance(a,b)<.05||!finite(w.thickness)||w.thickness<.05||w.thickness>1||!finite(w.height)||w.height<.5||w.height>10)throw Error('Ungültige Wandmasse');return {id:ident(w.id),a,b,thickness:w.thickness,height:w.height}}),measures:p.measures.map(m=>({id:ident(m.id),a:point(m.a),b:point(m.b)}))}}
+export function validate(raw:unknown):Plan{const p=raw as Plan;if(!p||p.schema!==1||typeof p.id!=='string'||!p.id||typeof p.name!=='string'||!p.name.trim()||p.name.length>100||!Array.isArray(p.walls)||p.walls.length>1000||!Array.isArray(p.measures)||p.measures.length>1000)throw Error('Ungültiges Projekt');const ids=new Set<string>();const ident=(id:string)=>{if(typeof id!=='string'||!id||ids.has(id))throw Error('Ungültige Element-ID');ids.add(id);return id};return {schema:1,id:p.id,name:p.name.trim(),updated:finite(p.updated)?p.updated:Date.now(),walls:p.walls.map(w=>{const a=point(w.a),b=point(w.b);if(distance(a,b)<.05||!finite(w.thickness)||w.thickness<.05||w.thickness>1||!finite(w.height)||w.height<.5||w.height>10)throw Error('Ungültige Wandmasse');if(w.locked!==undefined&&typeof w.locked!=='boolean')throw Error('Ungültiger Sperrstatus');return {id:ident(w.id),a,b,thickness:w.thickness,height:w.height,...(w.locked?{locked:true}:{})}}),measures:p.measures.map(m=>({id:ident(m.id),a:point(m.a),b:point(m.b)}))}}
 export function wall(a:Point,b:Point,thickness=.2,height=2.5):Wall{return {id:uid(),a:copy(a),b:copy(b),thickness,height}}
 export function rectangle(a:Point,b:Point,thickness=.2,height=2.5):Wall[]{if(Math.abs(a.x-b.x)<.1||Math.abs(a.y-b.y)<.1)return [];const c={x:b.x,y:a.y},d={x:a.x,y:b.y};return [wall(a,c,thickness,height),wall(c,b,thickness,height),wall(b,d,thickness,height),wall(d,a,thickness,height)]}
 export function projectPoint(p:Point,a:Point,b:Point):Point{const dx=b.x-a.x,dy=b.y-a.y,t=Math.max(0,Math.min(1,((p.x-a.x)*dx+(p.y-a.y)*dy)/(dx*dx+dy*dy||1)));return{x:a.x+t*dx,y:a.y+t*dy}}
 export type SnapResult={point:Point;kind:'free'|'grid'|'endpoint'|'wall'|'parallel'|'perpendicular'|'angle'|'alignment';guide?:Point;reference?:Wall;axis?:'x'|'y'};
 const rad=(a:Point,b:Point)=>Math.atan2(b.y-a.y,b.x-a.x);
 const norm=(a:number)=>Math.atan2(Math.sin(a),Math.cos(a));
-export function snapDetail(p:Point,walls:Wall[],scale:number,magnet=true,start?:Point):SnapResult{
+export function snapDetail(p:Point,walls:Wall[],scale:number,magnet=true,start?:Point,gridStep=.1):SnapResult{
+ const step=[.01,.05,.1,.25,.5].includes(gridStep)?gridStep:.1;const round=(n:number)=>Math.round(Math.round(n/step)*step*1e9)/1e9;
  if(!magnet)return {point:p,kind:'free'};
  const endpointRadius=Math.min(.40,18/scale),edgeRadius=Math.min(.30,12/scale),alignRadius=Math.min(.18,8/scale);
  // Prefer real endpoints over closer projections on the same wall.
@@ -37,13 +38,13 @@ export function snapDetail(p:Point,walls:Wall[],scale:number,magnet=true,start?:
    if(Math.abs(den)>1e-8){const t=(delta.x*v.y-delta.y*v.x)/den,z=(delta.x*u.y-delta.y*u.x)/den;if(t>.025&&z>=0&&z<=1){const candidate={x:start.x+t*u.x,y:start.y+t*u.y};if(distance(candidate,p)<=edgeRadius)q=candidate}}
  }const n=distance(p,q);if(n<=ed&&(!start||distance(start,q)>.025)){ed=n;edge=q;edgeWall=w}}
  if(edge)return {point:edge,kind:'wall',reference:edgeWall};
- if(start&&direction){const a=direction.angle,u={x:Math.cos(a),y:Math.sin(a)},l=(p.x-start.x)*u.x+(p.y-start.y)*u.y;let t=Math.max(0,Math.round(l*10)/10),guide:Point|undefined,guideError=alignRadius;
+ if(start&&direction){const a=direction.angle,u={x:Math.cos(a),y:Math.sin(a)},l=(p.x-start.x)*u.x+(p.y-start.y)*u.y;let t=Math.max(0,round(l)),guide:Point|undefined,guideError=alignRadius;
    // Keep the direction exact, but align the far end with nearby existing endpoints.
    for(const w of walls)for(const q of [w.a,w.b]){for(const axis of ['x','y'] as const){if(Math.abs(u[axis])<.2)continue;const candidate=(q[axis]-start[axis])/u[axis],err=Math.abs(candidate-l);if(candidate>.05&&err<=guideError){t=candidate;guide=q;guideError=err}}}
    const clean=(n:number)=>Math.round(n*1e9)/1e9;
    return {point:{x:clean(start.x+u.x*t),y:clean(start.y+u.y*t)},kind:direction.kind,reference:direction.reference,guide};
  }
- let x=Math.round(p.x*10)/10,y=Math.round(p.y*10)/10,gx:Point|undefined,gy:Point|undefined,dx=alignRadius,dy=alignRadius;
+ let x=round(p.x),y=round(p.y),gx:Point|undefined,gy:Point|undefined,dx=alignRadius,dy=alignRadius;
  for(const w of walls)for(const q of [w.a,w.b]){if(Math.abs(p.x-q.x)<dx){dx=Math.abs(p.x-q.x);x=q.x;gx=q}if(Math.abs(p.y-q.y)<dy){dy=Math.abs(p.y-q.y);y=q.y;gy=q}}
  return {point:{x,y},kind:gx||gy?'alignment':'grid',guide:gx||gy,axis:gx?'x':gy?'y':undefined};
 }
@@ -91,9 +92,10 @@ export function wallFootprint(w:Wall,walls:Wall[]):Point[]{
 }
 export function editConnectedWall(p:Plan,id:string,next:Wall):Plan{
  const old=p.walls.find(w=>w.id===id);if(!old||next.id!==id)throw Error('Wand nicht gefunden');
+ if(old.locked)throw Error('Wand ist gesperrt. Zuerst entsperren.');
  const result=copy(p),changedIds=new Set([id]);
  const moved=(q:Point)=>distance(q,old.a)<=JOIN_EPS?copy(next.a):distance(q,old.b)<=JOIN_EPS?copy(next.b):insideWall(q,old)?mix2(next.a,next.b,param(q,old)):copy(q);
- for(const w of result.walls){if(w.id===id){Object.assign(w,copy(next));continue}const before=p.walls.find(q=>q.id===w.id)!;w.a=moved(before.a);w.b=moved(before.b);if(distance(w.a,before.a)>JOIN_EPS||distance(w.b,before.b)>JOIN_EPS)changedIds.add(w.id)}
+ for(const w of result.walls){if(w.id===id){Object.assign(w,copy(next));continue}const before=p.walls.find(q=>q.id===w.id)!;w.a=moved(before.a);w.b=moved(before.b);if(distance(w.a,before.a)>JOIN_EPS||distance(w.b,before.b)>JOIN_EPS){if(before.locked)throw Error('Angeschlossene Wand ist gesperrt.');changedIds.add(w.id)}}
  const edited=validate(result);
  // An existing T-junction anchored to an unedited host must not detach.
  // Moving along the host is allowed; moving off it requires an explicit split.
@@ -107,10 +109,16 @@ export function editConnectedWall(p:Plan,id:string,next:Wall):Plan{
 }
 export function moveWall(p:Plan,id:string,dx:number,dy:number):Plan{const w=p.walls.find(w=>w.id===id);return w?editConnectedWall(p,id,{...w,a:add2(w.a,{x:dx,y:dy}),b:add2(w.b,{x:dx,y:dy})}):copy(p)}
 export function snapWallMove(p:Plan,id:string,dx:number,dy:number,scale:number,magnet:boolean):{dx:number;dy:number;snap?:SnapResult}{if(!magnet)return {dx,dy};const w=p.walls.find(w=>w.id===id);if(!w)return {dx,dy};const others=p.walls.filter(q=>q.id!==id&&!onWall(w.a,q)&&!onWall(w.b,q)&&!onWall(q.a,w)&&!onWall(q.b,w));let best:{dx:number;dy:number;snap?:SnapResult}={dx,dy},d=Infinity;for(const a of [w.a,w.b]){const q=add2(a,{x:dx,y:dy}),s=snapDetail(q,others,scale,true);if(s.kind!=='endpoint'&&s.kind!=='wall')continue;const err=distance(q,s.point);if(err<d){d=err;best={dx:dx+s.point.x-q.x,dy:dy+s.point.y-q.y,snap:s}}}return best}
-export function trimCandidate(p:Plan,id:string):Wall|null{const w=p.walls.find(q=>q.id===id);if(!w)return null;const cuts:number[]=[];for(const q of p.walls){if(q.id===id)continue;const hit=segmentIntersection(w,q);if(hit)cuts.push(param(hit,w));else for(const a of [q.a,q.b])if(onWall(a,w))cuts.push(param(a,w))}
+export function trimCandidate(p:Plan,id:string):Wall|null{const w=p.walls.find(q=>q.id===id);if(!w||w.locked)return null;const cuts:number[]=[];for(const q of p.walls){if(q.id===id)continue;const hit=segmentIntersection(w,q);if(hit)cuts.push(param(hit,w));else for(const a of [q.a,q.b])if(onWall(a,w))cuts.push(param(a,w))}
  if(cuts.length<2)return null;const lo=Math.max(0,Math.min(...cuts)),hi=Math.min(1,Math.max(...cuts)),len=distance(w.a,w.b);if((hi-lo)*len<.05)return null;const a=lo*len>JOIN_EPS&&lo*len<=.5?mix2(w.a,w.b,lo):w.a,b=(1-hi)*len>JOIN_EPS&&(1-hi)*len<=.5?mix2(w.a,w.b,hi):w.b;return distance(a,w.a)>JOIN_EPS||distance(b,w.b)>JOIN_EPS?{...w,a,b}:null}
 export function trimWall(p:Plan,id:string):Plan{const w=trimCandidate(p,id);if(!w)return copy(p);const q=copy(p);q.walls=q.walls.map(x=>x.id===id?w:x);return validate(q)}
-export function splitWall(p:Plan,id:string,at=.5):Plan{const w=p.walls.find(q=>q.id===id);if(!w)throw Error('Wand nicht gefunden');if(!Number.isFinite(at)||at<=0||at>=1)throw Error('Ungültiger Teilungspunkt');const center=mix2(w.a,w.b,at);if(distance(w.a,center)<.05||distance(w.b,center)<.05)throw Error('Teilwand zu kurz');const q=copy(p),i=q.walls.findIndex(x=>x.id===id);q.walls.splice(i,1,{...w,b:center},{...w,id:uid(),a:center});return validate(q)}
+export function splitWall(p:Plan,id:string,at=.5):Plan{const w=p.walls.find(q=>q.id===id);if(!w)throw Error('Wand nicht gefunden');if(w.locked)throw Error('Wand ist gesperrt.');if(!Number.isFinite(at)||at<=0||at>=1)throw Error('Ungültiger Teilungspunkt');const center=mix2(w.a,w.b,at);if(distance(w.a,center)<.05||distance(w.b,center)<.05)throw Error('Teilwand zu kurz');const q=copy(p),i=q.walls.findIndex(x=>x.id===id);q.walls.splice(i,1,{...w,b:center},{...w,id:uid(),a:center});return validate(q)}
+export function setWallLocked(p:Plan,id:string,locked:boolean):Plan{if(!p.walls.some(w=>w.id===id))throw Error('Wand nicht gefunden');return validate({...p,walls:p.walls.map(w=>w.id===id?{...w,locked}:w)})}
+export function deleteWall(p:Plan,id:string):Plan{const w=p.walls.find(w=>w.id===id);if(!w)throw Error('Wand nicht gefunden');if(w.locked)throw Error('Wand ist gesperrt.');return validate({...p,walls:p.walls.filter(w=>w.id!==id)})}
+export function duplicateWall(p:Plan,id:string,offset:number):Plan{const w=p.walls.find(w=>w.id===id);if(!w)throw Error('Wand nicht gefunden');if(!finite(offset)||Math.abs(offset)<.05||Math.abs(offset)>100)throw Error('Versatz zwischen 5 cm und 100 m eingeben.');const n=normal2(unit2(sub2(w.b,w.a))),d=mul2(n,offset),next=wall(add2(w.a,d),add2(w.b,d),w.thickness,w.height);if(p.walls.some(q=>coveredInterval(next,q)))throw Error('Kopie würde eine bestehende Wand überlagern.');return validate({...p,walls:[...p.walls,next]})}
+export function exactWall(a:Point,length:number,angle:number,thickness=.2,height=2.5):Wall{if(!finite(length)||length<.05||length>1000||!finite(angle))throw Error('Gültige Länge (ab 5 cm) und Winkel eingeben.');const w=resizeWall(wall(a,{x:a.x+1,y:a.y},thickness,height),length,angle);return validate({...blank(),walls:[w]}).walls[0]}
+export function appendExactWall(p:Plan,w:Wall):Plan{if(p.walls.some(q=>coveredInterval(w,q)))throw Error('Exakte Wand überlagert eine vorhandene Wand.');return validate({...p,walls:[...p.walls,w]})}
+export function scaleBar(scale:number):{metres:number;pixels:number}{const goal=72/scale,base=10**Math.floor(Math.log10(goal));const metres=[1,2,5,10].map(n=>n*base).reduce((a,b)=>Math.abs(a-goal)<Math.abs(b-goal)?a:b);return {metres,pixels:metres*scale}}
 export function polygonArea(poly:Point[]):number{return poly.reduce((s,a,i)=>{const b=poly[(i+1)%poly.length];return s+a.x*b.y-b.x*a.y},0)/2}
 // Split segments at intersections and T-junctions. Walk bounded faces using ordered half-edges.
 export function rooms(walls:Wall[]):Point[][]{const eps=1e-6, cross=(a:Point,b:Point)=>a.x*b.y-a.y*b.x,sub=(a:Point,b:Point)=>({x:a.x-b.x,y:a.y-b.y}),cuts=walls.map(()=>[0,1]);for(let i=0;i<walls.length;i++)for(let j=i+1;j<walls.length;j++){const a=walls[i],b=walls[j],r=sub(a.b,a.a),s=sub(b.b,b.a),d=sub(b.a,a.a),den=cross(r,s);if(Math.abs(den)>eps){const t=cross(d,s)/den,u=cross(d,r)/den;if(t>=-eps&&t<=1+eps&&u>=-eps&&u<=1+eps){cuts[i].push(Math.max(0,Math.min(1,t)));cuts[j].push(Math.max(0,Math.min(1,u)))}}else if(Math.abs(cross(d,r))<eps){for(const p of [b.a,b.b]){const t=((p.x-a.a.x)*r.x+(p.y-a.a.y)*r.y)/(r.x*r.x+r.y*r.y);if(t>eps&&t<1-eps)cuts[i].push(t)}for(const p of [a.a,a.b]){const u=((p.x-b.a.x)*s.x+(p.y-b.a.y)*s.y)/(s.x*s.x+s.y*s.y);if(u>eps&&u<1-eps)cuts[j].push(u)}}}
