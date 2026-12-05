@@ -1,0 +1,2 @@
+# HomeCraft Basic Planner — independent rebuild
+Branch homecraft-rebuild-v1. Existing HomeCraft remains untouched. TypeScript, SVG, Three.js, Capacitor, IndexedDB, PWA. Only one storey and neutral walls/floors; no furniture, game, openings, roof or materials. Closed-room areas currently use wall centrelines (not net usable area). Android ID ch.homecraft.basicplanner and independent IndexedDB database. Start: npm install, npm run dev. Tests: npm test (Node 22), npm run build. APK/PWA workflow basic-planner.yml. Physical Android acceptance required before stable V1.0.

@@ -1,0 +1,24 @@
+{
+  "name": "homecraft-basic-planner",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build && node scripts/cache.mjs",
+    "test": "node --experimental-strip-types --test test/*.test.ts",
+    "preview": "vite preview --host 0.0.0.0"
+  },
+  "dependencies": {
+    "three": "0.170.0",
+    "@capacitor/core": "7.4.4",
+    "@capacitor/android": "7.4.4"
+  },
+  "devDependencies": {
+    "typescript": "5.8.3",
+    "@types/three": "0.170.0",
+    "vite": "6.4.1",
+    "@capacitor/cli": "7.4.4",
+    "playwright": "1.51.1"
+  }
+}
