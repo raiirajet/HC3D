@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {rectangle,wall} from '../src/model.ts';
+import {roomAreas,dimensionSegments,contains} from '../src/measurements.ts';
+const approx=(a:number,b:number)=>assert.ok(Math.abs(a-b)<1e-4,a+' != '+b);
+test('6x5 centreline rectangle: thickness-aware net area and dimensions',()=>{const walls=rectangle({x:0,y:0},{x:6,y:5},.2);const a=roomAreas(walls);assert.equal(a.length,1);approx(a[0].area,5.8*4.8);approx(a[0].axisArea,30);assert.ok(a[0].label&&contains(a[0].label,a[0].rings[0][0]));const f=a.map(q=>q.centerline);approx(dimensionSegments(walls[0],walls,f,'axis')[0].length,6);approx(dimensionSegments(walls[0],walls,f,'inside')[0].length,5.8);approx(dimensionSegments(walls[0],walls,f,'outside')[0].length,6.2)});
+test('mixed wall thickness is deducted geometrically',()=>{const w=rectangle({x:0,y:0},{x:6,y:5},.2);w[1].thickness=.4;w[3].thickness=.3;approx(roomAreas(w)[0].area,5.65*4.8)});
+test('partition T-junction produces separate room areas and shorter interior dimensions',()=>{const w=rectangle({x:0,y:0},{x:6,y:4},.2);w.push(wall({x:3,y:0},{x:3,y:4},.2));const a=roomAreas(w);assert.equal(a.length,2);for(const q of a)approx(q.area,2.8*3.8);const ds=dimensionSegments(w[0],w,a.map(q=>q.centerline),'inside');assert.equal(ds.length,2);for(const d of ds)approx(d.length,2.8)});
+test('internal projecting wall reduces usable area without destroying room',()=>{const w=rectangle({x:0,y:0},{x:6,y:5},.2);w.push(wall({x:3,y:0},{x:3,y:2},.2));const a=roomAreas(w);assert.equal(a.length,1);approx(a[0].area,5.8*4.8-1.9*.2)});
+test('nested rooms avoid double counting',()=>{const w=[...rectangle({x:0,y:0},{x:10,y:10},.2),...rectangle({x:3,y:3},{x:7,y:7},.2)];const a=roomAreas(w);assert.equal(a.length,2);approx(a.reduce((n,r)=>n+r.area,0),9.8*9.8-(4.2*4.2-3.8*3.8))});
+test('open plans do not fabricate room or exterior measurements',()=>{const w=[wall({x:0,y:0},{x:6,y:0})];assert.equal(roomAreas(w).length,0);assert.equal(dimensionSegments(w[0],w,[],'outside').length,0)});
