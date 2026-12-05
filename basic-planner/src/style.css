@@ -40,3 +40,6 @@ button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px sol
 
 /* Final polish: stable touch controls and readable reduced-width layout. */
 #scene canvas{outline:none}.buildGrid button:hover{border-color:#a9bdd1}.buildGrid button:active,#tools button:active{background:#e2ecf7}dialog input,dialog select{font-size:14px}.roomName{font-weight:700}.statusbar #status{min-width:0}@media(max-width:360px){.statusbar button{padding-inline:3px}.statusbar #exactMode{min-width:45px}.statusbar #wallDefault{min-width:45px}}
+
+/* Precision editing: visible drag handles, persistent gesture magnifier. */
+.editHint,.settingNote{font-size:11px;color:#526679;margin:3px 0 7px;line-height:1.4}.exportError{font-size:12px;color:#b42334;overflow-wrap:anywhere}.exportError:empty{display:none}.wallHandles{filter:drop-shadow(0 1px 2px #0002)}#magnifier small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#magnifier{pointer-events:none}
