@@ -1,0 +1,62 @@
+name: HomeCraft Basic Planner
+on:
+  push:
+    branches: [homecraft-rebuild-v1]
+    paths: ['basic-planner/**', '.github/workflows/basic-planner.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: basic-planner-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: basic-planner
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm install --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - name: Browser regression
+        run: |
+          npx playwright install --with-deps chromium
+          npm run preview -- --port 4173 > /tmp/basic-preview.log 2>&1 &
+          for i in {1..30}; do curl -fsS http://localhost:4173 >/dev/null && break; sleep 1; done
+          node scripts/smoke.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HomeCraft-Basic-PWA
+          path: basic-planner/dist
+      - run: npx cap add android
+      - run: npx cap sync android
+      - name: Assemble debug APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cd ..
+          cp android/app/build/outputs/apk/debug/app-debug.apk HomeCraft-Basic.apk
+          unzip -tq HomeCraft-Basic.apk
+          sha256sum HomeCraft-Basic.apk > HomeCraft-Basic.apk.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HomeCraft-Basic-APK
+          path: |
+            basic-planner/HomeCraft-Basic.apk
+            basic-planner/HomeCraft-Basic.apk.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Basic-Planner-Screenshots
+          path: basic-planner/basic-*.png
+          if-no-files-found: warn
