@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {blank,object,History,validPolygon,snap,validate,load} from '../src/model.js';
+test('empty scene, edits, undo and redo',()=>{const h=new History();assert.equal(h.doc.objects.length,0);h.change(d=>d.objects.push(object('box')));h.change(d=>d.objects[0].p[0]=2);assert.equal(h.doc.objects[0].p[0],2);h.undo();assert.equal(h.doc.objects[0].p[0],0);h.redo();assert.equal(h.doc.objects[0].p[0],2);h.undo();h.change(d=>d.objects[0].name='A');assert.equal(h.redo(),false)});
+test('snap incl negative coordinates',()=>{assert.equal(snap(-.26,.1),-.30000000000000004);assert.equal(snap(.26,0),.26)});
+test('polygon validation',()=>{assert.equal(validPolygon([[0,0],[1,0],[1,1],[0,1]]),true);assert.equal(validPolygon([[0,0],[1,1],[0,1],[1,0]]),false);assert.equal(validPolygon([[0,0],[1,0],[1,0],[0,1]]),false)});
+test('invalid input never applied',()=>{const h=new History();assert.throws(()=>h.change(d=>d.objects.push(object('box',{s:[0,1,1]}))));assert.deepEqual(h.doc,blank());assert.throws(()=>validate({schema:0}));assert.throws(()=>validate({schema:1,title:'x',objects:[object('mesh',{vertices:[1,2,3]})]}))});
+test('corrupt local storage has recovery signal',()=>{const r=load({getItem:()=>'{'});assert.deepEqual(r.doc,blank());assert.ok(r.error)});

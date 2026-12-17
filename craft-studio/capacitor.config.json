@@ -1,0 +1,8 @@
+{
+  "appId": "ch.craftstudio.modeler",
+  "appName": "Craft Studio 3D",
+  "webDir": "dist",
+  "android": {
+    "adjustMarginsForEdgeToEdge": "auto"
+  }
+}

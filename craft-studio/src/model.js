@@ -1,0 +1,38 @@
+export const KEY='craft-studio.project.v1';
+export const KINDS=['box','sphere','cylinder','cone','torus','capsule','extrude','mesh'];
+export const PLANES=['XZ','XY','YZ'];
+export const clone=v=>JSON.parse(JSON.stringify(v));
+export const snap=(v,step)=>step>0?Math.round(v/step)*step:v;
+const finite=(v,min,max)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max;
+const tuple=(v,n,min,max)=>Array.isArray(v)&&v.length===n&&v.every(x=>finite(x,min,max));
+const uid=()=>globalThis.crypto.randomUUID();
+export function blank(){return {schema:1,title:'Unbenannt',objects:[]}}
+export function object(kind,props={}){return {id:uid(),name:({box:'Würfel',sphere:'Kugel',cylinder:'Zylinder',cone:'Kegel',torus:'Ring',capsule:'Kapsel',extrude:'Extrusion',mesh:'Mesh'})[kind],kind,p:[0,.5,0],r:[0,0,0],s:[1,1,1],color:'#67b9ce',roughness:.45,metalness:.1,opacity:1,hidden:false,locked:false,...props}}
+export function area(points){return points.reduce((sum,p,i)=>{const q=points[(i+1)%points.length];return sum+p[0]*q[1]-p[1]*q[0]},0)/2}
+function cross(a,b,c){return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])}
+export function validPolygon(p){
+ if(!Array.isArray(p)||p.length<3||p.length>512||!p.every(v=>tuple(v,2,-10000,10000))||Math.abs(area(p))<1e-8)return false;
+ const on=(a,b,c)=>Math.abs(cross(a,b,c))<1e-8&&c[0]>=Math.min(a[0],b[0])-1e-8&&c[0]<=Math.max(a[0],b[0])+1e-8&&c[1]>=Math.min(a[1],b[1])-1e-8&&c[1]<=Math.max(a[1],b[1])+1e-8;
+ for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];if(Math.hypot(a[0]-b[0],a[1]-b[1])<1e-8)return false;
+ for(let j=i+1;j<p.length;j++){if(j===i+1||(i===0&&j===p.length-1))continue;const c=p[j],d=p[(j+1)%p.length];if((cross(a,b,c)*cross(a,b,d)<0&&cross(c,d,a)*cross(c,d,b)<0)||on(a,b,c)||on(a,b,d)||on(c,d,a)||on(c,d,b))return false}}
+ return true;
+}
+export function validate(d){
+ if(!d||d.schema!==1||typeof d.title!=='string'||d.title.length>120||!Array.isArray(d.objects)||d.objects.length>500)throw Error('Ungültiges Projektformat');
+ const ids=new Set();let vertices=0;
+ for(const o of d.objects){
+ if(!o||typeof o.id!=='string'||o.id.length>100||ids.has(o.id)||typeof o.name!=='string'||o.name.length>120||!KINDS.includes(o.kind)||!tuple(o.p,3,-10000,10000)||!tuple(o.r,3,-10000,10000)||!tuple(o.s,3,.001,10000)||!/^#[a-fA-F0-9]{6}$/.test(o.color)||!finite(o.roughness,0,1)||!finite(o.metalness,0,1)||!finite(o.opacity,.05,1)||typeof o.hidden!=='boolean'||typeof o.locked!=='boolean')throw Error('Ungültiges Objekt');
+ ids.add(o.id);
+ if(o.kind==='extrude'&&(!validPolygon(o.points)||!finite(o.depth,.001,10000)||!PLANES.includes(o.plane)||!finite(o.offset,-10000,10000)))throw Error('Ungültige Skizze');
+ if(o.kind==='mesh'){if(!Array.isArray(o.vertices)||o.vertices.length%9||o.vertices.length<9||!o.vertices.every(x=>finite(x,-10000,10000)))throw Error('Ungültiges Mesh');vertices+=o.vertices.length/3;if(vertices>300000)throw Error('Mesh-Limit erreicht')}
+ }
+ return d;
+}
+export class History{
+ constructor(doc=blank()){this.doc=clone(validate(doc));this.past=[];this.future=[]}
+ apply(next){validate(next);const old=JSON.stringify(this.doc),n=JSON.stringify(next);if(old===n)return false;this.past.push(old);if(this.past.length>40)this.past.shift();this.future=[];this.doc=clone(next);return true}
+ change(fn){const next=clone(this.doc);fn(next);return this.apply(next)}
+ undo(){if(!this.past.length)return false;this.future.push(JSON.stringify(this.doc));this.doc=JSON.parse(this.past.pop());return true}
+ redo(){if(!this.future.length)return false;this.past.push(JSON.stringify(this.doc));this.doc=JSON.parse(this.future.pop());return true}
+}
+export function load(storage){try{const v=storage.getItem(KEY);return {doc:v?validate(JSON.parse(v)):blank(),error:null}}catch(e){return {doc:blank(),error:'Lokales Projekt konnte nicht geladen werden. Originalspeicher bleibt bis zur nächsten Änderung erhalten.'}}}
