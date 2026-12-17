@@ -23,3 +23,5 @@
 - Added startup revision reconciliation, group outlines and lock checks, independent mesh/library browser smoke, dependency audit report and runtime severity gate.
 
 - CI audit found GHSA-rvm3-566m-v7fv in Capacitor Android; pin Android/core/CLI to 7.6.11 for remediation and rerun audit. No APK created.
+
+- Runtime audit passed after Capacitor update; update Vite 6.4.6 and Playwright 1.66.0, resolve compatible transitive fixes and gate full dependency audit.

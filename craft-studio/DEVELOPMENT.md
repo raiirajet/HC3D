@@ -14,3 +14,5 @@ Implemented first topology editing, face extrusion/inset, convex-only bevel/roun
 - New regression scenarios: mesh extrusion/subdivision/undo, organization validation, library thumbnail and project switching. CI archives npm audit; development-only dependency findings must be reviewed separately. Multi-tab conflict and abrupt-close IndexedDB durability remain release tests.
 
 - CI 50151482537 blocked by critical Capacitor Android advisory GHSA-rvm3-566m-v7fv. Remediation pins the 7.6.11 toolchain; validate audit and web suite, native build deferred until explicit APK approval.
+
+- CI 50151701378: 19/19 unit tests, both browser scenarios and runtime audit passed; full audit reported Vite, Playwright and tar. Upgrade the development dependencies and capture a verified lockfile before final acceptance.

@@ -26,12 +26,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-audit --no-fund
+      - name: Resolve audited lockfile
+        run: |
+          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+          npm audit fix --package-lock-only --ignore-scripts --no-fund || true
+          npm ci --no-audit --no-fund
+          node -e "const s=require('fs').readFileSync('package-lock.json','utf8'); for(let i=0;i<s.length;i+=1800) console.log('CRAFT_LOCK_CHUNK '+JSON.stringify(s.slice(i,i+1800)))"
       - name: Dependency audit report
         run: |
           npm audit --json > dependency-audit.json || true
           node -e "const a=require('./dependency-audit.json'); console.log(JSON.stringify({summary:a.metadata?.vulnerabilities,issues:Object.entries(a.vulnerabilities||{}).map(([name,v])=>({name,severity:v.severity,fix:v.fixAvailable}))},null,2))"
-          npm audit --omit=dev --audit-level=high
+          npm audit --audit-level=high
       - uses: actions/upload-artifact@v4
         if: always()
         with:

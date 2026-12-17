@@ -21,7 +21,7 @@
   },
   "devDependencies": {
     "@capacitor/cli": "7.6.11",
-    "vite": "6.4.1",
-    "playwright": "1.51.1"
+    "vite": "6.4.6",
+    "playwright": "1.66.0"
   }
 }
