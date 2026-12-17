@@ -10,3 +10,5 @@ Scope: only feature/craft-studio-3d. No APK, merge or deploy without separate ap
 
 ## Mesh and library stage
 Implemented first topology editing, face extrusion/inset, convex-only bevel/rounding, subdivision, brush strokes and local symmetry. Mesh geometry validation excludes degenerate edits but does not certify self-intersection or arbitrary topology. Added nested groups, inherited locks/visibility, multi-select operations and IndexedDB library; test storage failure, migrations, multiple tabs, actual pen and Android performance before acceptance. Remaining: robust arbitrary nonconvex fillets, complete parametric history/live topology symmetry, adaptive remeshing, full hierarchy transforms and advanced material/animation pipeline. No release/merge/deploy.
+
+- New regression scenarios: mesh extrusion/subdivision/undo, organization validation, library thumbnail and project switching. CI archives npm audit; development-only dependency findings must be reviewed separately. Multi-tab conflict and abrupt-close IndexedDB durability remain release tests.

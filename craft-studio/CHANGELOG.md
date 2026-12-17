@@ -19,3 +19,5 @@
 - Welded topology, connected face edits, convex edge chamfer/fillet, pressure-aware brush strokes, subdivision, local symmetry.
 - Groups and nested hierarchy, multi-selection operations, extrusion parameter editing, bounded undo memory.
 - Local IndexedDB project library, previews and rolling backups, project switching and restore.
+
+- Added startup revision reconciliation, group outlines and lock checks, independent mesh/library browser smoke, dependency audit report and runtime severity gate.
