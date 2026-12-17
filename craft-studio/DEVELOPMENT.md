@@ -7,3 +7,6 @@ Scope: only feature/craft-studio-3d. No APK, merge or deploy without separate ap
 - CI must verify current commit before marking acceptance. No invented device results.
 
 - Added closed-shell/winding precheck (conservative), box-face and coplanar surface snapping, independent zoom and segment measurements. Browser scenarios include rounding, boolean union, mirror, touch polygon extrusion and preferences.
+
+## Mesh and library stage
+Implemented first topology editing, face extrusion/inset, convex-only bevel/rounding, subdivision, brush strokes and local symmetry. Mesh geometry validation excludes degenerate edits but does not certify self-intersection or arbitrary topology. Added nested groups, inherited locks/visibility, multi-select operations and IndexedDB library; test storage failure, migrations, multiple tabs, actual pen and Android performance before acceptance. Remaining: robust arbitrary nonconvex fillets, complete parametric history/live topology symmetry, adaptive remeshing, full hierarchy transforms and advanced material/animation pipeline. No release/merge/deploy.

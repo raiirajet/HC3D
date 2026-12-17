@@ -1,0 +1,8 @@
+import {validate,clone} from './model.js';
+const DB='craft-studio-library-v1',MAX_BACKUPS=5;
+function open(){return new Promise((resolve,reject)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore('projects',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+async function transaction(mode,fn){const db=await open();return new Promise((resolve,reject)=>{const tx=db.transaction('projects',mode),store=tx.objectStore('projects');let result;try{fn(store,v=>result=v)}catch(e){tx.abort();db.close();reject(e);return}tx.oncomplete=()=>{db.close();resolve(result)};tx.onabort=tx.onerror=()=>{db.close();reject(tx.error||Error('Datenbanktransaktion fehlgeschlagen'))}})}
+export const listProjects=()=>transaction('readonly',(s,done)=>{const r=s.getAll();r.onsuccess=()=>done(r.result.sort((a,b)=>b.updated-a.updated))});
+export const getProject=id=>transaction('readonly',(s,done)=>{const r=s.get(id);r.onsuccess=()=>done(r.result)});
+export function saveProject(id,doc,preview='',force=false){validate(doc);const snapshot=clone(doc);return transaction('readwrite',(s,done)=>{const r=s.get(id);r.onsuccess=()=>{const old=r.result,now=Date.now(),backups=old?.backups||[];if(old&&JSON.stringify(old.doc)!==JSON.stringify(snapshot)&&(force||!backups.length||now-backups[0].time>60000))backups.unshift({time:old.updated,doc:old.doc});const record={id,doc:snapshot,preview:preview||old?.preview||'',updated:now,backups:backups.slice(0,MAX_BACKUPS)};s.put(record);done(record)}})}
+export const deleteProject=id=>transaction('readwrite',s=>s.delete(id));

@@ -14,3 +14,8 @@
 - Added numerical geometry and camera tests, mobile browser interaction checks; no APK build.
 
 - CAD input shell/winding validation, face/plane snap, explicit optical zoom, committed segment dimensions, touch and CAD browser regression coverage.
+
+## Mesh and library development
+- Welded topology, connected face edits, convex edge chamfer/fillet, pressure-aware brush strokes, subdivision, local symmetry.
+- Groups and nested hierarchy, multi-selection operations, extrusion parameter editing, bounded undo memory.
+- Local IndexedDB project library, previews and rolling backups, project switching and restore.

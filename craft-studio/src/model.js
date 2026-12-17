@@ -19,10 +19,11 @@ export function validPolygon(p){
 }
 export function validate(d){
  if(!d||d.schema!==1||typeof d.title!=='string'||d.title.length>120||!Array.isArray(d.objects)||d.objects.length>500)throw Error('Ungültiges Projektformat');
+ const groups=d.groups??[];if(!Array.isArray(groups)||groups.length>100)throw Error('Ungültige Gruppen');const gids=new Set();for(const g of groups){if(!g||typeof g.id!=='string'||gids.has(g.id)||typeof g.name!=='string'||g.name.length>80||typeof g.hidden!=='boolean'||typeof g.locked!=='boolean'||!(g.parentId===null||typeof g.parentId==='string'))throw Error('Ungültige Gruppe');gids.add(g.id)}for(const g of groups){const seen=new Set([g.id]);let p=g.parentId;while(p){if(seen.has(p)||!gids.has(p))throw Error('Ungültige Gruppenhierarchie');seen.add(p);p=groups.find(x=>x.id===p).parentId}}
  const ids=new Set();let vertices=0;
  for(const o of d.objects){
  if(!o||typeof o.id!=='string'||o.id.length>100||ids.has(o.id)||typeof o.name!=='string'||o.name.length>120||!KINDS.includes(o.kind)||!tuple(o.p,3,-10000,10000)||!tuple(o.r,3,-10000,10000)||!tuple(o.s,3,.001,10000)||!/^#[a-fA-F0-9]{6}$/.test(o.color)||!finite(o.roughness,0,1)||!finite(o.metalness,0,1)||!finite(o.opacity,.05,1)||typeof o.hidden!=='boolean'||typeof o.locked!=='boolean')throw Error('Ungültiges Objekt');
- ids.add(o.id);
+ ids.add(o.id);if(o.groupId!=null&&!gids.has(o.groupId))throw Error('Unbekannte Gruppe');if(o.liveAxis!==undefined&&![-1,0,1,2].includes(o.liveAxis))throw Error('Ungültige Symmetrieachse');
  if(o.radius!==undefined&&(o.kind!=='box'||!finite(o.radius,0,.49)))throw Error('Ungültiger Abrundungsradius');
  if(o.kind==='extrude'&&(!validPolygon(o.points)||!finite(o.depth,.001,10000)||!PLANES.includes(o.plane)||!finite(o.offset,-10000,10000)))throw Error('Ungültige Skizze');
  if(o.kind==='mesh'){if(!Array.isArray(o.vertices)||o.vertices.length%9||o.vertices.length<9||!o.vertices.every(x=>finite(x,-10000,10000)))throw Error('Ungültiges Mesh');vertices+=o.vertices.length/3;if(vertices>300000)throw Error('Mesh-Limit erreicht')}
@@ -31,7 +32,7 @@ export function validate(d){
 }
 export class History{
  constructor(doc=blank()){this.doc=clone(validate(doc));this.past=[];this.future=[]}
- apply(next){validate(next);const old=JSON.stringify(this.doc),n=JSON.stringify(next);if(old===n)return false;this.past.push(old);if(this.past.length>40)this.past.shift();this.future=[];this.doc=clone(next);return true}
+ apply(next){validate(next);const old=JSON.stringify(this.doc),n=JSON.stringify(next);if(old===n)return false;this.past.push(old);let bytes=this.past.reduce((sum,s)=>sum+s.length*2,0);while(this.past.length>40||bytes>24*1024*1024){bytes-=this.past.shift().length*2}this.future=[];this.doc=clone(next);return true}
  change(fn){const next=clone(this.doc);fn(next);return this.apply(next)}
  undo(){if(!this.past.length)return false;this.future.push(JSON.stringify(this.doc));this.doc=JSON.parse(this.past.pop());return true}
  redo(){if(!this.future.length)return false;this.past.push(JSON.stringify(this.doc));this.doc=JSON.parse(this.future.pop());return true}

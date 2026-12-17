@@ -12,3 +12,6 @@ Union, subtraction A−B, intersection use three-bvh-csg 0.0.17 + three-mesh-bvh
 
 ## Next
 See DEVELOPMENT.md. Test on actual Android touch/stylus hardware before release.
+
+## Mesh and project library
+Mesh dialog edits welded triangle topology (coplanar connected region for faces), numeric element movement, tap-to-select, face extrude/inset, convex feature-edge chamfer/approximated fillet (1/5 planes), subdivision, and inflate/deflate/smooth pressure-sensitive sculpting. Local-axis symmetry mirrors existing matching vertices and brush centers; not a full parametric constraint or topology mirror. Inset is centroid-relative, not constant-distance. Groups/layers support nesting, inherited visibility/locks and multi-selection batch translation, hiding, deletion. IndexedDB library with thumbnail and five rolling backups; localStorage retained as compatibility cache. Export JSON independently for durable backups. Browser/device storage may be evicted. Limits: general nonconvex fillets, self-intersection checks, dynamic remeshing, exact B-rep and parametric feature history remain open.
