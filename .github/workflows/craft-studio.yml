@@ -44,6 +44,12 @@ jobs:
           path: craft-studio/dependency-audit.json
       - run: npm test
       - run: npm run build
+      - name: Capacitor CLI compatibility (no APK)
+        run: |
+          npx cap --version
+          npx cap add android
+          npx cap sync android
+          test -f android/app/build.gradle
       - name: Browser checks
         run: |
           npx playwright install --with-deps chromium

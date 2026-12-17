@@ -25,3 +25,5 @@
 - CI audit found GHSA-rvm3-566m-v7fv in Capacitor Android; pin Android/core/CLI to 7.6.11 for remediation and rerun audit. No APK created.
 
 - Runtime audit passed after Capacitor update; update Vite 6.4.6 and Playwright 1.66.0, resolve compatible transitive fixes and gate full dependency audit.
+
+- Pin patched tar 8.0.2 for Capacitor CLI; verify Android scaffolding and sync only, without building an APK.
