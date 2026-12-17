@@ -12,3 +12,5 @@
 - Sketch magnifier, live dimensions and bounded geometric snap/alignment candidates.
 - Worker-based mesh CSG, mirror copy and one-time symmetry union, parametric rounded box radius.
 - Added numerical geometry and camera tests, mobile browser interaction checks; no APK build.
+
+- CAD input shell/winding validation, face/plane snap, explicit optical zoom, committed segment dimensions, touch and CAD browser regression coverage.

@@ -3,9 +3,9 @@ export const planeAxes={XZ:{normal:1,u:0,v:2,sign:-1},XY:{normal:2,u:0,v:1,sign:
 export function planePoint(p,plane){return plane==='XZ'?[p.x,-p.z]:plane==='XY'?[p.x,p.y]:[-p.z,p.y]}
 export function pointWorld(p,plane,offset){return new T.Vector3(...({XZ:[p[0],offset,-p[1]],XY:[p[0],p[1],offset],YZ:[offset,p[1],-p[0]]}[plane]))}
 export function collectEdges(meshes,limit=5000){
- const edges=[],centers=[];for(const mesh of meshes){if(!mesh.visible||edges.length>=limit)continue;mesh.updateMatrixWorld(true);const box=new T.Box3().setFromObject(mesh);if(!box.isEmpty())centers.push(box.getCenter(new T.Vector3()));const g=new T.EdgesGeometry(mesh.geometry,15);const attr=g.getAttribute('position');
+ const edges=[],centers=[],faces=[];for(const mesh of meshes){if(!mesh.visible||edges.length>=limit)continue;mesh.updateMatrixWorld(true);const box=new T.Box3().setFromObject(mesh);if(!box.isEmpty())centers.push(box.getCenter(new T.Vector3()));if(mesh.geometry.type==='BoxGeometry'){mesh.geometry.computeBoundingBox();const local=mesh.geometry.boundingBox;for(let axis=0;axis<3;axis++)for(const side of ['min','max']){const c=local.getCenter(new T.Vector3());c.setComponent(axis,local[side].getComponent(axis));faces.push(c.applyMatrix4(mesh.matrixWorld))}}const g=new T.EdgesGeometry(mesh.geometry,15);const attr=g.getAttribute('position');
  for(let i=0;i+1<attr.count&&edges.length<limit;i+=2){edges.push([new T.Vector3().fromBufferAttribute(attr,i).applyMatrix4(mesh.matrixWorld),new T.Vector3().fromBufferAttribute(attr,i+1).applyMatrix4(mesh.matrixWorld)])}g.dispose()}
- return {edges,centers};
+ return {edges,centers,faces};
 }
 export function snapCandidates({raw,plane,offset,cache,points=[],project,threshold=14}){
  const axis=planeAxes[plane].normal,screen=project(pointWorld(raw,plane,offset));let best=null;
@@ -13,7 +13,7 @@ export function snapCandidates({raw,plane,offset,cache,points=[],project,thresho
  const eps=1e-5;
  const on=v=>Math.abs(v.getComponent(axis)-offset)<=eps;
  for(const p of points)offer(p,'Skizzenpunkt',0);
- for(const c of cache.centers)if(on(c))offer(planePoint(c,plane),'Körpermitte',1);
+ for(const c of cache.centers)if(on(c))offer(planePoint(c,plane),'Körpermitte',1);for(const c of cache.faces||[])if(on(c))offer(planePoint(c,plane),'Flächenmitte',1);
  for(const [a,b] of cache.edges){
  const aOn=on(a),bOn=on(b);if(aOn)offer(planePoint(a,plane),'Eckpunkt',0);if(bOn)offer(planePoint(b,plane),'Eckpunkt',0);
  if(aOn&&bOn){const p=planePoint(a,plane),q=planePoint(b,plane),u=q[0]-p[0],v=q[1]-p[1],l=u*u+v*v;if(l>1e-12){offer([(p[0]+q[0])/2,(p[1]+q[1])/2],'Kantenmitte',1);const t=Math.max(0,Math.min(1,((raw[0]-p[0])*u+(raw[1]-p[1])*v)/l));offer([p[0]+t*u,p[1]+t*v],'Kante',4)}}

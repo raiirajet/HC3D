@@ -24,8 +24,18 @@ export function centerMesh(vertices){
  const box=new T.Box3(),v=new T.Vector3();for(let i=0;i<vertices.length;i+=3)box.expandByPoint(v.fromArray(vertices,i));const center=box.getCenter(v).toArray();
  return {p:center,vertices:vertices.map((x,i)=>x-center[i%3])};
 }
+// Reject obvious open and inconsistently wound shells before evaluation. The
+// quantized edge check is conservative: triangle T-junctions can be rejected.
+export function assertClosedInput(vertices){
+ const min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];for(let i=0;i<vertices.length;i++){const k=i%3;min[k]=Math.min(min[k],vertices[i]);max[k]=Math.max(max[k],vertices[i])}
+ const tol=Math.max(1e-9,Math.max(...max.map((n,i)=>n-min[i]))*1e-6);
+ const key=i=>[0,1,2].map(k=>Math.round((vertices[i+k]-min[k])/tol)).join(',');
+ const edges=new Map();for(let i=0;i<vertices.length;i+=9){const keys=[key(i),key(i+3),key(i+6)];if(new Set(keys).size<3)continue;for(let j=0;j<3;j++){const a=keys[j],b=keys[(j+1)%3],forward=a<b,k=forward?a+'|'+b:b+'|'+a;const state=edges.get(k)||[0,0];state[forward?0:1]++;edges.set(k,state)}}
+ if(!edges.size||[...edges.values()].some(e=>e[0]!==1||e[1]!==1))throw Error('Körper ist offen, nicht mannigfaltig oder hat T-Knoten. CAD abgebrochen.');
+}
 function brush(vertices){
  if(vertices.length<9||vertices.length%9||vertices.length>LIMIT*3||!vertices.every(Number.isFinite))throw Error('Ungültiger CAD-Eingabekörper');
+ assertClosedInput(vertices);
  if(Math.abs(signedVolume(vertices))<1e-10)throw Error('Körper ohne messbares Volumen');
  const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geometry.computeVertexNormals();
  const b=new Brush(geometry);b.updateMatrixWorld(true);return b;
