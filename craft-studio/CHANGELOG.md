@@ -21,3 +21,5 @@
 - Local IndexedDB project library, previews and rolling backups, project switching and restore.
 
 - Added startup revision reconciliation, group outlines and lock checks, independent mesh/library browser smoke, dependency audit report and runtime severity gate.
+
+- CI audit found GHSA-rvm3-566m-v7fv in Capacitor Android; pin Android/core/CLI to 7.6.11 for remediation and rerun audit. No APK created.

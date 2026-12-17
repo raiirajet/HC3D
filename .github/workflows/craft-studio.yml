@@ -30,6 +30,7 @@ jobs:
       - name: Dependency audit report
         run: |
           npm audit --json > dependency-audit.json || true
+          node -e "const a=require('./dependency-audit.json'); console.log(JSON.stringify({summary:a.metadata?.vulnerabilities,issues:Object.entries(a.vulnerabilities||{}).map(([name,v])=>({name,severity:v.severity,fix:v.fixAvailable}))},null,2))"
           npm audit --omit=dev --audit-level=high
       - uses: actions/upload-artifact@v4
         if: always()
