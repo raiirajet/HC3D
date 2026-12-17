@@ -23,6 +23,7 @@ export function validate(d){
  for(const o of d.objects){
  if(!o||typeof o.id!=='string'||o.id.length>100||ids.has(o.id)||typeof o.name!=='string'||o.name.length>120||!KINDS.includes(o.kind)||!tuple(o.p,3,-10000,10000)||!tuple(o.r,3,-10000,10000)||!tuple(o.s,3,.001,10000)||!/^#[a-fA-F0-9]{6}$/.test(o.color)||!finite(o.roughness,0,1)||!finite(o.metalness,0,1)||!finite(o.opacity,.05,1)||typeof o.hidden!=='boolean'||typeof o.locked!=='boolean')throw Error('Ungültiges Objekt');
  ids.add(o.id);
+ if(o.radius!==undefined&&(o.kind!=='box'||!finite(o.radius,0,.49)))throw Error('Ungültiger Abrundungsradius');
  if(o.kind==='extrude'&&(!validPolygon(o.points)||!finite(o.depth,.001,10000)||!PLANES.includes(o.plane)||!finite(o.offset,-10000,10000)))throw Error('Ungültige Skizze');
  if(o.kind==='mesh'){if(!Array.isArray(o.vertices)||o.vertices.length%9||o.vertices.length<9||!o.vertices.every(x=>finite(x,-10000,10000)))throw Error('Ungültiges Mesh');vertices+=o.vertices.length/3;if(vertices>300000)throw Error('Mesh-Limit erreicht')}
  }

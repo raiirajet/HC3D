@@ -4,6 +4,11 @@ on:
     branches: [feature/craft-studio-3d]
     paths: ['craft-studio/**', '.github/workflows/craft-studio.yml']
   workflow_dispatch:
+    inputs:
+      build_apk:
+        description: 'Explicitly approve Android APK build'
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -42,7 +47,7 @@ jobs:
           path: craft-studio/studio-mobile.png
           if-no-files-found: warn
   android:
-    if: github.ref == 'refs/heads/feature/craft-studio-3d' && github.event_name == 'workflow_dispatch'
+    if: github.ref == 'refs/heads/feature/craft-studio-3d' && github.event_name == 'workflow_dispatch' && inputs.build_apk == true
     needs: verify
     runs-on: ubuntu-24.04
     defaults:

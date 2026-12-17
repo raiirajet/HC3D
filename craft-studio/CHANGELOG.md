@@ -6,3 +6,9 @@
 - Advanced CAD, sculpting, animation, texture asset storage and AI remain future work; no production deployment.
 
 - Virtual 3D mouse with orbit, pan, zoom, focus and hold-repeat; local geometry size fields in metres.
+
+## Precision and CAD development (version unchanged)
+- Six independently controlled camera axes, handedness, configurable sensitivity, orthographic projection.
+- Sketch magnifier, live dimensions and bounded geometric snap/alignment candidates.
+- Worker-based mesh CSG, mirror copy and one-time symmetry union, parametric rounded box radius.
+- Added numerical geometry and camera tests, mobile browser interaction checks; no APK build.
