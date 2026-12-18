@@ -71,3 +71,8 @@
 - Bounded multi-body mesh contact and containment diagnostics, cross-body support rejection, conservative unknown states.
 - Four UV packing strategies, exact single-interface dielectric Fresnel on CPU/GPU, chroma/alpha-aware CPU denoise and native backing-buffer pixel budget.
 - New unit and browser regressions, including explicit Full HD GPU PNG validation in CI. No APK, merge or deploy.
+
+### Zeichenphase – freie Skizzen und Innenkonturen
+- Gemeinsame Zeichenwerkzeuge für Finger, Stylus und Maus, geglättete Freihandpfade, Linien, Rechtecke, Kreise, Dreipunktbögen und Splines; Bearbeitung der letzten Kurvenkontrollpunkte und numerische Punktbearbeitung.
+- Separates Skizzen-Undo/Redo, Konturschluss, validierte Innenringe, lokale Oberflächenebenen, Fangpunkte und Masse; Integration in bestehende Extrusion, Profilbearbeitung, JSON und Modellhistorie.
+- Neue Geometrie-, Validierungs- und Browserregressionen; APK-Job bleibt durch erfolgreiche Verifikation und expliziten Build-Auftrag geschützt.

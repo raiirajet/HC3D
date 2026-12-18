@@ -52,7 +52,7 @@ jobs:
           npm run preview -- --port 4173 >/tmp/studio-preview.log 2>&1 &
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ && break; sleep 1; done
           failed=0
-          for suite in smoke mesh-smoke studio-smoke advanced-smoke; do
+          for suite in smoke mesh-smoke studio-smoke advanced-smoke sketch-smoke; do
             echo "Checking $suite"
             node "scripts/$suite.mjs" || failed=1
           done
@@ -71,6 +71,7 @@ jobs:
             craft-studio/studio-mesh.png
             craft-studio/studio-render.png
             craft-studio/studio-advanced.png
+            craft-studio/studio-sketch.png
           if-no-files-found: warn
   android:
     if: github.ref == 'refs/heads/feature/craft-studio-3d' && ((github.event_name == 'workflow_dispatch' && inputs.build_apk == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[craft-apk]')))

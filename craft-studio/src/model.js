@@ -1,3 +1,4 @@
+import {validContours,validFrame} from './sketch.js';
 import {validateConstraints,constraintError} from './constraints.js';
 import {validateAppearance} from './appearance.js';
 import {validateModifiers,evaluateModifiers} from './modifiers.js';
@@ -37,11 +38,12 @@ export function validate(d){
  appearance(o);if(o.features!==undefined||o.featureBase!==undefined){if(o.kind!=='mesh'||!Array.isArray(o.features)||o.features.length>MAX_FEATURES||!o.features.every(validFeature)||!Array.isArray(o.featureBase)||o.featureBase.length<9||o.featureBase.length%9||o.featureBase.length>270000||!o.featureBase.every(x=>finite(x,-10000,10000)))throw Error('Ungültiger Feature-Verlauf');vertices+=o.featureBase.length/3}
  ids.add(o.id);if(o.groupId!=null&&!gids.has(o.groupId))throw Error('Unbekannte Gruppe');if(o.liveAxis!==undefined&&![-1,0,1,2].includes(o.liveAxis))throw Error('Ungültige Symmetrieachse');
  if(o.radius!==undefined&&(o.kind!=='box'||!finite(o.radius,0,.49)))throw Error('Ungültiger Abrundungsradius');
- if(o.kind==='extrude'&&(!validPolygon(o.points)||!finite(o.depth,.001,10000)||!PLANES.includes(o.plane)||!finite(o.offset,-10000,10000)))throw Error('Ungültige Skizze');
+ if(o.kind==='extrude'&&(!validContours(o.points,o.holes)||!finite(o.depth,.001,10000)||!PLANES.includes(o.plane)||!finite(o.offset,-10000,10000)))throw Error('Ungültige Skizze');
+ if(o.holes!==undefined&&o.kind!=='extrude'||o.sketchFrame!==undefined&&(o.kind!=='extrude'||!validFrame(o.sketchFrame)))throw Error('Ungültige Skizzenebene oder Löcher');
  if(o.constraints!==undefined){if(o.kind!=='extrude')throw Error('Zwangsbedingungen nur an Skizzenprofilen');validateConstraints(o.points,o.constraints);if(constraintError(o.points,o.constraints)>1e-6)throw Error('Profil verletzt Zwangsbedingungen')}
  if(o.kind==='mesh'){if(!Array.isArray(o.vertices)||o.vertices.length%9||o.vertices.length<9||!o.vertices.every(x=>finite(x,-10000,10000)))throw Error('Ungültiges Mesh');vertices+=o.vertices.length/3;if(vertices>300000)throw Error('Mesh-Limit erreicht')}
  if(o.segments!==undefined&&(!['sphere','cylinder','cone','torus','capsule'].includes(o.kind)||!Number.isInteger(o.segments)||!finite(o.segments,8,64)))throw Error('Ungültige Segmentzahl');
- validateModifiers(o.modifiers);if(o.modifiers?.some(m=>m.enabled)){const g=rawGeometry(o);try{evaluated+=evaluateModifiers(triangleVertices(g),o.modifiers).length/3}finally{g.dispose()}}else{const seg=o.segments??({torus:48,capsule:24}[o.kind]||40);evaluated+=({box:o.radius>0?10000:36,sphere:6*seg*Math.max(8,Math.round(seg*.6)),cylinder:12*seg,cone:9*seg,torus:96*seg,capsule:156*seg,extrude:(o.points?.length||0)*12,mesh:(o.vertices?.length||0)/3})[o.kind]}if(evaluated>600000)throw Error('Projekt-Geometriebudget erreicht')
+ validateModifiers(o.modifiers);if(o.modifiers?.some(m=>m.enabled)){const g=rawGeometry(o);try{evaluated+=evaluateModifiers(triangleVertices(g),o.modifiers).length/3}finally{g.dispose()}}else{const seg=o.segments??({torus:48,capsule:24}[o.kind]||40);evaluated+=({box:o.radius>0?10000:36,sphere:6*seg*Math.max(8,Math.round(seg*.6)),cylinder:12*seg,cone:9*seg,torus:96*seg,capsule:156*seg,extrude:((o.points?.length||0)+(o.holes||[]).reduce((n,h)=>n+h.length,0))*12+192,mesh:(o.vertices?.length||0)/3})[o.kind]}if(evaluated>600000)throw Error('Projekt-Geometriebudget erreicht')
  }
  if(vertices>300000)throw Error('Mesh-Limit erreicht');
  return d;

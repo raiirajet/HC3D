@@ -11,3 +11,9 @@
 .checkLabel{display:flex!important;align-items:center;gap:8px}.checkLabel input{width:20px;min-height:24px;flex:none}
 #uvCanvas,#traceCanvas{display:block;width:100%;max-width:360px;height:auto;margin:8px auto;border:1px solid #486278;border-radius:10px;touch-action:none}#profilePoints{max-height:40dvh;overflow:auto}.featureRow .buttons{flex-wrap:wrap}
 #sectionCanvas{display:block;width:100%;max-width:360px;height:auto;margin:8px auto;border:1px solid #486278;border-radius:10px}#clearInspection{position:absolute;z-index:4;bottom:55px;left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);white-space:normal}.rendering #clearInspection{display:none!important}
+/* One compact horizontally scrollable toolbar per row, leaving canvas accessible. */
+#sketch{display:flex;flex-direction:column;align-items:stretch;gap:6px;max-height:34%;padding:7px}
+#sketch .sketch-tools{display:flex;align-items:center;gap:5px;overflow-x:auto;flex-shrink:0;scrollbar-width:thin;padding-bottom:3px}
+#sketch .sketch-tools label{max-width:none;flex-shrink:0;display:flex;align-items:center;gap:4px}
+#sketch #sketchTool{width:150px}#sketch .sketch-tools button{flex-shrink:0}#sketchHint{font-size:12px;color:#bcdedc;min-height:16px}
+#sketch .sketch-tools [hidden]{display:none}
