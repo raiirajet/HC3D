@@ -73,7 +73,7 @@ jobs:
             craft-studio/studio-advanced.png
           if-no-files-found: warn
   android:
-    if: github.ref == 'refs/heads/feature/craft-studio-3d' && github.event_name == 'workflow_dispatch' && inputs.build_apk == true
+    if: github.ref == 'refs/heads/feature/craft-studio-3d' && ((github.event_name == 'workflow_dispatch' && inputs.build_apk == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[craft-apk]')))
     needs: verify
     runs-on: ubuntu-24.04
     defaults:
