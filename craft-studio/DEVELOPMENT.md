@@ -36,3 +36,5 @@ Implemented first topology editing, face extrusion/inset, convex-only bevel/roun
 - Extended edge tool beyond convex hull: guarded supporting-plane clipping preserves nonconvex surfaces and validates each single-cap closure, including tested L-shaped extrusions. Concave/re-entrant fillets and complex edge networks remain unimplemented.
 - CI 50227784387 (25ea12d624c06a42f0f6371bcdef5ac7edb9b023) passed all locked install, audit (0 known vulnerabilities), 29 unit checks, production build, Capacitor sync and all three browser suites, including the textured GLB roundtrip and 1600 × 1200 PNG. Android APK job was skipped. Evidence artifact 17195518128.
 - Follow-up adds tested guarded nonconvex bevel, procedural PBR texture presets and no-op-save revision handling. Verify current head before accepting.
+
+- CI 50228183091 passed full audit, 31 tests, build, Capacitor sync, original browser workflows, new structure material/UV/feature/render assertions and GLB roundtrip. The new two-tab test failed before running because Playwright browser.newPage creates an owned single-page context. Use browser.newContext explicitly and rerun.

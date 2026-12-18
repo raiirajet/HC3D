@@ -1,7 +1,7 @@
 import {chromium} from 'playwright';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';
 const browser=await chromium.launch({executablePath:process.env.CRAFT_CHROMIUM||undefined,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 try{
- const page=await browser.newPage({viewport:{width:412,height:850},isMobile:true,hasTouch:true,acceptDownloads:true});page.setDefaultTimeout(30000);const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});page.on('dialog',d=>d.type()==='prompt'?d.accept('Studio-Test'):d.accept());
+ const context=await browser.newContext({viewport:{width:412,height:850},isMobile:true,hasTouch:true,acceptDownloads:true});const page=await context.newPage();page.setDefaultTimeout(30000);const errors=[];page.on('pageerror',e=>{errors.push(e.message);console.error(e.message)});page.on('dialog',d=>d.type()==='prompt'?d.accept('Studio-Test'):d.accept());
  const doc=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('craft-studio.project.v1')));
  await page.goto('http://127.0.0.1:4173/');await page.getByText('0 Objekte · m').waitFor();await page.waitForFunction(()=>localStorage.getItem('craft-studio.active-id'));
  await page.locator('#add').click();await page.locator('[data-kind=box]').click();await page.getByText('1 Objekte · m').waitFor();
@@ -18,7 +18,7 @@ try{
  await page.locator('#import').click();await page.locator('#file').setInputFiles({name:'roundtrip.glb',mimeType:'model/gltf-binary',buffer:buf});await page.getByText('2 Objekte · m').waitFor();const imported=(await doc()).objects[1];assert.ok(imported.maps.map);assert.ok(imported.uv.length);assert.equal(imported.metalness,.95);
  await page.reload();await page.getByText('2 Objekte · m').waitFor();assert.equal((await doc()).cameras.length,1);
  await page.locator('#library').click();await page.locator('#libraryDialog').waitFor();await page.locator('[data-close=libraryDialog]').click();
- const peer=await page.context().newPage();peer.on('pageerror',e=>errors.push(e.message));await peer.goto('http://127.0.0.1:4173/');await peer.getByText('2 Objekte · m').waitFor();await peer.locator('#library').click();await peer.locator('#libraryDialog').waitFor();await peer.locator('[data-close=libraryDialog]').click();
+ const peer=await context.newPage();peer.on('pageerror',e=>errors.push(e.message));await peer.goto('http://127.0.0.1:4173/');await peer.getByText('2 Objekte · m').waitFor();await peer.locator('#library').click();await peer.locator('#libraryDialog').waitFor();await peer.locator('[data-close=libraryDialog]').click();
  async function rename(p,name){await p.locator('#menu').click();await p.locator('#title').fill(name);await p.locator('#rename').click();await p.locator('[data-close=project]').click()}
  await rename(peer,'Tab B');await peer.locator('#library').click();await peer.locator('#libraryDialog').waitFor();await peer.locator('#projectList').getByText('Tab B · aktiv',{exact:true}).waitFor();await peer.locator('[data-close=libraryDialog]').click();
  await rename(page,'Tab A');await page.locator('#library').click();await page.locator('#libraryMessage').filter({hasText:'Speicherkonflikt:'}).waitFor();await page.locator('#libraryCopy').click();await page.locator('#projectList').getByText('Tab A · aktiv',{exact:true}).waitFor();await page.locator('#projectList').getByText('Tab B',{exact:true}).waitFor();await peer.close();console.log('Concurrent project conflict and save-as-copy passed');
