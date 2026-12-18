@@ -7,7 +7,7 @@ export function validateAsset(a){
 }
 function open(){return new Promise((ok,fail)=>{const r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore('assets',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>fail(r.error)})}
 async function tx(mode,run){const db=await open();return new Promise((ok,fail)=>{const t=db.transaction('assets',mode),s=t.objectStore('assets');let result,reason;const set=v=>result=v,abort=e=>{reason=e;t.abort()};try{run(s,set,abort)}catch(e){abort(e)}t.oncomplete=()=>{db.close();ok(result)};t.onabort=t.onerror=()=>{db.close();fail(reason||t.error||Error('Asset-Speicherfehler'))}})}
-export const listAssets=()=>tx('readonly',(s,set)=>{const r=s.getAll();r.onsuccess=()=>set(r.result.map(({id,name,type,bytes})=>({id,name,type,bytes})))});
+export const listAssets=()=>tx('readonly',(s,set)=>{const rows=[],r=s.openCursor();r.onsuccess=()=>{const c=r.result;if(!c){set(rows);return}const {id,name,type,bytes}=c.value;rows.push({id,name,type,bytes});c.continue()}});
 export const getAsset=id=>tx('readonly',(s,set)=>{const r=s.get(id);r.onsuccess=()=>set(r.result)});
 export const deleteAsset=id=>tx('readwrite',s=>s.delete(id));
 export async function saveAsset(type,name,data){const a={id:crypto.randomUUID(),type,name:name.slice(0,120),data};a.bytes=validateAsset(a);return tx('readwrite',(s,set,abort)=>{const r=s.getAll();r.onsuccess=()=>{if(r.result.length>=MAX_ITEMS||r.result.reduce((n,x)=>n+x.bytes,0)+a.bytes>MAX_TOTAL){abort(Error('Gemeinsame Bibliothek voll'));return}s.add(a);set(a)}})}

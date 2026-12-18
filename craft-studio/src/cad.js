@@ -1,3 +1,4 @@
+import {conformTriangles} from './mesh-conform.js';
 import * as T from 'three';
 import {Brush,Evaluator,ADDITION,SUBTRACTION,INTERSECTION} from 'three-bvh-csg';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -36,13 +37,16 @@ export function assertClosedInput(vertices){
 function brush(vertices){
  if(vertices.length<9||vertices.length%9||vertices.length>LIMIT*3||!vertices.every(Number.isFinite))throw Error('Ungültiger CAD-Eingabekörper');
  assertClosedInput(vertices);
- if(Math.abs(signedVolume(vertices))<1e-10)throw Error('Körper ohne messbares Volumen');
+ if(signedVolume(vertices)<=1e-10)throw Error('Körper ohne positives Volumen oder falsche Windung');
  const geometry=new T.BufferGeometry();geometry.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geometry.computeVertexNormals();
  const b=new Brush(geometry);b.updateMatrixWorld(true);return b;
 }
 export function booleanMesh(a,b,op){
  const operation={union:ADDITION,subtract:SUBTRACTION,intersect:INTERSECTION}[op];if(operation===undefined)throw Error('Unbekannte CAD-Operation');
- const A=brush(a),B=brush(b);let result;
- try{const evaluator=new Evaluator();evaluator.attributes=['position','normal'];evaluator.useGroups=false;result=evaluator.evaluate(A,B,operation);result.updateMatrixWorld(true);const vertices=triangleVertices(result.geometry,result.matrixWorld);if(!vertices.length||Math.abs(signedVolume(vertices))<1e-10)throw Error('Kein Volumenkörper als Ergebnis. Originale bleiben erhalten.');return centerMesh(vertices)}
+ let A,B,result;
+ try{A=brush(a);B=brush(b);const evaluator=new Evaluator();evaluator.attributes=['position','normal'];evaluator.useGroups=false;result=evaluator.evaluate(A,B,operation);result.updateMatrixWorld(true);let vertices=triangleVertices(result.geometry,result.matrixWorld);if(!vertices.length||signedVolume(vertices)<1e-10)throw Error('Kein Volumenkörper als Ergebnis. Originale bleiben erhalten.');try{assertClosedInput(vertices)}catch{vertices=conformTriangles(vertices);assertClosedInput(vertices)}return centerMesh(vertices)}
  finally{for(const x of [A,B,result])if(x){x.disposeCacheData?.();x.geometry.dispose();for(const m of [].concat(x.material||[]))m.dispose()}}
 }
+
+// Fold a bounded ordered selection; the caller commits only after every step succeeds.
+export function booleanBatch(bodies,op){if(!Array.isArray(bodies)||bodies.length<2||bodies.length>8||bodies.reduce((s,b)=>s+(b?.length||0),0)>LIMIT*9)throw Error('Wähle 2–8 Körper im CAD-Budget');let a=bodies[0],r;for(const b of bodies.slice(1)){r=booleanMesh(a,b,op);a=r.vertices.map((x,i)=>x+r.p[i%3])}return r}

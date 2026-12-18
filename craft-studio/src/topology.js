@@ -141,3 +141,22 @@ export function closePlanarHole(t){
  for(let i=0;i<ring.length;i++){const a=V(t.points[ring[i]]),b=V(t.points[ring[(i+1)%ring.length]]),c=V(t.points[ring[(i+2)%ring.length]]);if(Math.abs(a.clone().sub(center).dot(n))>EPS*8||b.clone().sub(a).cross(c.clone().sub(b)).dot(n)<-EPS||b.clone().sub(a).cross(center.clone().sub(a)).dot(n)<=EPS*EPS)throw Error('Rand ist nicht einfach, planar und konvex')}
  const points=[...t.points,center.toArray()],faces=t.faces.map(f=>f.slice());for(let i=0;i<ring.length;i++)faces.push([ring[(i+1)%ring.length],ring[i],points.length-1]);const v=flatten({points,faces});assertClosedInput(v);return v
 }
+
+// Simultaneous rolling-radius supporting planes on a bounded convex polyhedron.
+// Solves the common corner intersections in one pass, rather than reidentifying
+// edges after destructive sequential fillets. Curves are polygonal approximations.
+export function bevelMultiple(t,indices,radius,segments=3){
+ if(!(Number.isFinite(radius)&&radius>EPS&&radius<=1000)||![1,3,5].includes(segments))throw Error('Ungültiger Radius / Segmentzahl');
+ const original=flatten(t);assertClosedInput(original);const volume=signedVolume(original);if(volume<=EPS**3)throw Error('Aussenwindung erforderlich');
+ const points=t.points.map(V);if(points.length>512)throw Error('Mehrkantenradius: maximal 512 Punkte');const planes=[];
+ const add=(n,d)=>{if(!planes.some(p=>p.n.dot(n)>.999999&&Math.abs(p.d-d)<EPS*5))planes.push({n,d})};
+ for(const f of t.faces){const n=normal(t.points,f).normalize();add(n,n.dot(points[f[0]]));if(planes.length>48)throw Error('Mehrkantenradius: zu viele Grundflächen')}
+ if(planes.some(p=>points.some(v=>p.n.dot(v)>p.d+EPS*8)))throw Error('Mehrkantenradius benötigt konvexen Körper');
+ const edgeNormals=e=>e.faces.length===2?e.faces.map(i=>normal(t.points,t.faces[i]).normalize()):[];
+ if(indices==='all')indices=t.edges.map((e,i)=>{const [a,b]=edgeNormals(e);return a&&b&&a.dot(b)<.9999&&a.dot(b)>-.9999?i:-1}).filter(i=>i>=0);
+ if(!Array.isArray(indices)||!indices.length||indices.length>24||new Set(indices).size!==indices.length||indices.some(i=>!Number.isInteger(i)||!t.edges[i]))throw Error('Wähle 1–24 unterschiedliche Knickkanten');
+ for(const i of indices){const e=t.edges[i],[a,b]=edgeNormals(e);if(!a||!b)throw Error('Kante nicht geschlossen');const dot=a.dot(b);if(dot>.9999||dot<-.9999)throw Error('Keine geometrische Knickkante');const at=points[e.a],line=new T.Line3(at,points[e.b]),center=at.clone().addScaledVector(a.clone().add(b),-radius/(1+dot)),theta=Math.acos(T.MathUtils.clamp(dot,-1,1));for(let j=1;j<=segments;j++){const f=j/(segments+1),n=a.clone().multiplyScalar(Math.sin((1-f)*theta)/Math.sin(theta)).addScaledVector(b,Math.sin(f*theta)/Math.sin(theta)).normalize(),d=n.dot(center)+radius;
+ if(points.some(p=>n.dot(p)>d+EPS*8&&line.closestPointToPoint(p,true,new T.Vector3()).distanceTo(p)>EPS*8))throw Error('Radius würde eine unbeteiligte Ecke schneiden');add(n,d);if(planes.length>96)throw Error('Mehrkantenradius überschreitet Flächenbudget')}}
+ const out=[];for(let i=0;i<planes.length;i++)for(let j=i+1;j<planes.length;j++)for(let k=j+1;k<planes.length;k++){const a=planes[i],b=planes[j],c=planes[k],bc=b.n.clone().cross(c.n),det=a.n.dot(bc);if(Math.abs(det)<1e-9)continue;const p=bc.multiplyScalar(a.d).addScaledVector(c.n.clone().cross(a.n),b.d).addScaledVector(a.n.clone().cross(b.n),c.d).multiplyScalar(1/det);if(planes.every(q=>q.n.dot(p)<=q.d+EPS*8)&&!out.some(q=>q.distanceToSquared(p)<EPS*EPS*16))out.push(p)}
+ if(out.length<4)throw Error('Radius zu gross');const g=new ConvexGeometry(out);try{const vertices=triangleVertices(g),next=signedVolume(vertices);assertClosedInput(vertices);if(next<=EPS**3||next>=volume-EPS**3)throw Error('Keine gültige Mehrkantenverrundung');return vertices}finally{g.dispose()}
+}

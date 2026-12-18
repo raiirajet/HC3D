@@ -57,3 +57,10 @@
 - Portable atomic shared library archive import and export, preserving HDR reference IDs.
 
 - Scalar dielectric transmission and IOR material controls, simple Snell/Fresnel refraction in both tracers, interpolated shading normals, GLB scalar transmission/IOR retention.
+
+## Precision modelling, rendering and print tools (version unchanged)
+- Bounded ordered multi-body CSG, result edge-conformity validation, optional preserved originals and simultaneous convex multi-edge fillets.
+- World-axis cross-sections, temporary clipping/contour view, volume-checked solid split and exact coordinate/surface point/body measurements.
+- Rotatable common-density UV atlas optimization with gutter/overlap validation; build-plate support pillar sampling and separate STL/mesh output.
+- Higher-resolution GPU tracing, cancellable tiles, configurable samples/bounces, edge-aware GPU/CPU denoising, additional directional lighting and clearcoat material/GLB scalars.
+- Searchable sorted local asset library, lower metadata memory pressure, targeted geometry and render budget regression tests. No dependency version, APK, merge or deploy changes.

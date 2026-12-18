@@ -10,3 +10,4 @@
 .rendering header,.rendering footer{display:none}.rendering #exitRender{top:12px}.objectrow{display:flex;gap:6px;margin:6px 0;flex-wrap:wrap}.objectrow button{max-width:100%;overflow:hidden;text-overflow:ellipsis}.materialTile{white-space:normal}
 .checkLabel{display:flex!important;align-items:center;gap:8px}.checkLabel input{width:20px;min-height:24px;flex:none}
 #uvCanvas,#traceCanvas{display:block;width:100%;max-width:360px;height:auto;margin:8px auto;border:1px solid #486278;border-radius:10px;touch-action:none}#profilePoints{max-height:40dvh;overflow:auto}.featureRow .buttons{flex-wrap:wrap}
+#sectionCanvas{display:block;width:100%;max-width:360px;height:auto;margin:8px auto;border:1px solid #486278;border-radius:10px}#clearInspection{position:absolute;z-index:4;bottom:55px;left:50%;transform:translateX(-50%);max-width:calc(100% - 24px);white-space:normal}.rendering #clearInspection{display:none!important}
