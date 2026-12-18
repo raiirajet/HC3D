@@ -20,3 +20,9 @@ Implemented first topology editing, face extrusion/inset, convex-only bevel/roun
 - CI 50152188999: Vite/Playwright advisories resolved; tar 7.5.24 remained vulnerable (audit range <=8.0.1). Try explicit CLI-only tar 8.0.2 override and check cap add/sync compatibility without APK compilation.
 
 - CI 50152364251 completed successfully (full dependency audit, unit tests, production bundle, Capacitor add/sync and browser checks). Exact audited lockfile recovered from the CI output and checked for package integrity and npm registry origin. Enforce npm ci in follow-up CI.
+
+## Studio and feature editing stage
+- Lockfile-only CI 50226165762 passed; local npm ci and full npm audit reported zero known vulnerabilities on the same lockfile.
+- Local 25 unit tests passed and Vite production bundle built. New browser suite covers actual texture upload/persistence, PBR presets, UV projection, editable feature timeline, template libraries, saved camera, clean render, PNG dimensions and GLB texture roundtrip. Verify current GitHub job before acceptance (local Chromium executable unavailable).
+- Implemented bounded replayable mesh features but index references may change on topology edits. Exact B-rep, arbitrary nonconvex fillets, constant-distance general polygon inset, adaptive remeshing, full topology symmetry and self-intersection/manifold certification remain open. Mesh repair removes duplicates and degenerate triangles, not holes. No physical Android or stylus acceptance.
+- PBR static materials, UV projection and embedded GLB import; unsupported GLB extensions, multi-UV/independent map transforms, animation/rigging, exact high-resolution texture preservation remain open. Render is realtime raster; HDR is session-local. User assets are project-scoped, not shared globally. Test storage quota, texture performance, large scenes and mobile GPU memory.

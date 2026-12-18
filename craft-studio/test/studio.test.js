@@ -1,0 +1,25 @@
+import test from 'node:test';import assert from 'node:assert/strict';import * as T from 'three';
+import {blank,object,validate,History} from '../src/model.js';
+import {MATERIALS,projectUV,validImage} from '../src/appearance.js';
+import {triangleVertices,assertClosedInput,signedVolume} from '../src/cad.js';
+import {replay} from '../src/features.js';
+import {topology,flatten,sculpt,inspect,repair} from '../src/topology.js';
+import {checkGLB} from '../src/import-glb.js';
+const cube=()=>{const g=new T.BoxGeometry();try{return triangleVertices(g)}finally{g.dispose()}};
+test('PBR presets, UVs and texture limits',()=>{
+ assert.ok(MATERIALS.length>=10);const d=blank(),o=object('box');d.objects.push(o);for(const p of MATERIALS)assert.doesNotThrow(()=>validate({...d,objects:[{...o,...p}]}));
+ const image='data:image/png;base64,aGVsbG8=';assert.ok(validImage(image));assert.throws(()=>validate({...d,objects:[{...o,maps:{map:'https://example.org/a.png'}}]}));assert.throws(()=>validate({...d,objects:[{...o,uvRepeat:[0,1]}]}));
+ for(const mode of ['box','xy','xz','yz','sphere']){const g=projectUV(new T.BoxGeometry(),mode);assert.equal(g.getAttribute('uv').count,g.getAttribute('position').count);assert.ok([...g.getAttribute('uv').array].every(Number.isFinite));g.dispose()}
+});
+test('feature replay changes early extrusion, supports undo and rejects invalid step',()=>{
+ const base=cube(),features=[{type:'extrude',index:0,amount:.2},{type:'subdivide'}],v=replay(base,features),b=replay(base,[{...features[0],amount:.4},features[1]]);assertClosedInput(v);assertClosedInput(b);assert.ok(Math.abs(Math.abs(signedVolume(b))-1.4)<1e-6);assert.notDeepEqual(v,b);
+ const d=blank();d.objects.push(object('mesh',{vertices:v,featureBase:base,features}));const h=new History(d);assert.ok(h.change(n=>{n.objects[0].vertices=b;n.objects[0].features[0].amount=.4}));assert.ok(h.undo());assert.deepEqual(h.doc.objects[0].vertices,v);assert.throws(()=>replay(base,[{type:'bad'}]));assert.throws(()=>h.change(n=>n.objects[0].features[0].amount=0));
+});
+test('expanded sculpt brushes maintain closed cube and pressure zero',()=>{
+ const t=topology(cube()),center=t.points[0];
+ for(const brush of ['flatten','pinch','crease','relax']){assert.deepEqual(sculpt(t,center,1,.3,brush,0),flatten(t));assertClosedInput(sculpt(t,center,1,.3,brush,.7))}
+});
+test('duplicate and degenerate faces diagnosed and removed',()=>{const v=cube(),t=topology([...v,...v.slice(0,9),0,0,0,0,0,0,0,0,0]);assert.equal(inspect(t).duplicate,1);assert.equal(inspect(t).degenerate,1);assertClosedInput(repair(t))});
+test('saved camera, templates and materials validated',()=>{const d=blank();d.templates=[object('box')];d.materials=[MATERIALS[0]];d.cameras=[{name:'Front',position:[0,1,4],up:[0,1,0],target:[0,0,0],height:4,ortho:false}];assert.doesNotThrow(()=>validate(d));assert.throws(()=>validate({...d,cameras:[{...d.cameras[0],height:0}]}));assert.throws(()=>validate({...d,templates:[{...d.templates[0],groupId:'bad'}]}))});
+function glb(d){const json=Buffer.from(JSON.stringify({asset:{version:'2.0'},...d}));const size=Math.ceil(json.length/4)*4,b=Buffer.alloc(20+size,32);b.writeUInt32LE(0x46546c67,0);b.writeUInt32LE(2,4);b.writeUInt32LE(b.length,8);b.writeUInt32LE(size,12);b.writeUInt32LE(0x4e4f534a,16);json.copy(b,20);return b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength)}
+test('GLB container rejects external resources and cycles',()=>{assert.ok(checkGLB(glb({nodes:[]})));assert.throws(()=>checkGLB(glb({images:[{uri:'https://example.org/a.png'}]})));assert.throws(()=>checkGLB(glb({nodes:[{children:[0]}]})));assert.throws(()=>checkGLB(glb({accessors:[{count:999999}]})));assert.throws(()=>checkGLB(glb({extensionsRequired:['KHR_draco_mesh_compression']})))});

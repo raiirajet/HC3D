@@ -27,3 +27,11 @@
 - Runtime audit passed after Capacitor update; update Vite 6.4.6 and Playwright 1.66.0, resolve compatible transitive fixes and gate full dependency audit.
 
 - Pin patched tar 8.0.2 for Capacitor CLI; verify Android scaffolding and sync only, without building an APK.
+
+## Studio and feature editing (development)
+- Commit audited npm lockfile; strict npm ci and full high/critical audit gate.
+- Bounded editable mesh feature history, four additional sculpt brushes and duplicate/degenerate/winding diagnostics.
+- PBR presets, local image maps, UV projection and transforms; project-scoped material and object template libraries.
+- Real-time environment lighting, shadows, local HDR, saved cameras and clean 1600 × 1200 PNG render.
+- Static GLB PBR/UV/normal roundtrip with embedded-resource, hierarchy and size validation. Unsupported advanced features remain limited.
+- Added regression tests for material, texture, feature replay and render/export/import workflows. No APK, merge or deploy.

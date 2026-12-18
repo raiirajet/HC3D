@@ -1,0 +1,18 @@
+import {topology,selection,moveElements,faceOperation,subdivide,bevelConvex} from './topology.js';
+export const MAX_FEATURES=12;
+export function validFeature(f){
+ if(!f||!['move','extrude','inset','subdivide','bevel'].includes(f.type))return false;
+ if(f.type==='subdivide')return true;
+ if(!Number.isInteger(f.index)||f.index<0||f.index>90000)return false;
+ if(f.type==='move')return ['vertex','edge','face'].includes(f.kind)&&Array.isArray(f.delta)&&f.delta.length===3&&f.delta.every(x=>typeof x==='number'&&Number.isFinite(x)&&Math.abs(x)<=1000)&&[-1,0,1,2].includes(f.axis);
+ return typeof f.amount==='number'&&Number.isFinite(f.amount)&&(f.type==='inset'?f.amount>0&&f.amount<.95:Math.abs(f.amount)>1e-6&&Math.abs(f.amount)<=1000)&&(f.type!=='bevel'||(f.amount>0&&[1,3,5].includes(f.segments)));
+}
+export function replay(base,features){
+ if(!Array.isArray(features)||features.length>MAX_FEATURES||!features.every(validFeature))throw Error('Ungültiger Bearbeitungsverlauf');
+ let v=base;for(const f of features){const t=topology(v);switch(f.type){
+ case 'move':{const ids=selection(t,f.kind,f.index);if(!ids.length)throw Error('Referenzelement fehlt');v=moveElements(t,ids,f.delta,f.axis);break}
+ case 'extrude':case 'inset':v=faceOperation(t,f.index,f.type,f.amount);break;
+ case 'subdivide':v=subdivide(t);break;
+ case 'bevel':v=bevelConvex(t,f.index,f.amount,f.segments);break;
+ }}return v;
+}
