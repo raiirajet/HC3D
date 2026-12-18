@@ -55,3 +55,5 @@
 - Print shell and vertex-link checks, approximate sampled thickness and overhang diagnostics.
 - WebGL2 BVH GPU path tracing, lazy renderer, CPU fallback; all six existing PBR texture channels and alpha in both engines.
 - Portable atomic shared library archive import and export, preserving HDR reference IDs.
+
+- Scalar dielectric transmission and IOR material controls, simple Snell/Fresnel refraction in both tracers, interpolated shading normals, GLB scalar transmission/IOR retention.

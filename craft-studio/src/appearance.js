@@ -8,12 +8,14 @@ export const MATERIALS=[
  ['Hochglanzlack','#a83242',.12,0],['Gummi','#292b30',.9,0],
  ['Beton','#96938f',.92,0],['Holz (Grundmaterial)','#b48b60',.7,0],
  ['Kunststoff','#4db6b8',.42,0],['Transparent','#a1d8e5',.12,0,.25]
-].map(([name,color,roughness,metalness,opacity=1])=>({name,color,roughness,metalness,opacity}));
-export const materialData=o=>Object.fromEntries(['color','roughness','metalness','opacity','maps','uvMode','uvRepeat','uvOffset','uvRotation','emissive','emissiveIntensity','alphaTest','doubleSide','mapFlipY','uvCenter','alphaBlend'].filter(k=>o[k]!==undefined).map(k=>[k,JSON.parse(JSON.stringify(o[k]))]));
+].map(([name,color,roughness,metalness,opacity=1])=>({name,color,roughness,metalness,opacity})).concat([{name:'Glas · Lichtbrechung',color:'#ffffff',roughness:.07,metalness:0,opacity:1,transmission:1,ior:1.5}]);
+export const materialData=o=>Object.fromEntries(['color','roughness','metalness','opacity','maps','uvMode','uvRepeat','uvOffset','uvRotation','emissive','emissiveIntensity','alphaTest','doubleSide','mapFlipY','uvCenter','alphaBlend','transmission','ior'].filter(k=>o[k]!==undefined).map(k=>[k,JSON.parse(JSON.stringify(o[k]))]));
 export const IMAGE_LIMIT=700000;
 export function validImage(s){if(typeof s!=='string'||s.length>IMAGE_LIMIT||!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(s))return false;try{const i=s.indexOf(','),mime=s.slice(5,s.indexOf(';'));const head=atob(s.slice(i+1,i+1+Math.min(174760,s.length-i-1)));checkImage(Uint8Array.from(head,c=>c.charCodeAt(0)),mime,1024,1048576);return true}catch{return false}}
 export function validateAppearance(o){
  const range=(n,min,max)=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=max;
+ if(o.transmission!==undefined&&!range(o.transmission,0,1))throw Error('Ungültige Lichtdurchlässigkeit');
+ if(o.ior!==undefined&&!range(o.ior,1,2.5))throw Error('Brechungsindex 1 bis 2.5');
  if(o.maps!==undefined){if(!o.maps||typeof o.maps!=='object'||Array.isArray(o.maps)||Object.entries(o.maps).some(([k,v])=>!MAPS.includes(k)||!validImage(v)))throw Error('Ungültige Textur');}
  if(o.uvMode!==undefined&&!['original','box','xy','xz','yz','sphere'].includes(o.uvMode))throw Error('Ungültige UV-Projektion');
  if(o.uvRepeat!==undefined&&(!Array.isArray(o.uvRepeat)||o.uvRepeat.length!==2||!o.uvRepeat.every(n=>range(n,.01,100))))throw Error('Ungültige UV-Skalierung');
@@ -54,7 +56,7 @@ export function projectUV(g,mode='original'){
 }
 export function disposeMaterial(m){for(const k of MAPS)m[k]?.dispose();m.dispose()}
 export function createMaterial(o,onLoaded=()=>{}){
- const m=new T.MeshStandardMaterial({color:o.color,roughness:o.roughness,metalness:o.metalness,opacity:o.opacity,transparent:o.opacity<1||o.alphaBlend===true,side:o.doubleSide===false?T.FrontSide:T.DoubleSide,depthWrite:o.opacity===1&&!o.alphaBlend,emissive:o.emissive||'#000000',emissiveIntensity:o.emissiveIntensity??1,alphaTest:o.alphaTest??0});
+ const physical=(o.transmission??0)>0||o.ior!==undefined,Material=physical?T.MeshPhysicalMaterial:T.MeshStandardMaterial;const m=new Material({color:o.color,roughness:o.roughness,metalness:o.metalness,opacity:o.opacity,transparent:o.opacity<1||o.alphaBlend===true,side:o.doubleSide===false?T.FrontSide:T.DoubleSide,depthWrite:o.opacity===1&&!o.alphaBlend,emissive:o.emissive||'#000000',emissiveIntensity:o.emissiveIntensity??1,alphaTest:o.alphaTest??0,...(physical?{transmission:o.transmission??0,ior:o.ior??1.5}: {})});
  for(const [slot,data] of Object.entries(o.maps||{})){const tex=new T.TextureLoader().load(data,onLoaded,undefined,onLoaded);tex.flipY=o.mapFlipY!==false;tex.colorSpace=['map','emissiveMap'].includes(slot)?T.SRGBColorSpace:T.NoColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.repeat.fromArray(o.uvRepeat||[1,1]);tex.offset.fromArray(o.uvOffset||[0,0]);tex.center.fromArray(o.uvCenter||[.5,.5]);tex.rotation=(o.uvRotation||0)*Math.PI/180;m[slot]=tex}
  return m;
 }
