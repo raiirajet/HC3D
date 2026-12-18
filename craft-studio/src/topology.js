@@ -101,3 +101,15 @@ export function bevelConvex(t,index,radius,segments=1){
  const out=[];for(let i=0;i<planes.length;i++)for(let j=i+1;j<planes.length;j++)for(let k=j+1;k<planes.length;k++){const a=planes[i],b=planes[j],c=planes[k],bc=b.n.clone().cross(c.n),det=a.n.dot(bc);if(Math.abs(det)<1e-9)continue;const v=bc.multiplyScalar(a.d).addScaledVector(c.n.clone().cross(a.n),b.d).addScaledVector(a.n.clone().cross(b.n),c.d).multiplyScalar(1/det);if(planes.every(p=>p.n.dot(v)<=p.d+EPS*8)&&!out.some(p=>p.distanceToSquared(v)<EPS*EPS*16))out.push(v)}
  if(out.length<4)throw Error('Radius zu gross');const g=new ConvexGeometry(out);try{const v=triangleVertices(g);if(Math.abs(signedVolume(v))<EPS||Math.abs(signedVolume(v))>=Math.abs(signedVolume(vertices))-EPS*EPS)throw Error('Keine gültige Verrundung');return v}finally{g.dispose()}
 }
+
+// Close a single simple convex planar boundary; refuse branching, multiple loops,
+// nonplanar or concave holes. Existing winding is preserved.
+export function closePlanarHole(t){
+ const stats=inspect(t);if(stats.nonmanifold||stats.winding||stats.duplicate)throw Error('Zuerst nichtmannigfaltige Kanten/Windung bereinigen');
+ const edges=t.edges.filter(e=>e.faces.length===1);if(edges.length<3||edges.length>128)throw Error('Nur einzelne Randkonturen mit 3–128 Kanten');
+ const next=new Map();for(const e of edges){const f=t.faces[e.faces[0]],i=f.findIndex((a,i)=>key(a,f[(i+1)%3])===key(e.a,e.b)),a=f[i],b=f[(i+1)%3];if(next.has(a))throw Error('Verzweigter Rand');next.set(a,b)}
+ const ring=[],start=next.keys().next().value;let cur=start;while(cur!==undefined&&!ring.includes(cur)){ring.push(cur);cur=next.get(cur)}if(cur!==start||ring.length!==edges.length)throw Error('Mehrere oder offene Randkonturen');
+ const center=new T.Vector3();for(const i of ring)center.add(V(t.points[i]));center.divideScalar(ring.length);const n=new T.Vector3();for(let i=0;i<ring.length;i++){const a=V(t.points[ring[i]]).sub(center),b=V(t.points[ring[(i+1)%ring.length]]).sub(center);n.add(a.cross(b))}if(n.lengthSq()<EPS*EPS)throw Error('Entartete Randkontur');n.normalize();
+ for(let i=0;i<ring.length;i++){const a=V(t.points[ring[i]]),b=V(t.points[ring[(i+1)%ring.length]]),c=V(t.points[ring[(i+2)%ring.length]]);if(Math.abs(a.clone().sub(center).dot(n))>EPS*8||b.clone().sub(a).cross(c.clone().sub(b)).dot(n)<-EPS||b.clone().sub(a).cross(center.clone().sub(a)).dot(n)<=EPS*EPS)throw Error('Rand ist nicht einfach, planar und konvex')}
+ const points=[...t.points,center.toArray()],faces=t.faces.map(f=>f.slice());for(let i=0;i<ring.length;i++)faces.push([ring[(i+1)%ring.length],ring[i],points.length-1]);const v=flatten({points,faces});assertClosedInput(v);return v
+}

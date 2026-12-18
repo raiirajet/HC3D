@@ -1,7 +1,9 @@
 import {topology,selection,moveElements,symmetricFace,subdivide,bevelConvex} from './topology.js';
 export const MAX_FEATURES=12;
+export function topologySignature(t){let h=2166136261;for(const f of t.faces)for(const x of f){h^=x;h=Math.imul(h,16777619)}return t.points.length+':'+t.faces.length+':'+(h>>>0).toString(16)}
 export function validFeature(f){
  if(!f||!['move','extrude','inset','insetDistance','subdivide','bevel'].includes(f.type))return false;
+ if(f.anchor!==undefined&&(typeof f.anchor!=='string'||!/^\d+:\d+:[a-f0-9]+$/.test(f.anchor)))return false;
  if(f.type==='subdivide')return true;
  if(f.single!==undefined&&typeof f.single!=='boolean')return false;
  if(f.axis!==undefined&&![-1,0,1,2].includes(f.axis))return false;
@@ -11,7 +13,7 @@ export function validFeature(f){
 }
 export function replay(base,features){
  if(!Array.isArray(features)||features.length>MAX_FEATURES||!features.every(validFeature))throw Error('Ungültiger Bearbeitungsverlauf');
- let v=base;for(const f of features){const t=topology(v);switch(f.type){
+ let v=base;for(const f of features){const t=topology(v);if(f.anchor&&topologySignature(t)!==f.anchor)throw Error('Topologiereferenz hat sich geändert. Schritt muss neu gewählt werden.');switch(f.type){
  case 'move':{const ids=selection(t,f.kind,f.index);if(!ids.length)throw Error('Referenzelement fehlt');v=moveElements(t,ids,f.delta,f.axis);break}
  case 'extrude':case 'inset':case 'insetDistance':v=symmetricFace(t,f.index,f.type,f.amount,f.axis??-1,f.single??false);break;
  case 'subdivide':v=subdivide(t);break;

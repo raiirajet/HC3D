@@ -38,3 +38,8 @@ Implemented first topology editing, face extrusion/inset, convex-only bevel/roun
 - Follow-up adds tested guarded nonconvex bevel, procedural PBR texture presets and no-op-save revision handling. Verify current head before accepting.
 
 - CI 50228183091 passed full audit, 31 tests, build, Capacitor sync, original browser workflows, new structure material/UV/feature/render assertions and GLB roundtrip. The new two-tab test failed before running because Playwright browser.newPage creates an owned single-page context. Use browser.newContext explicitly and rerun.
+
+## Advanced CAD and production preparation
+- Baseline CI 50228419466 completed successfully (31/31 unit checks, three browser suites including two-tab conflict-copy, 0 known dependency vulnerabilities, production build and Capacitor sync; APK skipped).
+- Implemented ordered bounded modifier evaluation, numeric parametric profile/primitive editing, reference fingerprint checks, single planar convex hole fill, UV atlas, millimetre STL workflow, local shared assets, persistent HDR references, bounded CPU ray path tracing and native viewport quality limit. Local 39/39 unit tests passed; new browser suite pending current commit verification.
+- Remaining: exact B-rep/constraint solver, arbitrary concave fillet and cap geometry, fully stable feature IDs, multi-UV seam optimization, production GPU path tracing/full HDR/material support, advanced manifold/self-intersection and wall-thickness/overhang validation, cross-device asset packaging, actual Android hardware and memory benchmarks. Shared assets intentionally device-local and referenced HDR data is not embedded in project JSON. No APK/merge/deploy.

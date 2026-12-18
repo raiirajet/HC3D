@@ -1,4 +1,7 @@
 import {validateAppearance} from './appearance.js';
+import {validateModifiers,evaluateModifiers} from './modifiers.js';
+import {rawGeometry} from './geometry.js';
+import {triangleVertices} from './cad.js';
 import {validFeature,MAX_FEATURES} from './features.js';
 export const KEY='craft-studio.project.v1';
 export const KINDS=['box','sphere','cylinder','cone','torus','capsule','extrude','mesh'];
@@ -22,11 +25,11 @@ export function validPolygon(p){
 export function validate(d){
  if(!d||d.schema!==1||typeof d.title!=='string'||d.title.length>120||!Array.isArray(d.objects)||d.objects.length>500)throw Error('Ungültiges Projektformat');
  const groups=d.groups??[];if(!Array.isArray(groups)||groups.length>100)throw Error('Ungültige Gruppen');const gids=new Set();for(const g of groups){if(!g||typeof g.id!=='string'||gids.has(g.id)||typeof g.name!=='string'||g.name.length>80||typeof g.hidden!=='boolean'||typeof g.locked!=='boolean'||!(g.parentId===null||typeof g.parentId==='string'))throw Error('Ungültige Gruppe');gids.add(g.id)}for(const g of groups){const seen=new Set([g.id]);let p=g.parentId;while(p){if(seen.has(p)||!gids.has(p))throw Error('Ungültige Gruppenhierarchie');seen.add(p);p=groups.find(x=>x.id===p).parentId}}
- const ids=new Set();let vertices=0, assets=0;
+ const ids=new Set();let vertices=0, assets=0, evaluated=0;
  const appearance=o=>{validateAppearance(o);assets+=Object.values(o.maps||{}).reduce((n,s)=>n+s.length,0);if(assets>8*1024*1024)throw Error('Projekt-Texturlimit erreicht')};
  if(d.materials!==undefined){if(!Array.isArray(d.materials)||d.materials.length>24)throw Error('Materialbibliothek zu gross');for(const m of d.materials){if(!m||typeof m.name!=='string'||m.name.length>80||!/^#[a-fA-F0-9]{6}$/.test(m.color)||!finite(m.roughness,0,1)||!finite(m.metalness,0,1)||!finite(m.opacity,.05,1))throw Error('Ungültiges Bibliotheksmaterial');appearance(m)}}
  if(d.templates!==undefined){if(!Array.isArray(d.templates)||d.templates.length>20)throw Error('Objektbibliothek zu gross');for(const o of d.templates){if(!o||o.groupId!=null||o.features||o.featureBase)throw Error('Ungültige Objektvorlage');validate({schema:1,title:'Vorlage',objects:[o]});appearance(o);vertices+=(o.vertices?.length||0)/3}}
- if(d.studio!==undefined){const s=d.studio;if(!s||!['studio','warm','cool','neutral'].includes(s.preset)||!finite(s.exposure,.2,3)||!finite(s.environment,0,3)||!finite(s.shadow,0,1)||typeof s.background!=='string'||!/^#[a-fA-F0-9]{6}$/.test(s.background))throw Error('Ungültige Beleuchtung')}
+ if(d.studio!==undefined){const s=d.studio;if(!s||!['studio','warm','cool','neutral'].includes(s.preset)||!finite(s.exposure,.2,3)||!finite(s.environment,0,3)||!finite(s.shadow,0,1)||typeof s.background!=='string'||!/^#[a-fA-F0-9]{6}$/.test(s.background))throw Error('Ungültige Beleuchtung');if(s.hdrPreset!==undefined&&!['room','atelier','daylight','dusk'].includes(s.hdrPreset)||s.hdrId!=null&&(typeof s.hdrId!=='string'||!/^[a-f0-9-]{36}$/.test(s.hdrId))||s.rotation!==undefined&&!finite(s.rotation,-180,180))throw Error('Ungültige HDR-Umgebung')}
  if(d.cameras!==undefined){if(!Array.isArray(d.cameras)||d.cameras.length>12||d.cameras.some(c=>!c||typeof c.name!=='string'||c.name.length>80||!tuple(c.position,3,-10000,10000)||!tuple(c.target,3,-10000,10000)||!tuple(c.up,3,-1,1)||!finite(c.height,.001,20000)||typeof c.ortho!=='boolean'))throw Error('Ungültige Kamera')}
  for(const o of d.objects){
  if(!o||typeof o.id!=='string'||o.id.length>100||ids.has(o.id)||typeof o.name!=='string'||o.name.length>120||!KINDS.includes(o.kind)||!tuple(o.p,3,-10000,10000)||!tuple(o.r,3,-10000,10000)||!tuple(o.s,3,.001,10000)||!/^#[a-fA-F0-9]{6}$/.test(o.color)||!finite(o.roughness,0,1)||!finite(o.metalness,0,1)||!finite(o.opacity,.05,1)||typeof o.hidden!=='boolean'||typeof o.locked!=='boolean')throw Error('Ungültiges Objekt');
@@ -35,6 +38,8 @@ export function validate(d){
  if(o.radius!==undefined&&(o.kind!=='box'||!finite(o.radius,0,.49)))throw Error('Ungültiger Abrundungsradius');
  if(o.kind==='extrude'&&(!validPolygon(o.points)||!finite(o.depth,.001,10000)||!PLANES.includes(o.plane)||!finite(o.offset,-10000,10000)))throw Error('Ungültige Skizze');
  if(o.kind==='mesh'){if(!Array.isArray(o.vertices)||o.vertices.length%9||o.vertices.length<9||!o.vertices.every(x=>finite(x,-10000,10000)))throw Error('Ungültiges Mesh');vertices+=o.vertices.length/3;if(vertices>300000)throw Error('Mesh-Limit erreicht')}
+ if(o.segments!==undefined&&(!['sphere','cylinder','cone','torus','capsule'].includes(o.kind)||!Number.isInteger(o.segments)||!finite(o.segments,8,64)))throw Error('Ungültige Segmentzahl');
+ validateModifiers(o.modifiers);if(o.modifiers?.some(m=>m.enabled)){const g=rawGeometry(o);try{evaluated+=evaluateModifiers(triangleVertices(g),o.modifiers).length/3}finally{g.dispose()}}else{const seg=o.segments??({torus:48,capsule:24}[o.kind]||40);evaluated+=({box:o.radius>0?10000:36,sphere:6*seg*Math.max(8,Math.round(seg*.6)),cylinder:12*seg,cone:9*seg,torus:96*seg,capsule:156*seg,extrude:(o.points?.length||0)*12,mesh:(o.vertices?.length||0)/3})[o.kind]}if(evaluated>600000)throw Error('Projekt-Geometriebudget erreicht')
  }
  if(vertices>300000)throw Error('Mesh-Limit erreicht');
  return d;

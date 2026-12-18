@@ -54,6 +54,7 @@ jobs:
           npm run smoke
           node scripts/mesh-smoke.mjs
           node scripts/studio-smoke.mjs
+          node scripts/advanced-smoke.mjs
       - uses: actions/upload-artifact@v4
         with:
           name: Craft-Studio-PWA
@@ -67,6 +68,7 @@ jobs:
             craft-studio/studio-mobile.png
             craft-studio/studio-mesh.png
             craft-studio/studio-render.png
+            craft-studio/studio-advanced.png
           if-no-files-found: warn
   android:
     if: github.ref == 'refs/heads/feature/craft-studio-3d' && github.event_name == 'workflow_dispatch' && inputs.build_apk == true

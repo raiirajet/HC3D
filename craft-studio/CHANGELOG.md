@@ -40,3 +40,10 @@
 - Optional conforming local mesh refinement at sculpt stroke start; normalized persisted camera projection flag.
 - Safe supporting-plane bevel/rounded caps on eligible edges of nonconvex bodies without replacing the whole body by a convex hull.
 - Four local procedural PBR structure-material presets (albedo, normal and roughness maps), avoiding third-party asset licensing; unchanged project saves no longer advance the database revision.
+
+## Advanced CAD, UV, rendering and fabrication (development)
+- Ordered non-destructive modifiers, editable primitive segments and extrusion profiles, guarded feature reference replay, simple planar hole closure.
+- Interactive UV island/triangle selection, transforms, atlas packing and persisted UVs.
+- Print report and checked millimetre/Z-up binary STL export.
+- Device-wide material/object/HDR library with bounded storage; persisted environment references and synthetic HDR presets.
+- Cancellable progressive BVH CPU path tracing, PNG preview export, mobile viewport performance budget and four browser suites.
