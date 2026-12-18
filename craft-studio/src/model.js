@@ -1,3 +1,4 @@
+import {validateConstraints,constraintError} from './constraints.js';
 import {validateAppearance} from './appearance.js';
 import {validateModifiers,evaluateModifiers} from './modifiers.js';
 import {rawGeometry} from './geometry.js';
@@ -37,6 +38,7 @@ export function validate(d){
  ids.add(o.id);if(o.groupId!=null&&!gids.has(o.groupId))throw Error('Unbekannte Gruppe');if(o.liveAxis!==undefined&&![-1,0,1,2].includes(o.liveAxis))throw Error('Ungültige Symmetrieachse');
  if(o.radius!==undefined&&(o.kind!=='box'||!finite(o.radius,0,.49)))throw Error('Ungültiger Abrundungsradius');
  if(o.kind==='extrude'&&(!validPolygon(o.points)||!finite(o.depth,.001,10000)||!PLANES.includes(o.plane)||!finite(o.offset,-10000,10000)))throw Error('Ungültige Skizze');
+ if(o.constraints!==undefined){if(o.kind!=='extrude')throw Error('Zwangsbedingungen nur an Skizzenprofilen');validateConstraints(o.points,o.constraints);if(constraintError(o.points,o.constraints)>1e-6)throw Error('Profil verletzt Zwangsbedingungen')}
  if(o.kind==='mesh'){if(!Array.isArray(o.vertices)||o.vertices.length%9||o.vertices.length<9||!o.vertices.every(x=>finite(x,-10000,10000)))throw Error('Ungültiges Mesh');vertices+=o.vertices.length/3;if(vertices>300000)throw Error('Mesh-Limit erreicht')}
  if(o.segments!==undefined&&(!['sphere','cylinder','cone','torus','capsule'].includes(o.kind)||!Number.isInteger(o.segments)||!finite(o.segments,8,64)))throw Error('Ungültige Segmentzahl');
  validateModifiers(o.modifiers);if(o.modifiers?.some(m=>m.enabled)){const g=rawGeometry(o);try{evaluated+=evaluateModifiers(triangleVertices(g),o.modifiers).length/3}finally{g.dispose()}}else{const seg=o.segments??({torus:48,capsule:24}[o.kind]||40);evaluated+=({box:o.radius>0?10000:36,sphere:6*seg*Math.max(8,Math.round(seg*.6)),cylinder:12*seg,cone:9*seg,torus:96*seg,capsule:156*seg,extrude:(o.points?.length||0)*12,mesh:(o.vertices?.length||0)/3})[o.kind]}if(evaluated>600000)throw Error('Projekt-Geometriebudget erreicht')

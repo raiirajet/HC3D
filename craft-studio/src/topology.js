@@ -83,12 +83,40 @@ function clipSupported(vertices,plane){
  for(let j=0;j<order.length;j++){const a=pts[order[j]],b=pts[order[(j+1)%order.length]];if(b.clone().sub(a).cross(center.clone().sub(a)).dot(n)>=-EPS*EPS)throw Error('Kantenabschluss ist nicht konvex');emit(b,a,center)}
  if(out.length>MAX*3)throw Error('Kantenwerkzeug überschreitet Mesh-Limit');assertClosedInput(out);return out;
 }
+// Concave vertical edge of a verified straight, single-outline prism.
+// Rebuild the cross-section with tangent arc (or chamfer), preserving solid closure.
+function concavePrism(t,edge,radius,segments,originalVolume){
+ const origin=V(t.points[edge.a]),axis=V(t.points[edge.b]).sub(origin),height=axis.length();if(height<EPS)throw Error('Entartete Kante');axis.normalize();
+ const u=new T.Vector3().crossVectors(Math.abs(axis.y)<.9?new T.Vector3(0,1,0):new T.Vector3(1,0,0),axis).normalize(),v=axis.clone().cross(u),local=t.points.map(p=>{const d=V(p).sub(origin);return [d.dot(u),d.dot(v),d.dot(axis)]}),near=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])<EPS*6;
+ if(local.some(p=>Math.min(Math.abs(p[2]),Math.abs(p[2]-height))>EPS*6))throw Error('Konkaver Radius benötigt eine gerade, durchgängige Prismenkante');
+ const bottom=local.map((p,i)=>Math.abs(p[2])<EPS*6?i:-1).filter(i=>i>=0),top=local.map((p,i)=>Math.abs(p[2]-height)<EPS*6?i:-1).filter(i=>i>=0);
+ if(bottom.length!==top.length||bottom.some(i=>!top.some(j=>near(local[i],local[j]))))throw Error('Prismenprofile sind nicht deckungsgleich');
+ const cap=t.faces.map((f,i)=>f.every(j=>Math.abs(local[j][2])<EPS*6)?i:-1).filter(i=>i>=0);if(!cap.length)throw Error('Prismenkappe fehlt');
+ const boundary=boundaryOf(t,{indices:cap}),next=new Map();for(const {a,b} of boundary){if(next.has(a))throw Error('Mehrdeutige Prismenkontur');next.set(a,b)}
+ const ids=[],start=edge.a;let i=start;while(next.has(i)&&!ids.includes(i)){ids.push(i);i=next.get(i)}if(i!==start||ids.length!==boundary.length||ids.length<3||ids.length>512)throw Error('Nur einzelne Prismenkontur ohne Löcher');
+ let profile=ids.map(i=>local[i].slice(0,2)),area=p=>p.reduce((s,a,i)=>{const b=p[(i+1)%p.length];return s+a[0]*b[1]-a[1]*b[0]},0)/2;if(area(profile)<0)profile.reverse();
+ if(Math.abs(area(profile)*height-originalVolume)>Math.max(EPS*EPS,originalVolume*1e-5))throw Error('Körper entspricht keinem einfachen Prisma');
+ // Side triangles must lie on a profile boundary line, otherwise reconstruction would alter unrelated surfaces.
+ for(const face of t.faces){if(face.every(i=>local[i][2]<EPS*6)||face.every(i=>Math.abs(local[i][2]-height)<EPS*6))continue;
+ if(!profile.some((a,j)=>{const b=profile[(j+1)%profile.length],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);return face.every(i=>{const q=local[i],s=((q[0]-a[0])*dx+(q[1]-a[1])*dy)/l;return s>=-EPS*6&&s<=l+EPS*6&&Math.abs((q[0]-a[0])*dy-(q[1]-a[1])*dx)<EPS*6*l})}))throw Error('Prismenseite ist nicht planar')}
+ const k=profile.findIndex(p=>near(p,[0,0])),a=new T.Vector2(...profile[(k+profile.length-1)%profile.length]),b=new T.Vector2(...profile[k]),c=new T.Vector2(...profile[(k+1)%profile.length]),d1=b.clone().sub(a),d2=c.clone().sub(b),l1=d1.length(),l2=d2.length();d1.normalize();d2.normalize();const turn=Math.atan2(d1.cross(d2),d1.dot(d2));if(turn>=-1e-5||turn<=-Math.PI+1e-5)throw Error('Keine konkave Profilkante');
+ const dist=radius*Math.tan(-turn/2);if(dist>=Math.min(l1,l2)-EPS*8||dist<EPS*4)throw Error('Radius überschreitet benachbarte Profilkanten');
+ const p=b.clone().addScaledVector(d1,-dist),q=b.clone().addScaledVector(d2,dist),center=p.clone().addScaledVector(new T.Vector2(d1.y,-d1.x),radius),startAngle=Math.atan2(p.y-center.y,p.x-center.x),arc=[p.toArray()];for(let j=1;j<segments;j++)arc.push([center.x+radius*Math.cos(startAngle+turn*j/segments),center.y+radius*Math.sin(startAngle+turn*j/segments)]);arc.push(q.toArray());profile.splice(k,1,...arc);
+ const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]),on=(a,b,c)=>Math.abs(cross(a,b,c))<EPS*EPS&&c[0]>=Math.min(a[0],b[0])-EPS&&c[0]<=Math.max(a[0],b[0])+EPS&&c[1]>=Math.min(a[1],b[1])-EPS&&c[1]<=Math.max(a[1],b[1])+EPS;
+ for(let j=0;j<profile.length;j++)for(let k=j+2;k<profile.length;k++){if(j===0&&k===profile.length-1)continue;const a=profile[j],b=profile[(j+1)%profile.length],c=profile[k],d=profile[(k+1)%profile.length];if(cross(a,b,c)*cross(a,b,d)<0&&cross(c,d,a)*cross(c,d,b)<0||on(a,b,c)||on(a,b,d)||on(c,d,a)||on(c,d,b))throw Error('Radius schneidet eine andere Profilkante')}
+ if(area(profile)*height<=originalVolume+EPS*EPS)throw Error('Konkaver Radius erzeugt kein positives Zusatzvolumen');
+ const shape=new T.Shape(profile.map(p=>new T.Vector2(...p))),g=new T.ExtrudeGeometry(shape,{depth:height,bevelEnabled:false,steps:1});try{const matrix=new T.Matrix4().makeBasis(u,v,axis).setPosition(origin),out=triangleVertices(g,matrix);assertClosedInput(out);if(Math.abs(signedVolume(out)-area(profile)*height)>Math.max(EPS*EPS,originalVolume*1e-4))throw Error('Prismenabschluss ungültig');return out}finally{g.dispose()}
+}
 export function bevelConvex(t,index,radius,segments=1){
  const edge=t.edges[index];if(!edge||edge.faces.length!==2||!(radius>EPS&&radius<=1000)||![1,3,5].includes(segments))throw Error('Wähle eine geschlossene Kante und einen gültigen Radius');
  const vertices=flatten(t),orientation=Math.sign(signedVolume(vertices));if(!orientation)throw Error('Kein Volumen');
  const points=t.points.map(V),planes=[];for(const f of t.faces){const n=normal(t.points,f).normalize().multiplyScalar(orientation),d=n.dot(points[f[0]]);if(!planes.some(p=>p.n.dot(n)>.999999&&Math.abs(p.d-d)<EPS*5))planes.push({n,d});if(planes.length>48)break}
  const convex=planes.length<=48&&!planes.some(p=>points.some(v=>p.n.dot(v)>p.d+EPS*8));
  const n1=normal(t.points,t.faces[edge.faces[0]]).normalize().multiplyScalar(orientation),n2=normal(t.points,t.faces[edge.faces[1]]).normalize().multiplyScalar(orientation),dot=n1.dot(n2);if(dot>.9999||dot<-.9999)throw Error('Keine geometrische Knickkante');
+ // For outward winding, the opposite vertex beyond the other incident face
+ // identifies a re-entrant dihedral, independently of the global convexity.
+ const third=t.faces[edge.faces[1]].find(i=>i!==edge.a&&i!==edge.b);
+ if(orientation>0&&n1.dot(points[third].clone().sub(points[edge.a]))>EPS*8)return concavePrism(t,edge,radius,segments,signedVolume(vertices));
  const at=points[edge.a],inward=n1.clone().add(n2).multiplyScalar(-radius/(1+dot)),center=at.clone().add(inward);
  const cuts=[];for(let i=1;i<=segments;i++){const f=i/(segments+1),n=n1.clone().multiplyScalar(1-f).addScaledVector(n2,f).normalize();cuts.push({n,d:n.dot(center)+radius})}
  if(!convex){

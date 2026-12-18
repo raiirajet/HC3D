@@ -49,3 +49,9 @@
 - Cancellable progressive BVH CPU path tracing, PNG preview export, mobile viewport performance budget and four browser suites.
 
 - Linked and per-corner UV editing, manual UV seams, bounded HDR payload validation and HDR-pixel sampling with rotation in path tracing.
+
+- Persistent numerical 2D sketch constraints with conflict rollback; tangent-arc chamfers/fillets on supported concave prismatic edges.
+- Automatic connected-chart UV unwrap, uniform density packing and overlap protection.
+- Print shell and vertex-link checks, approximate sampled thickness and overhang diagnostics.
+- WebGL2 BVH GPU path tracing, lazy renderer, CPU fallback; all six existing PBR texture channels and alpha in both engines.
+- Portable atomic shared library archive import and export, preserving HDR reference IDs.
