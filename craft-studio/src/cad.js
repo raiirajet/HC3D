@@ -19,7 +19,7 @@ export function mirrored(vertices,axis,offset){
  for(let i=0;i<vertices.length;i+=9)for(const j of [0,6,3])for(let k=0;k<3;k++){const n=vertices[i+j+k];out.push(k===axis?2*offset-n:n)}
  return out;
 }
-export function signedVolume(v){let vol=0;for(let i=0;i<v.length;i+=9){const [a,b,c,d,e,f,g,h,j]=v.slice(i,i+9);vol+=(a*(e*j-f*h)+b*(f*g-d*j)+c*(d*h-e*g))/6}return vol}
+export function signedVolume(v){let vol=0,comp=0;const [x,y,z]=v;for(let i=0;i<v.length;i+=9){const a=v[i]-x,b=v[i+1]-y,c=v[i+2]-z,d=v[i+3]-x,e=v[i+4]-y,f=v[i+5]-z,g=v[i+6]-x,h=v[i+7]-y,j=v[i+8]-z;const term=(a*(e*j-f*h)+b*(f*g-d*j)+c*(d*h-e*g))/6-comp,next=vol+term;comp=(next-vol)-term;vol=next}return vol}
 export function centerMesh(vertices){
  if(vertices.length<9||vertices.length%9||vertices.length>LIMIT*3||!vertices.every(Number.isFinite))throw Error('Leeres oder ungültiges Ergebnis');
  const box=new T.Box3(),v=new T.Vector3();for(let i=0;i<vertices.length;i+=3)box.expandByPoint(v.fromArray(vertices,i));const center=box.getCenter(v).toArray();

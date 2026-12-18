@@ -85,7 +85,7 @@ function clipSupported(vertices,plane){
 }
 // Concave vertical edge of a verified straight, single-outline prism.
 // Rebuild the cross-section with tangent arc (or chamfer), preserving solid closure.
-function concavePrism(t,edge,radius,segments,originalVolume){
+function concavePrism(t,edge,radius,segments,originalVolume,selected=[edge]){
  const origin=V(t.points[edge.a]),axis=V(t.points[edge.b]).sub(origin),height=axis.length();if(height<EPS)throw Error('Entartete Kante');axis.normalize();
  const u=new T.Vector3().crossVectors(Math.abs(axis.y)<.9?new T.Vector3(0,1,0):new T.Vector3(1,0,0),axis).normalize(),v=axis.clone().cross(u),local=t.points.map(p=>{const d=V(p).sub(origin);return [d.dot(u),d.dot(v),d.dot(axis)]}),near=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])<EPS*6;
  if(local.some(p=>Math.min(Math.abs(p[2]),Math.abs(p[2]-height))>EPS*6))throw Error('Konkaver Radius benötigt eine gerade, durchgängige Prismenkante');
@@ -99,9 +99,14 @@ function concavePrism(t,edge,radius,segments,originalVolume){
  // Side triangles must lie on a profile boundary line, otherwise reconstruction would alter unrelated surfaces.
  for(const face of t.faces){if(face.every(i=>local[i][2]<EPS*6)||face.every(i=>Math.abs(local[i][2]-height)<EPS*6))continue;
  if(!profile.some((a,j)=>{const b=profile[(j+1)%profile.length],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy);return face.every(i=>{const q=local[i],s=((q[0]-a[0])*dx+(q[1]-a[1])*dy)/l;return s>=-EPS*6&&s<=l+EPS*6&&Math.abs((q[0]-a[0])*dy-(q[1]-a[1])*dx)<EPS*6*l})}))throw Error('Prismenseite ist nicht planar')}
- const k=profile.findIndex(p=>near(p,[0,0])),a=new T.Vector2(...profile[(k+profile.length-1)%profile.length]),b=new T.Vector2(...profile[k]),c=new T.Vector2(...profile[(k+1)%profile.length]),d1=b.clone().sub(a),d2=c.clone().sub(b),l1=d1.length(),l2=d2.length();d1.normalize();d2.normalize();const turn=Math.atan2(d1.cross(d2),d1.dot(d2));if(turn>=-1e-5||turn<=-Math.PI+1e-5)throw Error('Keine konkave Profilkante');
- const dist=radius*Math.tan(-turn/2);if(dist>=Math.min(l1,l2)-EPS*8||dist<EPS*4)throw Error('Radius überschreitet benachbarte Profilkanten');
- const p=b.clone().addScaledVector(d1,-dist),q=b.clone().addScaledVector(d2,dist),center=p.clone().addScaledVector(new T.Vector2(d1.y,-d1.x),radius),startAngle=Math.atan2(p.y-center.y,p.x-center.x),arc=[p.toArray()];for(let j=1;j<segments;j++)arc.push([center.x+radius*Math.cos(startAngle+turn*j/segments),center.y+radius*Math.sin(startAngle+turn*j/segments)]);arc.push(q.toArray());profile.splice(k,1,...arc);
+ // Resolve all selected full-height parallel edges against the original outline.
+ const chosen=new Set();for(const e of selected){if(e.faces.length!==2)throw Error('Kante nicht geschlossen');const a=local[e.a],b=local[e.b];if(!near(a,b)||Math.abs(Math.abs(a[2]-b[2])-height)>EPS*6)throw Error('Nur durchgängige parallele Prismenkanten');const k=profile.findIndex(p=>near(p,a));if(k<0||chosen.has(k))throw Error('Mehrdeutige Profilkante');chosen.add(k)}
+ const replacements=new Map(),distances=profile.map(()=>0);
+ for(const k of chosen){const a=new T.Vector2(...profile[(k+profile.length-1)%profile.length]),b=new T.Vector2(...profile[k]),c=new T.Vector2(...profile[(k+1)%profile.length]),d1=b.clone().sub(a),d2=c.clone().sub(b),l1=d1.length(),l2=d2.length();d1.normalize();d2.normalize();const turn=Math.atan2(d1.cross(d2),d1.dot(d2));if(turn>=-1e-5||turn<=-Math.PI+1e-5)throw Error('Nur konkave Profilkanten gemeinsam auswählen');
+ const dist=radius*Math.tan(-turn/2);if(dist>=Math.min(l1,l2)-EPS*8||dist<EPS*4)throw Error('Radius überschreitet benachbarte Profilkanten');distances[k]=dist;
+ const p=b.clone().addScaledVector(d1,-dist),q=b.clone().addScaledVector(d2,dist),center=p.clone().addScaledVector(new T.Vector2(d1.y,-d1.x),radius),startAngle=Math.atan2(p.y-center.y,p.x-center.x),arc=[p.toArray()];for(let j=1;j<segments;j++)arc.push([center.x+radius*Math.cos(startAngle+turn*j/segments),center.y+radius*Math.sin(startAngle+turn*j/segments)]);arc.push(q.toArray());replacements.set(k,arc)}
+ for(let k=0;k<profile.length;k++){const j=(k+1)%profile.length;if(distances[k]+distances[j]>=Math.hypot(profile[k][0]-profile[j][0],profile[k][1]-profile[j][1])-EPS*8)throw Error('Benachbarte Radien überschneiden sich')}
+ profile=profile.flatMap((p,k)=>replacements.get(k)||[p]);
  const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]),on=(a,b,c)=>Math.abs(cross(a,b,c))<EPS*EPS&&c[0]>=Math.min(a[0],b[0])-EPS&&c[0]<=Math.max(a[0],b[0])+EPS&&c[1]>=Math.min(a[1],b[1])-EPS&&c[1]<=Math.max(a[1],b[1])+EPS;
  for(let j=0;j<profile.length;j++)for(let k=j+2;k<profile.length;k++){if(j===0&&k===profile.length-1)continue;const a=profile[j],b=profile[(j+1)%profile.length],c=profile[k],d=profile[(k+1)%profile.length];if(cross(a,b,c)*cross(a,b,d)<0&&cross(c,d,a)*cross(c,d,b)<0||on(a,b,c)||on(a,b,d)||on(c,d,a)||on(c,d,b))throw Error('Radius schneidet eine andere Profilkante')}
  if(area(profile)*height<=originalVolume+EPS*EPS)throw Error('Konkaver Radius erzeugt kein positives Zusatzvolumen');
@@ -151,10 +156,12 @@ export function bevelMultiple(t,indices,radius,segments=3){
  const points=t.points.map(V);if(points.length>512)throw Error('Mehrkantenradius: maximal 512 Punkte');const planes=[];
  const add=(n,d)=>{if(!planes.some(p=>p.n.dot(n)>.999999&&Math.abs(p.d-d)<EPS*5))planes.push({n,d})};
  for(const f of t.faces){const n=normal(t.points,f).normalize();add(n,n.dot(points[f[0]]));if(planes.length>48)throw Error('Mehrkantenradius: zu viele Grundflächen')}
- if(planes.some(p=>points.some(v=>p.n.dot(v)>p.d+EPS*8)))throw Error('Mehrkantenradius benötigt konvexen Körper');
+ const nonconvex=planes.some(p=>points.some(v=>p.n.dot(v)>p.d+EPS*8));
+ if(nonconvex&&indices==='all')throw Error('Konkave Prismenkanten explizit per Nummer auswählen');
  const edgeNormals=e=>e.faces.length===2?e.faces.map(i=>normal(t.points,t.faces[i]).normalize()):[];
  if(indices==='all')indices=t.edges.map((e,i)=>{const [a,b]=edgeNormals(e);return a&&b&&a.dot(b)<.9999&&a.dot(b)>-.9999?i:-1}).filter(i=>i>=0);
  if(!Array.isArray(indices)||!indices.length||indices.length>24||new Set(indices).size!==indices.length||indices.some(i=>!Number.isInteger(i)||!t.edges[i]))throw Error('Wähle 1–24 unterschiedliche Knickkanten');
+ if(nonconvex)return concavePrism(t,t.edges[indices[0]],radius,segments,volume,indices.map(i=>t.edges[i]));
  for(const i of indices){const e=t.edges[i],[a,b]=edgeNormals(e);if(!a||!b)throw Error('Kante nicht geschlossen');const dot=a.dot(b);if(dot>.9999||dot<-.9999)throw Error('Keine geometrische Knickkante');const at=points[e.a],line=new T.Line3(at,points[e.b]),center=at.clone().addScaledVector(a.clone().add(b),-radius/(1+dot)),theta=Math.acos(T.MathUtils.clamp(dot,-1,1));for(let j=1;j<=segments;j++){const f=j/(segments+1),n=a.clone().multiplyScalar(Math.sin((1-f)*theta)/Math.sin(theta)).addScaledVector(b,Math.sin(f*theta)/Math.sin(theta)).normalize(),d=n.dot(center)+radius;
  if(points.some(p=>n.dot(p)>d+EPS*8&&line.closestPointToPoint(p,true,new T.Vector3()).distanceTo(p)>EPS*8))throw Error('Radius würde eine unbeteiligte Ecke schneiden');add(n,d);if(planes.length>96)throw Error('Mehrkantenradius überschreitet Flächenbudget')}}
  const out=[];for(let i=0;i<planes.length;i++)for(let j=i+1;j<planes.length;j++)for(let k=j+1;k<planes.length;k++){const a=planes[i],b=planes[j],c=planes[k],bc=b.n.clone().cross(c.n),det=a.n.dot(bc);if(Math.abs(det)<1e-9)continue;const p=bc.multiplyScalar(a.d).addScaledVector(c.n.clone().cross(a.n),b.d).addScaledVector(a.n.clone().cross(b.n),c.d).multiplyScalar(1/det);if(planes.every(q=>q.n.dot(p)<=q.d+EPS*8)&&!out.some(q=>q.distanceToSquared(p)<EPS*EPS*16))out.push(p)}

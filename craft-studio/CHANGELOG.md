@@ -64,3 +64,10 @@
 - Rotatable common-density UV atlas optimization with gutter/overlap validation; build-plate support pillar sampling and separate STL/mesh output.
 - Higher-resolution GPU tracing, cancellable tiles, configurable samples/bounces, edge-aware GPU/CPU denoising, additional directional lighting and clearcoat material/GLB scalars.
 - Searchable sorted local asset library, lower metadata memory pressure, targeted geometry and render budget regression tests. No dependency version, APK, merge or deploy changes.
+
+## Polyhedral topology, collisions and physical refinements (version unchanged)
+- Reconstruct planar B-rep face/wire adjacency for closed mesh snapshots; keep holes, no analytic surface claim.
+- Simultaneous explicitly selected concave full-height prism fillets; stable reference-relative compensated closed volume calculation.
+- Bounded multi-body mesh contact and containment diagnostics, cross-body support rejection, conservative unknown states.
+- Four UV packing strategies, exact single-interface dielectric Fresnel on CPU/GPU, chroma/alpha-aware CPU denoise and native backing-buffer pixel budget.
+- New unit and browser regressions, including explicit Full HD GPU PNG validation in CI. No APK, merge or deploy.
