@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
-npm install --no-audit --no-fund
+npm ci --no-audit --no-fund
 npm test
 npm run build
 if [[ ! -d android ]]; then npx cap add android; fi
