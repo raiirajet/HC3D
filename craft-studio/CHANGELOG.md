@@ -37,3 +37,4 @@
 - Added regression tests for material, texture, feature replay and render/export/import workflows. No APK, merge or deploy.
 - Metric convex inset, triangle region option, mirrored disjoint face operations; incremental mesh rebuild, cached shadow maps and image/GLB predecode checks.
 - Bounded triangle intersection diagnostics in a worker; transactional revision checks and save-as-copy recovery for conflicting tabs.
+- Optional conforming local mesh refinement at sculpt stroke start; normalized persisted camera projection flag.
