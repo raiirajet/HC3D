@@ -90,7 +90,7 @@ function concavePrism(t,edge,radius,segments,originalVolume){
  const u=new T.Vector3().crossVectors(Math.abs(axis.y)<.9?new T.Vector3(0,1,0):new T.Vector3(1,0,0),axis).normalize(),v=axis.clone().cross(u),local=t.points.map(p=>{const d=V(p).sub(origin);return [d.dot(u),d.dot(v),d.dot(axis)]}),near=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1])<EPS*6;
  if(local.some(p=>Math.min(Math.abs(p[2]),Math.abs(p[2]-height))>EPS*6))throw Error('Konkaver Radius benötigt eine gerade, durchgängige Prismenkante');
  const bottom=local.map((p,i)=>Math.abs(p[2])<EPS*6?i:-1).filter(i=>i>=0),top=local.map((p,i)=>Math.abs(p[2]-height)<EPS*6?i:-1).filter(i=>i>=0);
- if(bottom.length!==top.length||bottom.some(i=>!top.some(j=>near(local[i],local[j]))))throw Error('Prismenprofile sind nicht deckungsgleich');
+ if(bottom.length>512||top.length>512||bottom.length!==top.length||bottom.some(i=>!top.some(j=>near(local[i],local[j]))))throw Error('Prismenprofile sind nicht deckungsgleich');
  const cap=t.faces.map((f,i)=>f.every(j=>Math.abs(local[j][2])<EPS*6)?i:-1).filter(i=>i>=0);if(!cap.length)throw Error('Prismenkappe fehlt');
  const boundary=boundaryOf(t,{indices:cap}),next=new Map();for(const {a,b} of boundary){if(next.has(a))throw Error('Mehrdeutige Prismenkontur');next.set(a,b)}
  const ids=[],start=edge.a;let i=start;while(next.has(i)&&!ids.includes(i)){ids.push(i);i=next.get(i)}if(i!==start||ids.length!==boundary.length||ids.length<3||ids.length>512)throw Error('Nur einzelne Prismenkontur ohne Löcher');
