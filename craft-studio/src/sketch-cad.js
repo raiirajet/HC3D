@@ -42,6 +42,7 @@ export function validateDraft(s){
  if(s.rules!==undefined){const p=s.curve?s.curve.controls:s.points;validateConstraints(p,s.rules);if(constraintError(p,s.rules)>1e-6)throw Error('Skizze verletzt Zwangsbedingungen')}
  if(s.ringCurves!==undefined){const rings=s.outer?[s.outer,...s.holes]:[];if(!Array.isArray(s.ringCurves)||s.ringCurves.length!==rings.length)throw Error('Ungültige Ringkurven');s.ringCurves.forEach((c,i)=>{if(c){const p=curvePath(c);if(p.length!==rings[i].length||p.some((v,j)=>distance(v,rings[i][j])>1e-7))throw Error('Ringkurve stimmt nicht überein')}})}
  if(s.ink!==undefined){if(!Array.isArray(s.ink)||s.ink.length>16||s.ink.some(st=>!Array.isArray(st)||st.length>3000||st.some(v=>!tuple(v,3)||v[2]<0||v[2]>1)))throw Error('Ungültige Druckdaten')}
+ if(s.tool!==undefined&&!['line','freehand','rectangle','circle','arc','spline','nurbs','conform','edit','curve'].includes(s.tool))throw Error('Unbekanntes Skizzenwerkzeug');
  if(s.surfaceTarget!==undefined&&s.surfaceTarget!==null&&(typeof s.surfaceTarget!=='string'||s.surfaceTarget.length>100))throw Error('Ungültiger Oberflächenbezug');
  if(s.surface!==undefined&&s.surface!==null){const {id,points:p}=s.surface;if(typeof id!=='string'||id.length>100||!Array.isArray(p)||p.length>2048||p.some(q=>!tuple(q,3)))throw Error('Ungültiger Oberflächenpfad')}
  return s;

@@ -29,7 +29,8 @@ export function validFrame(f){
 }
 export class SketchHistory {
  past=[];future=[];
- save(state){this.past.push(structuredClone(state));if(this.past.length>40)this.past.shift();this.future=[]}
- move(state,redo=false){const a=redo?this.future:this.past,b=redo?this.past:this.future;if(!a.length)return null;b.push(structuredClone(state));return a.pop()}
+ trim(){let size=[...this.past,...this.future].reduce((n,s)=>n+JSON.stringify(s).length*2,0);while(size>4*1024*1024&&(this.past.length||this.future.length)){const a=this.past.length?this.past:this.future;size-=JSON.stringify(a.shift()).length*2}}
+ save(state){this.past.push(structuredClone(state));if(this.past.length>40)this.past.shift();this.future=[];this.trim()}
+ move(state,redo=false){const a=redo?this.future:this.past,b=redo?this.past:this.future;if(!a.length)return null;b.push(structuredClone(state));const result=a.pop();this.trim();return result}
  clear(){this.past=[];this.future=[]}
 }
