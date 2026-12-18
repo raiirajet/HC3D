@@ -28,3 +28,7 @@ Implemented first topology editing, face extrusion/inset, convex-only bevel/roun
 - PBR static materials, UV projection and embedded GLB import; unsupported GLB extensions, multi-UV/independent map transforms, animation/rigging, exact high-resolution texture preservation remain open. Render is realtime raster; HDR is session-local. User assets are project-scoped, not shared globally. Test storage quota, texture performance, large scenes and mobile GPU memory.
 
 - CI 50226953524: locked install, audit, 25 unit tests, bundle, Capacitor sync and the two existing browser suites passed. New studio browser suite timed out locating the dynamically labelled UV selector; add stable semantic IDs and rerun. Added metric inset (single convex boundary), mirrored extrusion/inset on disjoint matched faces, mesh reuse, shadow cache, image header/decode limits and GLB buffer validation. Local 26/26 unit tests and bundle passed.
+
+- Added BVH diagnostic worker with a pair budget and timeout; skips triangles sharing welded vertices, so cannot certify complete self-intersection absence. Added compare-and-set project revision handling and explicit conflict-copy recovery. Test multi-tab recovery and abrupt closure on target hardware.
+
+- CI 50227315200: audit, build, Capacitor sync and the two existing browser suites passed. Studio texture and library assertions and feature replay passed; saved-camera assertion ran before a camera existed. Replace prompt with a dedicated camera-name field and explicit persistence check. Added BVH and revision unit tests (28/28 local pass).

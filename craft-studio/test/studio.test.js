@@ -27,3 +27,8 @@ test('metric inset and symmetric extrusion on paired box faces',()=>{
  const v=cube(),t=topology(v),inset=replay(v,[{type:'insetDistance',index:0,amount:.1}]);assertClosedInput(inset);assert.ok(Math.abs(Math.abs(signedVolume(inset))-1)<1e-6);const q=topology(inset);assert.ok(q.points.some(p=>Math.abs(Math.abs(p[1])-.4)<1e-6&&Math.abs(Math.abs(p[2])-.4)<1e-6));
  const sym=replay(v,[{type:'extrude',index:0,amount:.1,axis:0}]);assertClosedInput(sym);assert.ok(Math.abs(Math.abs(signedVolume(sym))-1.2)<1e-6);assert.ok(topology(sym).points.some(p=>Math.abs(p[0]+.6)<1e-6));assert.throws(()=>replay(v,[{type:'insetDistance',index:0,amount:.6}]));
 });
+test('bounded BVH detects crossing disconnected triangles, accepts closed cube',async()=>{
+ const {diagnose}=await import('../src/mesh-diagnostics.js');const t=diagnose(cube());assert.equal(t.intersection,null);assert.equal(t.limited,false);
+ const crossing=[-1,-1,0,1,-1,0,0,1,0,0,-.5,-1,0,-.5,1,0,.5,0];assert.ok(diagnose(crossing).intersection);assert.equal(diagnose(cube(),1).limited,true)
+});
+test('library revision compare rejects a divergent concurrent overwrite',async()=>{const {checkRevision}=await import('../src/library.js');const d=blank(),old={revision:7,doc:d};assert.equal(checkRevision(old,7,{...d,title:'edited'}),true);assert.equal(checkRevision(old,5,d),false);assert.throws(()=>checkRevision(old,5,{...d,title:'other tab'}),/Speicherkonflikt/);assert.throws(()=>checkRevision(null,7,d));assert.equal(checkRevision(null,0,d),true)});
