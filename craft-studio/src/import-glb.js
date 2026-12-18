@@ -1,6 +1,7 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {imageData,MAPS} from './appearance.js';
+import {checkImage} from './image-header.js';
 import {object} from './model.js';
 const MAX=300000;
 export function checkGLB(buffer){
@@ -9,7 +10,12 @@ export function checkGLB(buffer){
  const d=JSON.parse(new TextDecoder().decode(buffer.slice(20,20+size)));if(!d||d.asset?.version!=='2.0')throw Error('Nur GLB 2.0');
  if((d.buffers||[]).some(b=>b.uri!==undefined)|| (d.images||[]).some(i=>i.uri!==undefined||!['image/png','image/jpeg','image/webp'].includes(i.mimeType)||!Number.isInteger(i.bufferView)))throw Error('Nur eingebettete GLB-Ressourcen');
  if((d.nodes||[]).length>1000||(d.meshes||[]).length>500||(d.images||[]).length>32||(d.accessors||[]).length>3000||(d.accessors||[]).some(a=>!Number.isInteger(a.count)||a.count<0||a.count>MAX)||(d.bufferViews||[]).some(b=>!Number.isInteger(b.byteLength)||b.byteLength<0||b.byteLength>25*1024*1024))throw Error('GLB überschreitet Importlimits');
- if((d.images||[]).some(i=>(d.bufferViews?.[i.bufferView]?.byteLength||Infinity)>12*1024*1024))throw Error('GLB-Bild zu gross');
+ if((d.accessors||[]).reduce((n,a)=>n+a.count,0)>2400000||(d.bufferViews||[]).length>3000)throw Error('GLB-Datenbudget überschritten');
+ const binHeader=20+size,hasBin=binHeader+8<=v.byteLength,binSize=hasBin?v.getUint32(binHeader,true):0,binStart=binHeader+8;
+ if(hasBin&&(v.getUint32(binHeader+4,true)!==0x004e4942||binStart+binSize>v.byteLength))throw Error('Ungültiger GLB-Binärblock');
+ if((d.buffers||[]).length>1||(d.buffers||[]).some(b=>!Number.isInteger(b.byteLength)||b.byteLength<0||b.byteLength>binSize))throw Error('Ungültiger GLB-Buffer');
+ for(const bv of d.bufferViews||[]){const off=bv.byteOffset??0;if(bv.buffer!==0||!Number.isInteger(off)||off<0||off+bv.byteLength>binSize)throw Error('Ungültiger GLB-Bufferbereich')}
+ for(const image of d.images||[]){const bv=d.bufferViews?.[image.bufferView];if(!bv||bv.byteLength>12*1024*1024)throw Error('GLB-Bild zu gross');checkImage(new Uint8Array(buffer,binStart+(bv.byteOffset||0),Math.min(bv.byteLength,131072)),image.mimeType)}
  if((d.extensionsRequired||[]).some(e=>!['KHR_materials_unlit','KHR_texture_transform','KHR_materials_emissive_strength','EXT_texture_webp','KHR_mesh_quantization'].includes(e)))throw Error('Nicht unterstützte erforderliche GLB-Erweiterung');
  // Reject node cycles and excessive nesting before handing to loader.
  const walk=(i,path)=>{if(!Number.isInteger(i)||!d.nodes?.[i]||path.has(i)||path.size>64)throw Error('Ungültige GLB-Hierarchie');const next=new Set(path);next.add(i);for(const j of d.nodes[i].children||[])walk(j,next)};

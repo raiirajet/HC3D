@@ -1,4 +1,5 @@
 import * as T from 'three';
+import {checkImage} from './image-header.js';
 export const MAPS=['map','normalMap','roughnessMap','metalnessMap','aoMap','emissiveMap'];
 export const MATERIALS=[
  ['Keramik', '#efe8db',.24,0],['Gebürsteter Stahl','#bec6d0',.32,.95],
@@ -10,7 +11,7 @@ export const MATERIALS=[
 ].map(([name,color,roughness,metalness,opacity=1])=>({name,color,roughness,metalness,opacity}));
 export const materialData=o=>Object.fromEntries(['color','roughness','metalness','opacity','maps','uvMode','uvRepeat','uvOffset','uvRotation','emissive','emissiveIntensity','alphaTest','doubleSide','mapFlipY','uvCenter','alphaBlend'].filter(k=>o[k]!==undefined).map(k=>[k,JSON.parse(JSON.stringify(o[k]))]));
 export const IMAGE_LIMIT=700000;
-export const validImage=s=>typeof s==='string'&&s.length<=IMAGE_LIMIT&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(s);
+export function validImage(s){if(typeof s!=='string'||s.length>IMAGE_LIMIT||!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(s))return false;try{const i=s.indexOf(','),mime=s.slice(5,s.indexOf(';'));const head=atob(s.slice(i+1,i+1+Math.min(174760,s.length-i-1)));checkImage(Uint8Array.from(head,c=>c.charCodeAt(0)),mime,1024,1048576);return true}catch{return false}}
 export function validateAppearance(o){
  const range=(n,min,max)=>typeof n==='number'&&Number.isFinite(n)&&n>=min&&n<=max;
  if(o.maps!==undefined){if(!o.maps||typeof o.maps!=='object'||Array.isArray(o.maps)||Object.entries(o.maps).some(([k,v])=>!MAPS.includes(k)||!validImage(v)))throw Error('Ungültige Textur');}
@@ -37,7 +38,7 @@ export async function imageData(image){
 }
 export async function photoData(file){
  if(!['image/jpeg','image/png','image/webp'].includes(file?.type)||file.size>12*1024*1024)throw Error('Nur PNG/JPEG/WebP bis 12 MB');
- const img=await createImageBitmap(file);try{return await imageData(img)}finally{img.close()}
+ checkImage(await file.slice(0,131072).arrayBuffer(),file.type);const img=await createImageBitmap(file);try{return await imageData(img)}finally{img.close()}
 }
 export function projectUV(g,mode='original'){
  if(mode==='original'&&g.hasAttribute('uv'))return g;

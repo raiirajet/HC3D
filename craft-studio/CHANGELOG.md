@@ -35,3 +35,4 @@
 - Real-time environment lighting, shadows, local HDR, saved cameras and clean 1600 × 1200 PNG render.
 - Static GLB PBR/UV/normal roundtrip with embedded-resource, hierarchy and size validation. Unsupported advanced features remain limited.
 - Added regression tests for material, texture, feature replay and render/export/import workflows. No APK, merge or deploy.
+- Metric convex inset, triangle region option, mirrored disjoint face operations; incremental mesh rebuild, cached shadow maps and image/GLB predecode checks.
