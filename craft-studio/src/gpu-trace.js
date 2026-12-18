@@ -5,7 +5,7 @@ import {skyRadiance} from './pathtrace.js';
 import {TRACE_MAPS} from './trace-material.js';
 const vertexShader=`in vec3 position;void main(){gl_Position=vec4(position.xy,0.,1.);}`;
 const fragmentShader=`
-precision highp float;precision highp int;precision highp usampler2D;precision highp sampler2DArray;
+precision highp float;precision highp int;precision highp usampler2D;precision highp isampler2D;precision highp sampler2DArray;
 #define BVH_STACK_DEPTH 64
 ${shaderStructs}
 ${shaderIntersectFunction}
@@ -17,7 +17,7 @@ uniform vec2 resolution;
 uniform float exposure,envIntensity,rotation;
 uniform int sampleIndex,ortho;
 out vec4 result;
-uint rng;
+uint rng=1u;
 float rnd(){rng^=rng<<13u;rng^=rng>>17u;rng^=rng<<5u;return float(rng>>8u)/16777216.;}
 vec3 cosineDir(vec3 n){float a=6.2831853*rnd(),r=sqrt(rnd());vec3 t=normalize(cross(abs(n.y)<.95?vec3(0.,1.,0.):vec3(1.,0.,0.),n));return normalize(t*r*cos(a)+cross(n,t)*r*sin(a)+n*sqrt(1.-r*r));}
 vec3 linearColor(vec3 c){return mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(vec3(.04045),c));}
