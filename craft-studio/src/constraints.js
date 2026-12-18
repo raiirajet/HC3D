@@ -1,9 +1,9 @@
 // Bounded 2D sketch constraint solver; dimensions in model metres, angles in degrees.
 // A deterministic damped projection keeps free coordinates near their input.
-export const CONSTRAINT_TYPES={fixed:'Punkt fixieren',horizontal:'Horizontal',vertical:'Vertikal',distance:'Länge',parallel:'Parallel',perpendicular:'Rechter Winkel',equal:'Gleiche Länge',angle:'Winkel'};
+export const CONSTRAINT_TYPES={fixed:'Punkt fixieren',coincident:'Koinzident',midpoint:'Mittelpunkt',horizontal:'Horizontal',vertical:'Vertikal',distance:'Länge',parallel:'Parallel',perpendicular:'Rechter Winkel',equal:'Gleiche Länge',angle:'Winkel'};
 export function validateConstraints(points,rules=[]){
  if(!Array.isArray(rules)||rules.length>32||(!Array.isArray(points))||(rules.length&&points.length>64))throw Error('Profilgrenze: 64 Punkte / 32 Bedingungen');
- for(const r of rules){if(!r||!Object.hasOwn(CONSTRAINT_TYPES,r.type))throw Error('Unbekannte Zwangsbedingung');const count=r.type==='fixed'?1:['horizontal','vertical','distance'].includes(r.type)?2:4;if(!Array.isArray(r.ids)||r.ids.length!==count||r.ids.some(i=>!Number.isInteger(i)||i<0||i>=points.length)||(count>1&&r.ids[0]===r.ids[1])||(count===4&&r.ids[2]===r.ids[3]))throw Error('Ungültige Punktreferenz');
+ for(const r of rules){if(!r||!Object.hasOwn(CONSTRAINT_TYPES,r.type))throw Error('Unbekannte Zwangsbedingung');const count=r.type==='fixed'?1:r.type==='midpoint'?3:['horizontal','vertical','distance','coincident'].includes(r.type)?2:4;if(!Array.isArray(r.ids)||r.ids.length!==count||r.ids.some(i=>!Number.isInteger(i)||i<0||i>=points.length)||(count>1&&r.ids[0]===r.ids[1])||(count===4&&r.ids[2]===r.ids[3])||(count===3&&new Set(r.ids).size!==3))throw Error('Ungültige Punktreferenz');
  if(r.type==='fixed'&&(!Array.isArray(r.value)||r.value.length!==2||r.value.some(x=>!Number.isFinite(x)||Math.abs(x)>10000)))throw Error('Ungültige Fixierung');
  if(r.type==='distance'&&(!Number.isFinite(r.value)||r.value<.00001||r.value>20000))throw Error('Ungültige Länge');
  if(r.type==='angle'&&(!Number.isFinite(r.value)||Math.abs(r.value)>180))throw Error('Winkel zwischen -180° und 180°');
@@ -13,6 +13,8 @@ const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
 function residual(p,r){
  const [a,b,c,d]=r.ids.map(i=>p[i]),v=b?[b[0]-a[0],b[1]-a[1]]:null;
  switch(r.type){
+ case 'coincident':return [v[0],v[1]];
+ case 'midpoint':return [a[0]-(b[0]+c[0])/2,a[1]-(b[1]+c[1])/2];
  case 'fixed':return [a[0]-r.value[0],a[1]-r.value[1]];
  case 'horizontal':return [v[1]];
  case 'vertical':return [v[0]];

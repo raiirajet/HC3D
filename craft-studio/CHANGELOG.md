@@ -76,3 +76,8 @@
 - Gemeinsame Zeichenwerkzeuge für Finger, Stylus und Maus, geglättete Freihandpfade, Linien, Rechtecke, Kreise, Dreipunktbögen und Splines; Bearbeitung der letzten Kurvenkontrollpunkte und numerische Punktbearbeitung.
 - Separates Skizzen-Undo/Redo, Konturschluss, validierte Innenringe, lokale Oberflächenebenen, Fangpunkte und Masse; Integration in bestehende Extrusion, Profilbearbeitung, JSON und Modellhistorie.
 - Neue Geometrie-, Validierungs- und Browserregressionen; APK-Job bleibt durch erfolgreiche Verifikation und expliziten Build-Auftrag geschützt.
+
+### Persistente CAD-Zeichenphase
+- Projektgebundene, wiederöffnbare Skizzenbibliothek mit Kurvendefinitionen, rationalen B-Splines, Gewichten und Knoten; unabhängige Undo/Redo-Integration und optionaler Profil-Snapshot bei Körpererstellung.
+- Geometrische Bedingungen direkt im Entwurf, Koinzidenz und Mittelpunkt, Druckdaten für Freihand, raycast-basierter Oberflächenstrich.
+- Validierte Revolution (voll/teilweise), Sweep und Loft mit Live-Vorschau und Mesh-Integration. Regressionen für Viertelkreis-NURBS, Volumen, Innenringe, Persistenz, Druck und Oberflächenpfade.
