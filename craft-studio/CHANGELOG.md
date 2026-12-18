@@ -47,3 +47,5 @@
 - Print report and checked millimetre/Z-up binary STL export.
 - Device-wide material/object/HDR library with bounded storage; persisted environment references and synthetic HDR presets.
 - Cancellable progressive BVH CPU path tracing, PNG preview export, mobile viewport performance budget and four browser suites.
+
+- Linked and per-corner UV editing, manual UV seams, bounded HDR payload validation and HDR-pixel sampling with rotation in path tracing.
