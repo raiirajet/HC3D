@@ -18,6 +18,7 @@ import {listProjects,getProject,saveProject,deleteProject} from './library.js';
 import {importGLB} from './import-glb.js';
 import {MATERIALS,MAPS,materialData,photoData,projectUV,createMaterial,disposeMaterial} from './appearance.js';
 import {replay,MAX_FEATURES} from './features.js';
+import {STRUCTURES,structureMaterial} from './texture-presets.js';
 import {makeStudio,DEFAULT_STUDIO} from './studio.js';
 import './style.css';
 const $=id=>document.getElementById(id);
@@ -224,6 +225,7 @@ let appearanceId=null;
 function openAppearance(id){appearanceId=id;renderAppearance();$('appearanceDialog').showModal()}
 function renderAppearance(){const o=history.doc.objects.find(n=>n.id===appearanceId),p=$('appearanceFields');p.replaceChildren();if(!o)return;const editMat=fn=>{if(edit(o.id,fn,'Material gespeichert'))renderAppearance()};
  const row=el('div',undefined,p);row.className='materialGrid';for(const preset of [...MATERIALS,...(history.doc.materials||[])]){const b=btn(row,preset.name,()=>editMat(n=>{for(const k of ['maps','uvMode','uvRepeat','uvOffset','uvRotation','emissive','emissiveIntensity','alphaTest','doubleSide','mapFlipY','uvCenter','alphaBlend'])delete n[k];Object.assign(n,materialData(preset))}));b.style.setProperty('--swatch',preset.color);b.className='materialTile'}
+ el('h3','Strukturmaterialien (prozedural)',p);const structures=el('div',undefined,p);structures.className='materialGrid';for(const preset of STRUCTURES)btn(structures,preset.name,()=>{try{editMat(n=>{for(const k of ['maps','uvMode','uvRepeat','uvOffset','uvRotation','emissive','emissiveIntensity','alphaTest','alphaBlend','doubleSide','mapFlipY','uvCenter'])delete n[k];Object.assign(n,structureMaterial(preset.id))})}catch(e){$('textureMessage').textContent=e.message}});
  btn(p,'Aktuelles Material als Vorlage speichern',()=>{const name=prompt('Materialname',o.name);if(name&&mutate(d=>{(d.materials??=[]).push({name:name.slice(0,80),...materialData(o)})},'Materialvorlage gespeichert'))renderAppearance()});
  const saved=history.doc.materials||[];for(const [i,m] of saved.entries())btn(p,'Vorlage löschen: '+m.name,()=>{if(mutate(d=>d.materials.splice(i,1)))renderAppearance()});
  el('h3','Fototexturen / PBR-Maps',p);

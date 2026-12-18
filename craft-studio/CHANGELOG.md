@@ -38,3 +38,5 @@
 - Metric convex inset, triangle region option, mirrored disjoint face operations; incremental mesh rebuild, cached shadow maps and image/GLB predecode checks.
 - Bounded triangle intersection diagnostics in a worker; transactional revision checks and save-as-copy recovery for conflicting tabs.
 - Optional conforming local mesh refinement at sculpt stroke start; normalized persisted camera projection flag.
+- Safe supporting-plane bevel/rounded caps on eligible edges of nonconvex bodies without replacing the whole body by a convex hull.
+- Four local procedural PBR structure-material presets (albedo, normal and roughness maps), avoiding third-party asset licensing; unchanged project saves no longer advance the database revision.

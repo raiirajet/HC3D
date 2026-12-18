@@ -1,6 +1,6 @@
 import * as T from 'three';
 import {ConvexGeometry} from 'three/addons/geometries/ConvexGeometry.js';
-import {triangleVertices,signedVolume} from './cad.js';
+import {triangleVertices,signedVolume,assertClosedInput} from './cad.js';
 const MAX=90000,EPS=1e-6;
 const V=p=>new T.Vector3(...p);
 const key=(a,b)=>a<b?a+':'+b:b+':'+a;
@@ -65,14 +65,39 @@ export function subdivideLocal(t,center,radius,axis=-1){
 export function sculpt(t,center,radius,strength,kind,pressure=1,axis=-1){if(!['inflate','deflate','smooth','flatten','pinch','crease','relax'].includes(kind)||!center.every(Number.isFinite)||!Number.isFinite(pressure)||!(radius>0&&radius<=1000&&Math.abs(strength)<=1))throw Error('Ungültiger Pinsel');const c=V(center),normals=t.points.map(()=>new T.Vector3()),neighbors=t.points.map(()=>new Set());for(const f of t.faces){const n=normal(t.points,f);for(const i of f)normals[i].add(n)}for(const e of t.edges){neighbors[e.a].add(e.b);neighbors[e.b].add(e.a)}const nearest=t.points.reduce((best,p,i)=>V(p).distanceToSquared(c)<best.d?{i,d:V(p).distanceToSquared(c)}:best,{i:0,d:Infinity}).i,planeNormal=normals[nearest].clone().normalize();const reflected=c.clone();if(axis>=0)reflected.setComponent(axis,-c.getComponent(axis));const points=t.points.map((p,i)=>{const v=V(p),d=Math.min(v.distanceTo(c),axis>=0?v.distanceTo(reflected):Infinity);if(d>=radius)return p.slice();const weight=(1-d/radius)**2*Math.max(0,Math.min(1,pressure));if(kind==='smooth'||kind==='relax'){const a=new T.Vector3();for(const j of neighbors[i])a.add(V(t.points[j]));if(neighbors[i].size){a.divideScalar(neighbors[i].size);if(kind==='relax'){const n=normals[i].clone().normalize(),delta=a.sub(v);delta.addScaledVector(n,-delta.dot(n));v.addScaledVector(delta,Math.abs(strength)*weight)}else v.lerp(a,Math.min(1,Math.abs(strength)*weight))}}else if(['flatten','pinch','crease'].includes(kind)){const ref=axis>=0&&v.distanceToSquared(reflected)<v.distanceToSquared(c),target=ref?reflected:c,n=planeNormal.clone();if(ref)n.setComponent(axis,-n.getComponent(axis));const delta=target.clone().sub(v),k=Math.abs(strength)*weight;if(kind==='flatten')v.addScaledVector(n,delta.dot(n)*k);else{delta.addScaledVector(n,-delta.dot(n));v.addScaledVector(delta,k*.35);if(kind==='crease')v.addScaledVector(normals[i].clone().normalize(),-radius*k*.12)}}else v.addScaledVector(normals[i].normalize(),(kind==='deflate'?-1:1)*Math.abs(strength)*radius*weight*.2);if(axis>=0&&Math.abs(p[axis])<EPS)v.setComponent(axis,0);return v.toArray()});return flatten({...t,points})}
 export function inspect(t){const directed=new Map(),triangles=new Set();let duplicate=0;for(const f of t.faces){const k=[...f].sort((a,b)=>a-b).join(':');if(triangles.has(k))duplicate++;triangles.add(k);for(let i=0;i<3;i++){const a=f[i],b=f[(i+1)%3],k=key(a,b);directed.set(k,(directed.get(k)||0)+(a<b?1:-1))}}return {vertices:t.points.length,edges:t.edges.length,faces:t.faces.length,boundary:t.edges.filter(e=>e.faces.length===1).length,nonmanifold:t.edges.filter(e=>e.faces.length>2).length,winding:t.edges.filter(e=>e.faces.length===2&&directed.get(key(e.a,e.b))!==0).length,duplicate,degenerate:t.degenerate||0}}
 export function repair(t){const seen=new Set();return flatten({...t,faces:t.faces.filter(f=>{const k=[...f].sort((a,b)=>a-b).join(':');if(seen.has(k))return false;seen.add(k);return true})})}
+// Clip a supported edge while preserving the original nonconvex surface.
+// Only a single convex cap loop is accepted; refuse cuts that remove unrelated vertices.
+function clipSupported(vertices,plane){
+ const {n,d}=plane,out=[],segments=new Map(),ids=new Map(),pts=[];
+ function id(v){const k=v.toArray().map(x=>Math.round(x/EPS)).join(',');if(!ids.has(k)){ids.set(k,pts.length);pts.push(v.clone())}return ids.get(k)}
+ const emit=(a,b,c)=>{if(b.clone().sub(a).cross(c.clone().sub(a)).lengthSq()>1e-18)out.push(...a.toArray(),...b.toArray(),...c.toArray())};
+ for(let i=0;i<vertices.length;i+=9){const tri=[V(vertices.slice(i,i+3)),V(vertices.slice(i+3,i+6)),V(vertices.slice(i+6,i+9))],poly=[];
+ for(let j=0;j<3;j++){const a=tri[j],b=tri[(j+1)%3],da=n.dot(a)-d,db=n.dot(b)-d,inside=da<=EPS,other=db<=EPS;if(inside)poly.push(a);if(inside!==other&&Math.abs(da-db)>EPS)poly.push(a.clone().lerp(b,da/(da-db)))}
+ const unique=poly.filter((p,j)=>!j||p.distanceToSquared(poly[j-1])>EPS*EPS);if(unique.length>2&&unique[0].distanceToSquared(unique.at(-1))<=EPS*EPS)unique.pop();if(unique.length<3)continue;
+ for(let j=1;j<unique.length-1;j++)emit(unique[0],unique[j],unique[j+1]);
+ for(let j=0;j<unique.length;j++){const a=unique[j],b=unique[(j+1)%unique.length];if(Math.abs(n.dot(a)-d)>EPS*5||Math.abs(n.dot(b)-d)>EPS*5)continue;const ia=id(a),ib=id(b);if(ia===ib)continue;const k=key(ia,ib),old=segments.get(k);if(old)old.count++;else segments.set(k,{a:ia,b:ib,count:1})}
+ }
+ const boundary=[...segments.values()].filter(e=>e.count===1),next=new Map();for(const {a,b} of boundary){if(next.has(a))throw Error('Kantenabschluss nicht eindeutig');next.set(a,b)}
+ if(boundary.length<3)throw Error('Kein gültiger Kantenabschluss');const order=[],start=boundary[0].a;let i=start;while(i!==undefined&&!order.includes(i)){order.push(i);i=next.get(i)}if(i!==start||order.length!==boundary.length)throw Error('Kantenabschluss hat mehrere Konturen');
+ const center=new T.Vector3();for(const i of order)center.add(pts[i]);center.divideScalar(order.length);
+ for(let j=0;j<order.length;j++){const a=pts[order[j]],b=pts[order[(j+1)%order.length]];if(b.clone().sub(a).cross(center.clone().sub(a)).dot(n)>=-EPS*EPS)throw Error('Kantenabschluss ist nicht konvex');emit(b,a,center)}
+ if(out.length>MAX*3)throw Error('Kantenwerkzeug überschreitet Mesh-Limit');assertClosedInput(out);return out;
+}
 export function bevelConvex(t,index,radius,segments=1){
  const edge=t.edges[index];if(!edge||edge.faces.length!==2||!(radius>EPS&&radius<=1000)||![1,3,5].includes(segments))throw Error('Wähle eine geschlossene Kante und einen gültigen Radius');
  const vertices=flatten(t),orientation=Math.sign(signedVolume(vertices));if(!orientation)throw Error('Kein Volumen');
- const points=t.points.map(V),planes=[];for(const f of t.faces){const n=normal(t.points,f).normalize().multiplyScalar(orientation),d=n.dot(points[f[0]]);if(!planes.some(p=>p.n.dot(n)>.999999&&Math.abs(p.d-d)<EPS*5))planes.push({n,d})}
- if(planes.length>48||planes.some(p=>points.some(v=>p.n.dot(v)>p.d+EPS*8)))throw Error('Kantenwerkzeug unterstützt derzeit nur konvexe Körper mit bis zu 48 Ebenen');
+ const points=t.points.map(V),planes=[];for(const f of t.faces){const n=normal(t.points,f).normalize().multiplyScalar(orientation),d=n.dot(points[f[0]]);if(!planes.some(p=>p.n.dot(n)>.999999&&Math.abs(p.d-d)<EPS*5))planes.push({n,d});if(planes.length>48)break}
+ const convex=planes.length<=48&&!planes.some(p=>points.some(v=>p.n.dot(v)>p.d+EPS*8));
  const n1=normal(t.points,t.faces[edge.faces[0]]).normalize().multiplyScalar(orientation),n2=normal(t.points,t.faces[edge.faces[1]]).normalize().multiplyScalar(orientation),dot=n1.dot(n2);if(dot>.9999||dot<-.9999)throw Error('Keine geometrische Knickkante');
  const at=points[edge.a],inward=n1.clone().add(n2).multiplyScalar(-radius/(1+dot)),center=at.clone().add(inward);
- for(let i=1;i<=segments;i++){const f=i/(segments+1),n=n1.clone().multiplyScalar(1-f).addScaledVector(n2,f).normalize();planes.push({n,d:n.dot(center)+radius})}
+ const cuts=[];for(let i=1;i<=segments;i++){const f=i/(segments+1),n=n1.clone().multiplyScalar(1-f).addScaledVector(n2,f).normalize();cuts.push({n,d:n.dot(center)+radius})}
+ if(!convex){
+  if(orientation<0)throw Error('Für lokalen Kantenabschluss ist nach aussen gerichtete Windung erforderlich');
+  const a=points[edge.a],b=points[edge.b],line=new T.Line3(a,b);
+  for(const plane of cuts)if(points.some(v=>plane.n.dot(v)>plane.d+EPS*8&&line.closestPointToPoint(v,true,new T.Vector3()).distanceTo(v)>EPS*8))throw Error('Lokaler Kantenradius würde nicht beteiligte Punkte schneiden');
+  let v=vertices;for(const plane of cuts)v=clipSupported(v,plane);if(Math.abs(signedVolume(v))<EPS||Math.abs(signedVolume(v))>=Math.abs(signedVolume(vertices))-EPS*EPS)throw Error('Keine gültige Verrundung');return v;
+ }
+ planes.push(...cuts);
  const out=[];for(let i=0;i<planes.length;i++)for(let j=i+1;j<planes.length;j++)for(let k=j+1;k<planes.length;k++){const a=planes[i],b=planes[j],c=planes[k],bc=b.n.clone().cross(c.n),det=a.n.dot(bc);if(Math.abs(det)<1e-9)continue;const v=bc.multiplyScalar(a.d).addScaledVector(c.n.clone().cross(a.n),b.d).addScaledVector(a.n.clone().cross(b.n),c.d).multiplyScalar(1/det);if(planes.every(p=>p.n.dot(v)<=p.d+EPS*8)&&!out.some(p=>p.distanceToSquared(v)<EPS*EPS*16))out.push(v)}
  if(out.length<4)throw Error('Radius zu gross');const g=new ConvexGeometry(out);try{const v=triangleVertices(g);if(Math.abs(signedVolume(v))<EPS||Math.abs(signedVolume(v))>=Math.abs(signedVolume(vertices))-EPS*EPS)throw Error('Keine gültige Verrundung');return v}finally{g.dispose()}
 }
