@@ -89,3 +89,6 @@ Implemented first topology editing, face extrusion/inset, convex-only bevel/roun
 - `sketch-cad.js`: Mehrprofil-Loft, glatter Sweep mit Drehung/Skalierung; adaptive NURBS-Kurven und persistente frühere Kurvendefinitionen mit Endpunktprüfung.
 - Tests: 83/83 lokal, zusätzliche Regressionen für atomare Regeneration, Undo/Redo, Löschschutz, exakte rationale Zylinderfläche, adaptive Abtastung, Mehrprofil-Loft, Sweep und Kurvenketten. Neuer CI-Browsertest für assoziative Skizzen, Undo/Redo und Flächenvorschau.
 - Externe/offene Grenzen: kein bereitgestellter nativer/WASM-OCCT-Kernel, keine exakten gekrümmten B-Rep-Flächen oder Trim-/Boolean-Operationen, keine allgemeine Körper-zu-Körper-Abhängigkeitskette; Hardware-/Android-Gerätetests nicht verfügbar. Keine APK, kein Merge, kein Deploy.
+
+### APK-Buildfreigabe – 19.12.2026
+- Explizit angeforderter Debug-APK-Build des geprüften parametrischen CAD-Stands `7e05e81881e364c1248b5451dae0dba006c9d2a7`; [CI #50456996964](https://github.com/raiirajet/HC3D/actions/runs/50456996964) erfolgreich (83 Unit-Tests, sieben Browser-Suiten). Erneute CI-Verifikation vor Android-Build; kein Merge, kein Deploy.
