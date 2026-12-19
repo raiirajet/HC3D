@@ -45,6 +45,8 @@ jobs:
           npx cap --version
           npx cap add android
           npx cap sync android
+          node scripts/android-brand.mjs
+          grep -F 'android:icon="@mipmap/craft_launcher"' android/app/src/main/AndroidManifest.xml
           test -f android/app/build.gradle
       - name: Browser checks
         run: |
@@ -100,6 +102,8 @@ jobs:
       - name: Verify APK
         run: |
           unzip -tq Craft-Studio-3D-debug.apk
+          unzip -Z1 Craft-Studio-3D-debug.apk | grep -F "craft_launcher"
+          unzip -Z1 Craft-Studio-3D-debug.apk | grep -F "craft_foreground"
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify Craft-Studio-3D-debug.apk
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging Craft-Studio-3D-debug.apk | grep -F "name='ch.craftstudio.modeler'"
       - uses: actions/upload-artifact@v4

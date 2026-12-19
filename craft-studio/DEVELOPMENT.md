@@ -92,3 +92,7 @@ Implemented first topology editing, face extrusion/inset, convex-only bevel/roun
 
 ### APK-Buildfreigabe – 19.12.2026
 - Explizit angeforderter Debug-APK-Build des geprüften parametrischen CAD-Stands `7e05e81881e364c1248b5451dae0dba006c9d2a7`; [CI #50456996964](https://github.com/raiirajet/HC3D/actions/runs/50456996964) erfolgreich (83 Unit-Tests, sieben Browser-Suiten). Erneute CI-Verifikation vor Android-Build; kein Merge, kein Deploy.
+
+
+## Branding verification
+- Original isometric C CAD mark: shared in the workspace header, browser favicon, PWA icons (192/512 px and maskable), Apple touch icon, Android legacy/adaptive launcher and native launch theme. SVG masters in public/icon.svg and branding/; raster assets committed. Android branding applied after Capacitor sync by scripts/android-brand.mjs; no changes to HomeCraft or main. Debug APK explicitly approved 2026-12-19. Physical-device appearance remains to be tested.

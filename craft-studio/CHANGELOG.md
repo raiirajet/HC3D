@@ -86,3 +86,7 @@
 - Gespeicherte Quellskizzen mit regenerierbaren Körpern, atomare Transaktionen und Abhängigkeits-/Sperrprüfung; editierbare Operationsparameter und explizites Lösen der Verbindung.
 - Mehrere analytische Kurven pro Kontur, adaptive NURBS-Abtastung, rationale Tensorproduktflächen mit adaptivem konformem Gitter.
 - Mehrprofil-Loft (bis acht), geglättete und verdrehte Sweeps, Endskalierung und polyedrische B-Rep-Validierung. Bestehende Projektformate bleiben lesbar.
+
+
+## Visual identity (version unchanged)
+- Original isometric C CAD mark: shared in the workspace header, browser favicon, PWA icons (192/512 px and maskable), Apple touch icon, Android legacy/adaptive launcher and native launch theme. SVG masters in public/icon.svg and branding/; raster assets committed. Android branding applied after Capacitor sync by scripts/android-brand.mjs; no changes to HomeCraft or main. Debug APK explicitly approved 2026-12-19. Physical-device appearance remains to be tested.
