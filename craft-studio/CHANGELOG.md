@@ -81,3 +81,8 @@
 - Projektgebundene, wiederöffnbare Skizzenbibliothek mit Kurvendefinitionen, rationalen B-Splines, Gewichten und Knoten; unabhängige Undo/Redo-Integration und optionaler Profil-Snapshot bei Körpererstellung.
 - Geometrische Bedingungen direkt im Entwurf, Koinzidenz und Mittelpunkt, Druckdaten für Freihand, raycast-basierter Oberflächenstrich.
 - Validierte Revolution (voll/teilweise), Sweep und Loft mit Live-Vorschau und Mesh-Integration. Regressionen für Viertelkreis-NURBS, Volumen, Innenringe, Persistenz, Druck und Oberflächenpfade.
+
+### Assoziative parametrische CAD-Phase
+- Gespeicherte Quellskizzen mit regenerierbaren Körpern, atomare Transaktionen und Abhängigkeits-/Sperrprüfung; editierbare Operationsparameter und explizites Lösen der Verbindung.
+- Mehrere analytische Kurven pro Kontur, adaptive NURBS-Abtastung, rationale Tensorproduktflächen mit adaptivem konformem Gitter.
+- Mehrprofil-Loft (bis acht), geglättete und verdrehte Sweeps, Endskalierung und polyedrische B-Rep-Validierung. Bestehende Projektformate bleiben lesbar.

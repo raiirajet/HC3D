@@ -1,3 +1,4 @@
+import {validateParametric,reconcileParametric} from './parametric.js';
 import {validateSketches} from './sketch-cad.js';
 import {validContours,validFrame} from './sketch.js';
 import {validateConstraints,constraintError} from './constraints.js';
@@ -27,7 +28,7 @@ export function validPolygon(p){
 }
 export function validate(d){
  if(!d||d.schema!==1||typeof d.title!=='string'||d.title.length>120||!Array.isArray(d.objects)||d.objects.length>500)throw Error('Ungültiges Projektformat');
- validateSketches(d.sketches);
+ validateSketches(d.sketches);validateParametric(d);
  const groups=d.groups??[];if(!Array.isArray(groups)||groups.length>100)throw Error('Ungültige Gruppen');const gids=new Set();for(const g of groups){if(!g||typeof g.id!=='string'||gids.has(g.id)||typeof g.name!=='string'||g.name.length>80||typeof g.hidden!=='boolean'||typeof g.locked!=='boolean'||!(g.parentId===null||typeof g.parentId==='string'))throw Error('Ungültige Gruppe');gids.add(g.id)}for(const g of groups){const seen=new Set([g.id]);let p=g.parentId;while(p){if(seen.has(p)||!gids.has(p))throw Error('Ungültige Gruppenhierarchie');seen.add(p);p=groups.find(x=>x.id===p).parentId}}
  const ids=new Set();let vertices=0, assets=0, evaluated=0;
  const appearance=o=>{validateAppearance(o);assets+=Object.values(o.maps||{}).reduce((n,s)=>n+s.length,0);if(assets>8*1024*1024)throw Error('Projekt-Texturlimit erreicht')};
@@ -53,7 +54,7 @@ export function validate(d){
 export class History{
  constructor(doc=blank()){this.doc=clone(validate(doc));this.past=[];this.future=[]}
  apply(next){validate(next);const old=JSON.stringify(this.doc),n=JSON.stringify(next);if(old===n)return false;this.past.push(old);let bytes=this.past.reduce((sum,s)=>sum+s.length*2,0);while(this.past.length>40||bytes>24*1024*1024){bytes-=this.past.shift().length*2}this.future=[];this.doc=clone(next);return true}
- change(fn){const next=clone(this.doc);fn(next);return this.apply(next)}
+ change(fn){const next=clone(this.doc);fn(next);reconcileParametric(this.doc,next);return this.apply(next)}
  trim(){let bytes=[...this.past,...this.future].reduce((n,s)=>n+s.length*2,0);while(bytes>24*1024*1024&&(this.past.length||this.future.length)){const a=this.past.length?this.past:this.future;bytes-=a.shift().length*2}}
  undo(){if(!this.past.length)return false;this.future.push(JSON.stringify(this.doc));this.doc=JSON.parse(this.past.pop());this.trim();return true}
  redo(){if(!this.future.length)return false;this.past.push(JSON.stringify(this.doc));this.doc=JSON.parse(this.future.pop());this.trim();return true}
