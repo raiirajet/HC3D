@@ -12,8 +12,8 @@ try{
  await count(6);await click('sketchClose');await page.waitForFunction(()=>!document.querySelector('#hybridCommit').disabled);
  assert.match(await page.locator('#solidBadge').textContent(),/Vorschau/);assert.equal((await doc())?.objects.length??0,0);
  await page.locator('#hybridDepth').fill('1.25');await page.waitForFunction(()=>document.querySelector('#solidBadge').textContent.includes('1.25'));
- await page.locator('[data-layout=2d]').click();await page.locator('#viewport').waitFor({state:'hidden'});await count(6);
- await page.locator('[data-layout=3d]').click();await page.locator('#draftPane').waitFor({state:'hidden'});await count(6);
+ await page.locator('[data-layout="2d"]').click();await page.locator('#viewport').waitFor({state:'hidden'});await count(6);
+ await page.locator('[data-layout="3d"]').click();await page.locator('#draftPane').waitFor({state:'hidden'});await count(6);
  await page.locator('[data-layout=split]').click();await page.locator('#draftCanvas').waitFor();await click('sketchUndo');await page.waitForFunction(()=>document.querySelector('#hybridCommit').disabled);await click('sketchRedo');await page.waitForFunction(()=>!document.querySelector('#hybridCommit').disabled);
  await page.screenshot({path:'studio-hybrid.png'});await click('hybridCommit');await page.getByText('1 Objekte · m').waitFor();const d=await doc();assert.equal(d.objects[0].depth,1.25);assert.equal(d.objects[0].points.length,6);assert.ok(d.parametric.some(f=>f.kind==='extrude'));
  await click('draw2d');await tool('rectangle');await tap(.3,.3);await tap(.6,.65);await count(4);await click('hybridCommit');await page.getByText('2 Objekte · m').waitFor();

@@ -66,3 +66,8 @@
 .hybrid-draw #sketchFinish{order:-5}
 .hybrid-draw #sketchUndo,.hybrid-draw #sketchRedo{order:-4}
 .hybrid-draw #sketchClose:not(:disabled){background:#245b62}
+/* Keep the scrollable tool rail above a wrapped mobile navigation bar. */
+#tools{bottom:76px;max-height:none}
+@media(max-width:560px){#tools{bottom:124px;max-height:none}}
+@media(max-height:510px){#tools{bottom:76px;max-height:none}}
+@media(max-width:560px) and (max-height:510px){#tools{bottom:124px}}
