@@ -19,3 +19,50 @@
 #sketch .sketch-tools [hidden]{display:none}
 #sketchLibraryDialog .objectrow,#sketchRulesDialog .objectrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:6px 0}#sketchLibraryDialog .objectrow span,#sketchRulesDialog .objectrow span{flex:1;min-width:100px}#solidPreviewBox{display:grid;place-items:center;min-height:150px;background:#17263a;border:1px solid #40546b;border-radius:10px;margin-top:8px}#solidPreviewBox canvas{max-width:100%;display:block}#sketchCADDialog textarea{width:100%;background:#223147;color:#edf5ff;border:1px solid #40546b;border-radius:8px;padding:8px}#sketchCADDialog [hidden]{display:none}
 #priorCurvesDialog textarea,#parametricDialog textarea{width:100%;background:#223147;color:#edf5ff;border:1px solid #40546b;border-radius:8px;padding:8px}#loftIds{overflow-wrap:anywhere;font-size:.8rem;opacity:.8}#priorList{display:flex;gap:6px;flex-wrap:wrap}
+
+/* A real orthographic sketch viewport alongside the existing WebGL scene. */
+#drawingStage{position:absolute;inset:0;--draft-share:50%}
+#draw2d{background:#23545a!important;color:#d5fff6;border-color:#63bbb0;font-weight:650}
+#hybridBar[hidden],#draftPane[hidden],#viewport[hidden],#solidBadge[hidden],#draftLoupe[hidden]{display:none!important}
+#hybridBar{position:absolute;z-index:4;inset:0 0 auto;padding:5px 8px;background:#122337;border-bottom:1px solid #39586c}
+.hybrid-row{display:flex;align-items:center;gap:5px;overflow-x:auto;scrollbar-width:thin;padding:2px 0}
+.hybrid-row button{flex-shrink:0;min-height:36px;white-space:nowrap;padding:0 9px}
+.hybrid-row [aria-pressed=true]{background:#24645e;border-color:#70d8c9}
+.hybrid-row label{display:flex;align-items:center;gap:5px;white-space:nowrap;flex-shrink:0;font-size:12px}
+.hybrid-row input[type=range]{width:78px;min-height:30px;accent-color:#6eddd0}
+.hybrid-primary input[type=number]{width:77px;min-height:36px;padding:0 5px}
+#hybridCommit{background:#248a7b;border-color:#64d3c1;font-weight:600}
+#hybridCommit:disabled{opacity:.45}
+#hybridState{font-size:12px;white-space:nowrap;color:#b7dedb}
+.hybrid-draw #drawingStage{top:91px;bottom:132px;display:grid;grid-template-columns:minmax(0,var(--draft-share)) minmax(0,1fr);gap:3px;background:#527481}
+.hybrid-draw #draftPane,.hybrid-draw #viewport{position:relative;inset:auto;min-width:0;min-height:0;overflow:hidden}
+.hybrid-draw[data-draft-layout=2d] #drawingStage,.hybrid-draw[data-draft-layout=3d] #drawingStage{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#draftCanvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#draftPane{background:#132333}
+#draftBadge,#solidBadge{position:absolute;top:7px;left:8px;pointer-events:none;padding:4px 7px;border:1px solid #44687a;border-radius:6px;font-size:11px;background:#102133df;color:#c5f9ef;z-index:1}
+#draftLoupe{position:absolute;right:7px;top:7px;pointer-events:none;border:1px solid #80dcca;border-radius:9px;overflow:hidden;background:#132333}
+#draftLoupe canvas{display:block;width:100px;height:100px}
+.hybrid-draw #tools,.hybrid-draw #views,.hybrid-draw #nav,.hybrid-draw #pad,.hybrid-draw #cameraOptions,.hybrid-draw #cursor,.hybrid-draw #loupe,.hybrid-draw #dimension,.hybrid-draw #segmentLabels,.hybrid-draw #panel{display:none!important}
+.hybrid-draw #sketch{position:absolute;inset:auto 0 0!important;max-height:none!important;height:132px;border-radius:0;padding:5px 7px;overflow:auto}
+.hybrid-draw #sketch .sketch-tools{min-height:43px;gap:5px}
+.hybrid-draw #sketch .sketch-tools button,.hybrid-draw #sketch select,.hybrid-draw #sketch input{min-height:38px}
+.hybrid-draw #sketch label:has(#depth),.hybrid-draw #extrude,.hybrid-draw #cancel{display:none!important}
+@media(max-width:660px) and (orientation:portrait){
+ .hybrid-draw[data-draft-layout=split] #drawingStage{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,var(--draft-share)) minmax(0,1fr)}
+ .hybrid-row button{font-size:12px;padding:0 8px}
+ .hybrid-row .split-size{font-size:11px}
+}
+@media(max-height:500px){
+ .hybrid-draw #drawingStage{top:84px;bottom:110px}
+ .hybrid-draw #sketch{height:110px}
+ .hybrid-draw #sketch .sketch-tools{min-height:36px}
+ .hybrid-draw #sketchHint{font-size:10px}
+}
+
+.hybrid-draw #sketch .sketch-tools:first-child>label{order:-9}
+.hybrid-draw #sketchClose{order:-8}
+.hybrid-draw #sketchHole{order:-7}
+.hybrid-draw #sketchSurface{order:-6}
+.hybrid-draw #sketchFinish{order:-5}
+.hybrid-draw #sketchUndo,.hybrid-draw #sketchRedo{order:-4}
+.hybrid-draw #sketchClose:not(:disabled){background:#245b62}
