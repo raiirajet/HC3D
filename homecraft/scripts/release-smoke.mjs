@@ -48,7 +48,7 @@ await openDashboard();await page.locator('#vPeople').click();
 assert.equal(await page.locator('.vResidentRow').count(),6);
 await page.locator('#vEconomyClose').click();
 await openDashboard();await page.locator('#vInventory').click();
-assert.match(await page.locator('#vEconomyInfo').textContent(),/0\/12/);
+assert.match(await page.locator('#vEconomyInfo').textContent(),/0\/24/);
 await page.locator('#vEconomyClose').click();
 await openDashboard();await page.locator('#vDashBuild').click();
 await page.locator('#vOwned').waitFor();
