@@ -88,3 +88,14 @@ RC7: nine parametric architecture part types (balcony deck, covered terrace, rec
 RC8 phase 3: room-specific wall finishes and lower cladding, skirting and crown moulding with door/window exclusions, adjustable dropped ceiling thickness, 3D and section geometry, quantities and CSV. Wall finishes are room-side overlays, not structural wall layers; trim joins are schematic. Existing room data remain compatible.
 
 RC9: eleven independently configurable kitchen module types, modular cabinet and appliance geometry, sink countertop cutout, fronts and handle profiles, straight row builder, advisory room/obstacle clearance checks and user-priced kitchen schedule CSV. Legacy quick layout retained. Cabinet internals, utility connections and detailed installation clearances are not engineered.
+
+
+## RC152 — Leben & Fähigkeiten (Top 5)
+
+1. **Journal-Archivierung:** Ab 4500 Buchungen werden alte Journal-Einträge in einen Archiv-Eintrag mit Prüfsumme verdichtet (Guthaben, Fläche, Inventar, Karriere, Familie, Fahrzeug und Starterstatus bleiben erhalten). Langzeit-Spielstände laufen nicht mehr in die 5000er-Grenze.
+2. **Fähigkeiten:** Kochen, Garten, Handwerk, Fitness und Soziales mit XP und Stufen (Dashboard → Leben & Fähigkeiten). Wirkungen: Lohnbonus bei Aufträgen, grössere Ernte, Marktbonus, Rezepte ab Kochstufe 2/3.
+3. **Echte Tätigkeiten:** Garten mit bis zu 6 Beeten (Samen am Markt kaufen, säen, täglich giessen – Regen giesst mit –, ernten, verkaufen), Angeln am Seeufer, Kochen mit Zutaten (Gemüsepfanne, Fischgericht, Festmahl). Inventar auf 24 Plätze und 6 Artikeltypen erweitert.
+4. **Dorfleben:** Gesprächsthemen mit Gedächtnis und Freundschafts-Stufen, Geschenke, Einladungen zum Essen, Bewohnerwünsche (Quests) mit Belohnung und Dorffeste am letzten Tag jeder Jahreszeit am Dorfplatz.
+5. **Familienhaushalt:** Partner mit eigenen Bedürfnissen und Tagesablauf, Kinder mit Schule, Hausaufgaben und Älterwerden (Meilensteine in der Lebensgeschichte), gemeinsame Familienmahlzeit und gemeinsame Zeit.
+
+Alte Spielstände laden unverändert (Fortschritt wird mit Standardwerten ergänzt). Hinweis: Die Workflow-Artefaktnamen sagen noch RC151, bis `.github/workflows/homecraft-android.yml` angepasst wird.

@@ -11,7 +11,7 @@ export const JOBS=Object.freeze({
 });
 export const LEVELS=Object.freeze(['Einsteiger','Fachkraft','Profi']);
 export function jobRule(type){const m=/^job_([a-z]+)_([012])_([01])$/.exec(type);if(!m||!Object.hasOwn(JOBS,m[1]))return null;const job=JOBS[m[1]],level=+m[2],perfect=+m[3];return {job:m[1],level,perfect,amount:Math.round(job.base*(100+level*15)/100)+perfect*50}}
-export function career(ledger,id){const count=ledger.reduce((n,e)=>n+(jobRule(e.type)?.job===id?1:0),0);const level=count>=8?2:count>=3?1:0;return {count,level,xp:count*100,title:LEVELS[level]}}
+export function career(ledger,id){const archived=ledger[1]?.type==='archive'?ledger[1].summary.jobs?.[id]||0:0;const count=archived+ledger.reduce((n,e)=>n+(jobRule(e.type)?.job===id?1:0),0);const level=count>=8?2:count>=3?1:0;return {count,level,xp:count*100,title:LEVELS[level]}}
 export function dailyCount(ledger,day){return ledger.filter(e=>jobRule(e.type)&&e.id.startsWith('job:'+day+':')).length}
 export function rewardType(ledger,id,errors){return 'job_'+id+'_'+career(ledger,id).level+'_'+(errors===0?1:0)}
 export function checkJobLedger(save,type,id){const r=jobRule(type);if(r){if(!/^job:\d{1,7}:[A-Za-z0-9-]{1,80}$/.test(id)||career(save.ledger,r.job).level!==r.level)throw Error('Ungültige Auftragsbuchung.')}if(type==='jobDaily'){const m=/^daily:(\d{1,7})$/.exec(id);if(!m||dailyCount(save.ledger,+m[1])<3)throw Error('Tagesziel noch nicht erreicht.')}}
