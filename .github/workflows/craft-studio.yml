@@ -1,7 +1,7 @@
 name: Craft Studio 3D verification
 on:
   push:
-    branches: [feature/craft-studio-3d]
+    branches: [main, feature/craft-studio-3d]
     paths: ['craft-studio/**', '.github/workflows/craft-studio.yml']
   workflow_dispatch:
     inputs:
@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   verify:
-    if: github.ref == 'refs/heads/feature/craft-studio-3d'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/craft-studio-3d'
     runs-on: ubuntu-24.04
     defaults:
       run:
@@ -79,7 +79,7 @@ jobs:
             craft-studio/studio-hybrid.png
           if-no-files-found: warn
   android:
-    if: github.ref == 'refs/heads/feature/craft-studio-3d' && ((github.event_name == 'workflow_dispatch' && inputs.build_apk == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[craft-apk]')))
+    if: (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/feature/craft-studio-3d') && ((github.event_name == 'workflow_dispatch' && inputs.build_apk == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[craft-apk]')))
     needs: verify
     runs-on: ubuntu-24.04
     defaults:
