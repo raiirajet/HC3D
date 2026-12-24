@@ -1,0 +1,44 @@
+name: Game Studio AI Addon
+on:
+  push:
+    branches: [feature/blender-game-studio-ai]
+    paths: ['blender-game-studio-ai/**', '.github/workflows/blender-game-studio-ai.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        blender: ['4.2.0', '4.3.2']
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s tests -p 'test_*.py' -v
+        working-directory: blender-game-studio-ai
+      - name: Install Blender
+        env:
+          VERSION: ${{ matrix.blender }}
+        run: |
+          set -euo pipefail
+          DIR="Blender${VERSION%.*}"
+          curl --fail --location --retry 3 "https://download.blender.org/release/${DIR}/blender-${VERSION}-linux-x64.tar.xz" -o /tmp/blender.tar.xz
+          tar -xf /tmp/blender.tar.xz -C /tmp
+          echo "/tmp/blender-${VERSION}-linux-x64" >> "$GITHUB_PATH"
+      - run: blender --background --factory-startup --python-exit-code 1 --python tests/blender_smoke.py
+        working-directory: blender-game-studio-ai
+      - run: |
+          python build.py
+          blender --command extension validate dist/Game-Studio-AI-0.1.0.zip
+        working-directory: blender-game-studio-ai
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Game-Studio-AI-Blender-${{ matrix.blender }}
+          path: blender-game-studio-ai/dist/Game-Studio-AI-0.1.0.zip
+          if-no-files-found: error

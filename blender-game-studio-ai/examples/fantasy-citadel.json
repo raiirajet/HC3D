@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "commands": [
+    {"op":"generate","id":"castle","preset":"tower","position":[0,0,0],"scale":[1.4,1.4,1.4]},
+    {"op":"generate","id":"woods","preset":"forest","position":[-15,0,0],"seed":127},
+    {"op":"generate","id":"town","preset":"village","position":[15,0,0]},
+    {"op":"generate","id":"guardian","preset":"character","position":[0,-4,0]},
+    {"op":"animate","id":"guardian","motion":"idle"},
+    {"op":"lod","id":"guardian","ratio":0.5},
+    {"op":"collision","id":"guardian"}
+  ]
+}
