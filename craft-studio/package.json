@@ -1,0 +1,32 @@
+{
+  "name": "craft-studio-3d",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build && node scripts/offline.mjs",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "node --test",
+    "smoke": "node scripts/smoke.mjs"
+  },
+  "dependencies": {
+    "three": "0.170.0",
+    "@capacitor/core": "7.6.11",
+    "@capacitor/android": "7.6.11",
+    "@capacitor/filesystem": "7.0.0",
+    "@capacitor/share": "7.0.0",
+    "three-bvh-csg": "0.0.17",
+    "three-mesh-bvh": "0.8.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "7.6.11",
+    "vite": "6.4.6",
+    "playwright": "1.66.0"
+  },
+  "overrides": {
+    "@capacitor/cli": {
+      "tar": "8.0.2"
+    }
+  }
+}

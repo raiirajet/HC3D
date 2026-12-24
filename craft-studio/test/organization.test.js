@@ -1,0 +1,4 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {blank,object,validate,History} from '../src/model.js';
+const group=(id,parentId=null)=>({id,name:id,parentId,hidden:false,locked:false});
+test('group membership and hierarchy validation',()=>{const d=blank();d.groups=[group('a'),group('b','a')];d.objects=[object('box',{groupId:'b',liveAxis:0})];assert.doesNotThrow(()=>validate(d));const h=new History(d);assert.throws(()=>h.change(x=>x.groups[0].parentId='b'));assert.equal(h.doc.groups[0].parentId,null);assert.throws(()=>h.change(x=>x.objects[0].groupId='missing'));assert.throws(()=>h.change(x=>x.objects[0].liveAxis=3));h.change(x=>x.groups[1].hidden=true);h.undo();assert.equal(h.doc.groups[1].hidden,false)});
+test('history is bounded by count',()=>{const h=new History();for(let i=0;i<100;i++)h.change(d=>d.title='P'+i);assert.equal(h.past.length,40)});
