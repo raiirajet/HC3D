@@ -66,7 +66,7 @@ await page.locator('#vTalk').click();
 const dialogue=page.getByRole('dialog',{name:'Lea'});
 await dialogue.getByText(/Ich bin Lea/).waitFor();await page.waitForFunction(()=>document.querySelector('#vScene canvas')?.dataset.renderState==='ready');await page.screenshot({path:'homecraft-park-dialogue.png'});await page.screenshot({path:'v17-park-live.png'});
 await dialogue.getByRole('button',{name:'Wie läuft dein Tag?'}).click();
-await dialogue.getByText(/Beete im Park/).waitFor();
+await dialogue.getByText(/kümmere mich um die Beete im Park/).waitFor();
 assert.match(await dialogue.locator('#vConversationStatus').textContent(),/8\/100/);
 await dialogue.getByRole('button',{name:'Schliessen'}).click();
 await dialogue.waitFor({state:'hidden'});
